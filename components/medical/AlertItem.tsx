@@ -21,9 +21,9 @@ export interface AlertItemProps {
 
 const severityConfig = {
   critical: {
-    bgColor: 'bg-status-critical-bg hover:bg-status-critical-bg/80',
-    textColor: 'text-status-critical',
-    borderColor: 'border-l-status-critical',
+    bgColor: 'bg-critical-bg hover:bg-critical-bg/80',
+    textColor: 'text-critical',
+    borderColor: 'border-l-critical',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -31,9 +31,9 @@ const severityConfig = {
     ),
   },
   warning: {
-    bgColor: 'bg-status-warning-bg hover:bg-status-warning-bg/80',
-    textColor: 'text-status-warning',
-    borderColor: 'border-l-status-warning',
+    bgColor: 'bg-warning-bg hover:bg-warning-bg/80',
+    textColor: 'text-warning',
+    borderColor: 'border-l-warning',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -104,7 +104,7 @@ export const AlertItem: React.FC<AlertItemProps> = ({
           <div className="flex items-center gap-3 mt-2">
             <span className="text-xs text-text-muted">{formatTimestamp(timestamp)}</span>
             {acknowledged && (
-              <span className="text-xs text-status-normal font-medium flex items-center gap-1">
+              <span className="text-xs text-normal font-medium flex items-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
@@ -123,7 +123,7 @@ export const AlertItem: React.FC<AlertItemProps> = ({
             }}
             className={cn(
               'shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
-              'bg-white hover:bg-slate-bg border border-card-border',
+              'bg-surface hover:bg-slate-bg border border-card-border',
               'focus:outline-none focus:ring-2 focus:ring-sky'
             )}
           >

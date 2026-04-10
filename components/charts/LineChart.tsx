@@ -77,9 +77,9 @@ export const LineChart: React.FC<LineChartProps> = ({
         : true;
 
       return (
-        <div className="bg-white border border-card-border rounded-lg shadow-lg p-3">
+        <div className="bg-surface border border-card-border rounded-lg shadow-lg p-3">
           <p className="text-xs text-text-muted mb-1">{data.formattedTime}</p>
-          <p className={cn('text-sm font-semibold', isNormal ? 'text-status-normal' : 'text-status-warning')}>
+          <p className={cn('text-sm font-semibold', isNormal ? 'text-normal' : 'text-warning')}>
             {yAxisLabel ? `${yAxisLabel}: ` : ''}{value}
           </p>
           {data.label && <p className="text-xs text-text-secondary mt-1">{data.label}</p>}
@@ -90,8 +90,8 @@ export const LineChart: React.FC<LineChartProps> = ({
   };
 
   return (
-    <div className={cn('bg-white rounded-xl border border-card-border p-4', className)}>
-      {title && <h3 className="text-lg font-heading font-semibold text-navy mb-4">{title}</h3>}
+    <div className={cn('bg-surface rounded-xl border border-card-border p-4', className)}>
+      {title && <h3 className="text-lg font-heading font-semibold text-text-primary mb-4">{title}</h3>}
       
       <ResponsiveContainer width="100%" height={height}>
         <RechartsLineChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>

@@ -16,6 +16,7 @@
   
   --color-slate: #4E6E8E;
   --color-slate-light: #7A9AB5;
+  --color-slate-bg: #EEF2F7;
   
   --color-text-primary: #1E3A8A;
   --color-text-secondary: #3D6391;
@@ -64,6 +65,7 @@
   /* Sky/Pale backgrounds */
   --color-sky-pale: #1E2D3D;
   --color-sky-light: #1A2B3C;
+  --color-slate-bg: #141D2B;
 
   /* Text — readable on dark backgrounds */
   --color-text-primary: #F1F5F9;
@@ -92,6 +94,7 @@
   --color-slate-*: initial;
   --color-slate: var(--color-slate);
   --color-slate-light: var(--color-slate-light);
+  --color-slate-bg: var(--color-slate-bg);
   
   --color-text-*: initial;
   --color-text-primary: var(--color-text-primary);

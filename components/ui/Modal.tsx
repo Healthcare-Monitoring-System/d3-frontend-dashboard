@@ -77,7 +77,7 @@ export const Modal: React.FC<ModalProps> = ({
       {/* Modal */}
       <div
         className={cn(
-          'relative bg-white rounded-2xl shadow-2xl w-full animate-scale-in',
+          'relative bg-surface rounded-2xl shadow-2xl w-full animate-scale-in',
           sizes[size],
           className
         )}
@@ -90,7 +90,7 @@ export const Modal: React.FC<ModalProps> = ({
           <div className="flex items-start justify-between p-6 border-b border-card-border">
             <div>
               {title && (
-                <h2 id="modal-title" className="text-2xl font-heading font-bold text-navy">
+                <h2 id="modal-title" className="text-2xl font-heading font-bold text-text-primary">
                   {title}
                 </h2>
               )}
@@ -102,11 +102,11 @@ export const Modal: React.FC<ModalProps> = ({
             {showCloseButton && (
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                className="p-2 rounded-lg hover:bg-sky-pale transition-colors"
                 aria-label="Close modal"
               >
                 <svg
-                  className="w-5 h-5 text-navy"
+                  className="w-5 h-5 text-text-muted"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"

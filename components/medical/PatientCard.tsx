@@ -98,7 +98,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({
             </div>
           )}
           {/* Status dot */}
-          <div className={cn('absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-white', patient.status === 'normal' ? 'bg-status-normal' : patient.status === 'warning' ? 'bg-status-warning' : 'bg-status-critical')} />
+          <div className={cn('absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-surface', patient.status === 'normal' ? 'bg-normal' : patient.status === 'warning' ? 'bg-warning' : 'bg-critical')} />
         </div>
 
         {/* Patient Info */}

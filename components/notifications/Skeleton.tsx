@@ -55,7 +55,7 @@ Skeleton.displayName = 'Skeleton';
 
 // Preset skeleton components for common use cases
 export const SkeletonCard: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn('bg-white border border-card-border rounded-xl p-6 space-y-4', className)}>
+  <div className={cn('bg-surface border border-card-border rounded-xl p-6 space-y-4', className)}>
     <div className="flex items-center gap-4">
       <Skeleton variant="circular" width={48} height={48} />
       <div className="flex-1 space-y-2">
@@ -72,7 +72,7 @@ export const SkeletonCard: React.FC<{ className?: string }> = ({ className }) =>
 );
 
 export const SkeletonTable: React.FC<{ rows?: number; className?: string }> = ({ rows = 5, className }) => (
-  <div className={cn('bg-white border border-card-border rounded-xl overflow-hidden', className)}>
+  <div className={cn('bg-surface border border-card-border rounded-xl overflow-hidden', className)}>
     <div className="p-4 border-b border-card-border">
       <Skeleton width="30%" height={24} />
     </div>
@@ -92,7 +92,7 @@ export const SkeletonTable: React.FC<{ rows?: number; className?: string }> = ({
 );
 
 export const SkeletonChart: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn('bg-white border border-card-border rounded-xl p-6 space-y-4', className)}>
+  <div className={cn('bg-surface border border-card-border rounded-xl p-6 space-y-4', className)}>
     <div className="flex items-center justify-between">
       <Skeleton width="40%" height={24} />
       <Skeleton width={100} height={32} className="rounded-lg" />

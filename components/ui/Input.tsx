@@ -35,7 +35,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className={cn('flex flex-col gap-1.5', fullWidth && 'w-full')}>
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-navy">
+          <label htmlFor={inputId} className="text-sm font-medium text-text-primary">
             {label}
             {props.required && <span className="text-critical ml-1">*</span>}
           </label>
@@ -53,9 +53,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             className={cn(
               'w-full px-4 py-2.5 rounded-xl border transition-all duration-200',
-              'bg-white text-navy placeholder:text-text-muted',
+              'bg-surface text-text-primary placeholder:text-text-muted',
               'focus:outline-none focus:ring-2 focus:ring-sky focus:border-sky',
-              'disabled:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50',
+              'disabled:bg-sky-pale disabled:cursor-not-allowed disabled:opacity-50',
               error
                 ? 'border-critical focus:ring-critical focus:border-critical'
                 : 'border-card-border hover:border-sky',

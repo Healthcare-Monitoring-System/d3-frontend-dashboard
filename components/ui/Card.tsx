@@ -15,8 +15,8 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ variant = 'default', padding = 'md', className, children, ...props }, ref) => {
     const variants = {
       default: 'bg-card-bg border border-card-border backdrop-blur-sm',
-      bordered: 'bg-white border-2 border-sky',
-      elevated: 'bg-white shadow-lg border border-card-border',
+      bordered: 'bg-surface border-2 border-sky',
+      elevated: 'bg-surface shadow-lg border border-card-border',
     };
 
     const paddings = {
@@ -50,7 +50,7 @@ export const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
   ({ title, description, className, children, ...props }, ref) => {
     return (
       <div ref={ref} className={cn('mb-4', className)} {...props}>
-        {title && <h3 className="text-xl font-heading font-semibold text-navy">{title}</h3>}
+        {title && <h3 className="text-xl font-heading font-semibold text-text-primary">{title}</h3>}
         {description && <p className="text-sm text-text-muted mt-1">{description}</p>}
         {children}
       </div>

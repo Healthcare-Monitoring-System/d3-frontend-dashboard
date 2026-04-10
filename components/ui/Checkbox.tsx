@@ -27,7 +27,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               'w-5 h-5 rounded-md border-2 transition-all cursor-pointer',
               'text-navy focus:ring-2 focus:ring-sky focus:ring-offset-2',
               error
-                ? 'border-status-critical'
+                ? 'border-critical'
                 : 'border-slate-light hover:border-sky',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               // Custom checkbox styling
@@ -50,7 +50,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
                 htmlFor={checkboxId}
                 className={cn(
                   'block text-sm font-medium cursor-pointer select-none',
-                  error ? 'text-status-critical' : 'text-text-primary',
+                  error ? 'text-critical' : 'text-text-primary',
                   props.disabled && 'opacity-50 cursor-not-allowed'
                 )}
               >
@@ -61,7 +61,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               <p className="mt-0.5 text-xs text-text-muted">{description}</p>
             )}
             {error && (
-              <p className="mt-1 text-xs text-status-critical">{error}</p>
+              <p className="mt-1 text-xs text-critical">{error}</p>
             )}
           </div>
         )}

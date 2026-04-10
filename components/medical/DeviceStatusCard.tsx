@@ -66,9 +66,9 @@ export const DeviceStatusCard: React.FC<DeviceStatusCardProps> = ({
   };
 
   const getBatteryColor = (level: number) => {
-    if (level > 50) return 'text-status-normal';
-    if (level > 20) return 'text-status-warning';
-    return 'text-status-critical';
+    if (level > 50) return 'text-normal';
+    if (level > 20) return 'text-warning';
+    return 'text-critical';
   };
 
   return (
@@ -85,7 +85,7 @@ export const DeviceStatusCard: React.FC<DeviceStatusCardProps> = ({
         <div className="flex items-start gap-3 flex-1 min-w-0">
           <div className={cn(
             'w-10 h-10 rounded-lg flex items-center justify-center shrink-0',
-            status === 'online' ? 'bg-status-normal-bg text-status-normal' : status === 'warning' ? 'bg-status-warning-bg text-status-warning' : 'bg-slate-bg text-slate'
+            status === 'online' ? 'bg-normal-bg text-normal' : status === 'warning' ? 'bg-warning-bg text-warning' : 'bg-slate-bg text-slate'
           )}>
             {getDeviceIcon(deviceType)}
           </div>
