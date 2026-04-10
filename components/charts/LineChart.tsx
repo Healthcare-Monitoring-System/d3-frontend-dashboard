@@ -64,7 +64,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   // Transform data to include formatted labels
   const chartData = data.map((point) => ({
     ...point,
-    formattedTime: formatTimestamp(point[timestampKey]),
+    formattedTime: formatTimestamp((point as Record<string, any>)[timestampKey]),
   }));
 
   // Custom tooltip

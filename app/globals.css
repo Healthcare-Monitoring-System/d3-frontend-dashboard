@@ -32,6 +32,9 @@
   
   --color-card-bg: rgba(255, 255, 255, 0.82);
   --color-card-border: rgba(185, 212, 238, 0.5);
+
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F8FAFC;
   
   /* Light Theme (default) */
   --background: linear-gradient(135deg, #B9D4EE 0%, #D8EAF7 35%, #EEF6FC 65%, #FFFFFF 100%);
@@ -53,6 +56,24 @@
   --color-card-border: rgba(78, 110, 142, 0.3);
   --background: linear-gradient(135deg, #0F1117 0%, #161B27 35%, #1E2535 65%, #252D3D 100%);
   --foreground: #E8ECF4;
+
+  /* Surfaces */
+  --color-surface: #1A2535;
+  --color-surface-alt: #141D2B;
+
+  /* Sky/Pale backgrounds */
+  --color-sky-pale: #1E2D3D;
+  --color-sky-light: #1A2B3C;
+
+  /* Text — readable on dark backgrounds */
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #A8BDD0;
+  --color-text-muted: #5A7A96;
+
+  /* Status backgrounds — tinted on dark */
+  --color-normal-bg: rgba(63, 185, 80, 0.15);
+  --color-warning-bg: rgba(245, 158, 11, 0.15);
+  --color-critical-bg: rgba(239, 68, 68, 0.15);
 }
 
 /* Tailwind Theme Configuration */
@@ -92,6 +113,9 @@
   --color-card-*: initial;
   --color-card-bg: var(--color-card-bg);
   --color-card-border: var(--color-card-border);
+
+  --color-surface: var(--color-surface);
+  --color-surface-alt: var(--color-surface-alt);
   
   /* Fonts */
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;

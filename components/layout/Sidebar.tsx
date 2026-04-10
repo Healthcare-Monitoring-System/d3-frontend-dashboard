@@ -156,7 +156,6 @@ const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> = {
 export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose }) => {
   const pathname = usePathname();
   const navItems = roleNavigation[role];
-  const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
     <>
@@ -171,45 +170,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose }
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed top-0 left-0 z-50 h-full bg-white border-r border-card-border transition-all duration-300',
+          'fixed top-0 left-0 z-50 h-full bg-surface border-r border-card-border transition-all duration-300',
           'flex flex-col shadow-lg',
-          // Desktop
-          'lg:relative lg:z-0',
-          isCollapsed && 'lg:w-20',
-          !isCollapsed && 'lg:w-64',
+          'lg:sticky lg:top-0 lg:z-0 lg:h-screen lg:shrink-0 lg:w-64',
           // Mobile
           isOpen ? 'translate-x-0 w-64' : '-translate-x-full',
           'lg:translate-x-0'
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-card-border">
-          <div className={cn('flex items-center gap-2', isCollapsed && 'lg:justify-center lg:w-full')}>
+        <div className="flex items-center justify-between px-4 py-4 border-b border-card-border">
+          <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-linear-to-br from-navy to-sky flex items-center justify-center shrink-0">
               <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M20 6h-2.18c.07-.44.18-.88.18-1.25C18 3.12 16.88 2 15.5 2c-.74 0-1.39.28-1.84.7L12 4.34 10.34 2.7C9.89 2.28 9.24 2 8.5 2 7.12 2 6 3.12 6 4.5c0 .37.11.81.18 1.25H4c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V8c0-1.1-.9-2-2-2z"/>
                 <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
               </svg>
             </div>
-            {!isCollapsed && (
-              <span className="font-heading font-semibold text-navy text-lg">MediCore</span>
-            )}
+            <span className="font-heading font-semibold text-navy dark:text-sky text-lg">MediCore</span>
           </div>
-
-          {/* Desktop Collapse Button */}
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden lg:block p-1.5 hover:bg-sky-pale rounded-lg transition-colors"
-          >
-            <svg
-              className={cn('w-5 h-5 text-text-muted transition-transform', isCollapsed && 'rotate-180')}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
 
           {/* Mobile Close Button */}
           <button
@@ -235,29 +214,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose }
                 className={cn(
                   'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
                   'hover:bg-sky-pale group relative',
-                  isActive && 'bg-sky text-navy font-medium shadow-sm',
-                  !isActive && 'text-text-secondary',
-                  isCollapsed && 'lg:justify-center lg:px-2'
+                  isActive && 'bg-sky dark:bg-sky/20 text-navy dark:text-sky font-medium shadow-sm',
+                  !isActive && 'text-text-secondary'
                 )}
               >
-                <span className={cn('shrink-0', isActive && 'text-navy')}>
+                <span className={cn('shrink-0', isActive && 'text-navy dark:text-sky')}>
                   {item.icon}
                 </span>
-                
-                {!isCollapsed && (
-                  <>
-                    <span className="flex-1">{item.label}</span>
-                    {item.badge && (
-                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-status-critical text-white">
-                        {item.badge}
-                      </span>
-                    )}
-                  </>
-                )}
-
-                {isCollapsed && (
-                  <span className="absolute left-full ml-4 px-2 py-1 bg-navy text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                    {item.label}
+                <span className="flex-1">{item.label}</span>
+                {item.badge && (
+                  <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-critical text-white">
+                    {item.badge}
                   </span>
                 )}
               </Link>
@@ -266,8 +233,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose }
         </nav>
 
         {/* Footer */}
-        <div className={cn('p-4 border-t border-card-border', isCollapsed && 'lg:px-2')}>
-          <div className={cn('text-xs text-text-muted text-center', isCollapsed && 'hidden')}>
+        <div className="p-4 border-t border-card-border">
+          <div className="text-xs text-text-muted text-center">
             <p className="font-medium">Healthcare Monitoring v1.0</p>
             <p className="mt-1">D3 Team © 2026</p>
           </div>

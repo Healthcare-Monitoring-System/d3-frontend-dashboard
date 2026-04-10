@@ -79,7 +79,7 @@ export const VitalCard: React.FC<VitalCardProps> = ({
       <CardContent>
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-2">
-            {icon && <div className="text-navy">{icon}</div>}
+            {icon && <div className="text-text-secondary">{icon}</div>}
             <span className="text-sm font-medium text-text-secondary">{label}</span>
           </div>
           <div className={cn('w-2 h-2 rounded-full', statusDotColors[status])} />
@@ -88,7 +88,7 @@ export const VitalCard: React.FC<VitalCardProps> = ({
         <div className="flex items-end justify-between">
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-heading font-bold text-navy">{value}</span>
+              <span className="text-3xl font-heading font-bold text-text-primary">{value}</span>
               <span className="text-lg text-text-muted">{unit}</span>
             </div>
             {lastUpdated && (

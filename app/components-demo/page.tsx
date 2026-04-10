@@ -100,32 +100,35 @@ export default function ComponentShowcase() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-bg">
-      {/* Connection Banner */}
-      <ConnectionBanner isOnline={isOnline} />
-
-      {/* Top Bar */}
-      <TopBar onMenuClick={() => setSidebarOpen(!sidebarOpen)} title="Component Showcase" />
-
-      {/* Sidebar */}
+    <div className="flex min-h-screen overflow-hidden">
+      {/* Sidebar — natural width on desktop, fixed overlay on mobile */}
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         role="doctor"
       />
 
-      {/* Toast Container */}
-      <ToastContainer
-        toasts={toasts}
-        onRemove={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
-      />
+      {/* Right side: connection banner + topbar + scrollable content */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Connection Banner */}
+        <ConnectionBanner isOnline={isOnline} />
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto p-4 lg:p-8 space-y-8">
+        {/* Top Bar */}
+        <TopBar onMenuClick={() => setSidebarOpen(!sidebarOpen)} title="Component Showcase" />
+
+        {/* Toast Container */}
+        <ToastContainer
+          toasts={toasts}
+          onRemove={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+        />
+
+        {/* Scrollable Main Content */}
+        <div className="flex-1 overflow-y-auto">
+        <div className="max-w-5xl mx-auto p-4 lg:p-8 space-y-8">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-heading font-bold text-navy">D3 Healthcare Components</h1>
+            <h1 className="text-3xl font-heading font-bold text-text-primary">D3 Healthcare Components</h1>
             <p className="text-text-muted mt-2">Testing all reusable components</p>
           </div>
           <div className="flex items-center gap-4">
@@ -143,7 +146,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Alerts */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Alerts</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Alerts</h2>
           <div className="grid gap-4">
             <Alert variant="success" title="Success" dismissible>
               Your changes have been saved successfully.
@@ -162,7 +165,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Buttons & Inputs */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Buttons & Inputs</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Buttons & Inputs</h2>
           <Card>
             <div className="space-y-4">
               <div className="flex flex-wrap gap-3">
@@ -184,7 +187,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Badges & Status */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Badges & Status</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Badges & Status</h2>
           <Card>
             <div className="space-y-4">
               <div className="flex flex-wrap gap-3">
@@ -199,7 +202,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Table */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Table</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Table</h2>
           <Table
             data={tableData}
             columns={[
@@ -213,12 +216,12 @@ export default function ComponentShowcase() {
 
         {/* Section: Form Controls */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Form Controls</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Form Controls</h2>
           <Card>
             <div className="space-y-6">
               <Checkbox
                 checked={checkboxChecked}
-                onChange={setCheckboxChecked}
+                onChange={(e) => setCheckboxChecked(e.target.checked)}
                 label="Accept terms and conditions"
                 description="You must agree to continue"
               />
@@ -243,7 +246,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Vitals */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Vitals Display</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Vitals Display</h2>
           <VitalsGrid vitals={vitalsData} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <VitalCard
@@ -264,7 +267,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Medical Cards */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Medical Cards</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Medical Cards</h2>
           <div className="grid lg:grid-cols-2 gap-4">
             <PatientCard
               patient={{
@@ -307,7 +310,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Alerts & Notifications */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Alert Items</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Alert Items</h2>
           <div className="space-y-3">
             <AlertItem
               severity="critical"
@@ -333,7 +336,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Charts */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Charts</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Charts</h2>
           <div className="flex items-center gap-4">
             <TimeRangeSelector value={timeRange} onChange={setTimeRange} />
           </div>
@@ -366,7 +369,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Sound Settings */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Sound Settings</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Sound Settings</h2>
           <Card>
             <SoundSettings
               enabled={soundEnabled}
@@ -379,7 +382,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Loading States */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Loading States</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Loading States</h2>
           <div className="flex items-center gap-6">
             <Spinner size="sm" />
             <Spinner size="md" />
@@ -394,7 +397,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Empty States */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Empty States</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Empty States</h2>
           <div className="grid lg:grid-cols-3 gap-4">
             <Card>
               <EmptyPatientList />
@@ -410,7 +413,7 @@ export default function ComponentShowcase() {
 
         {/* Section: Interactive Controls */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-heading font-semibold text-navy">Interactive Controls</h2>
+          <h2 className="text-2xl font-heading font-semibold text-text-primary">Interactive Controls</h2>
           <Card>
             <div className="space-y-4">
               <div className="flex flex-wrap gap-3">
@@ -464,6 +467,8 @@ export default function ComponentShowcase() {
             </div>
           </div>
         </Modal>
+        </div>
+        </div>
       </div>
     </div>
   );

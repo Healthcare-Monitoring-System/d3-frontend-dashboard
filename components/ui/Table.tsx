@@ -63,14 +63,14 @@ export function Table<T extends Record<string, any>>({
 
   return (
     <div className={cn('overflow-x-auto rounded-xl border border-card-border shadow-sm', className)}>
-      <table className="w-full border-collapse bg-white">
+      <table className="w-full border-collapse bg-surface">
         <thead className={cn('bg-sky-pale border-b border-card-border', stickyHeader && 'sticky top-0 z-10')}>
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
                 className={cn(
-                  'px-6 py-4 text-left text-xs font-semibold text-navy uppercase tracking-wider',
+                  'px-6 py-4 text-left text-xs font-semibold text-text-primary uppercase tracking-wider',
                   column.sortable && 'cursor-pointer select-none hover:bg-sky-light transition-colors',
                   column.className
                 )}
@@ -121,7 +121,7 @@ export function Table<T extends Record<string, any>>({
                 className={cn(
                   'transition-colors',
                   hoverable && 'hover:bg-sky-pale',
-                  striped && rowIndex % 2 === 1 && 'bg-gray-50',
+                  striped && rowIndex % 2 === 1 && 'bg-surface-alt dark:bg-sky-pale/30',
                   onRowClick && 'cursor-pointer'
                 )}
                 onClick={() => onRowClick?.(row)}

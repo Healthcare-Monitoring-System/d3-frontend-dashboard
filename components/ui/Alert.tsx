@@ -29,10 +29,10 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     ref
   ) => {
     const variants = {
-      success: 'bg-status-normal-bg border-status-normal text-status-normal',
-      error: 'bg-status-critical-bg border-status-critical text-status-critical',
-      warning: 'bg-status-warning-bg border-status-warning text-status-warning',
-      info: 'bg-sky-pale border-sky text-navy',
+      success: 'bg-normal-bg border-normal text-normal',
+      error: 'bg-critical-bg border-critical text-critical',
+      warning: 'bg-warning-bg border-warning text-warning',
+      info: 'bg-sky-pale border-sky text-text-primary',
     };
 
     const icons = {
