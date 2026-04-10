@@ -9,7 +9,7 @@ import { Card, CardContent } from './Card';
 
 export interface VitalCardProps {
   label: string;
-  value: number;
+  value: string | number;
   unit: string;
   status: 'normal' | 'warning' | 'critical';
   trend?: 'up' | 'down' | 'stable';

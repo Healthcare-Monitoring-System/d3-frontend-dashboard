@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Modal Component - D3 Healthcare Design System
  * Accessible dialog/modal overlays

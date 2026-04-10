@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Toast Component - D3 Healthcare Design System
  * Notification toasts for alerts and messages
