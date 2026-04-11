@@ -22,6 +22,8 @@ export interface SidebarProps {
   role: 'doctor' | 'patient' | 'admin';
   isOpen?: boolean;
   onClose?: () => void;
+  onLogout?: () => void;
+  userName?: string;
 }
 
 const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> = {
@@ -153,7 +155,7 @@ const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> = {
   ],
 };
 
-export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, onLogout, userName }) => {
   const pathname = usePathname();
   const navItems = roleNavigation[role];
 
@@ -233,10 +235,33 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose }
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t border-card-border">
-          <div className="text-xs text-text-muted text-center">
-            <p className="font-medium">Healthcare Monitoring v1.0</p>
-            <p className="mt-1">D3 Team © 2026</p>
+        <div className="p-4 border-t border-card-border space-y-3">
+          {/* User info */}
+          {userName && (
+            <div className="flex items-center gap-3 px-2">
+              <div className="w-8 h-8 rounded-full bg-sky flex items-center justify-center shrink-0">
+                <span className="text-navy font-bold text-sm">{userName.charAt(0).toUpperCase()}</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-text-primary truncate">{userName}</p>
+                <p className="text-xs text-text-muted capitalize">{role}</p>
+              </div>
+            </div>
+          )}
+          {/* Logout */}
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-critical hover:bg-critical/10 transition-colors text-sm font-medium"
+            >
+              <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              Logout
+            </button>
+          )}
+          <div className="text-xs text-text-muted text-center pt-1">
+            <p>D3 Team © 2026</p>
           </div>
         </div>
       </aside>
