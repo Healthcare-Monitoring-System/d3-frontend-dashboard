@@ -27,7 +27,7 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
   const handleLogout = async () => {
     await mockLogout();
     useAuthStore.getState().logout();
-    router.push('/login');
+    window.location.href = '/login';
   };
 
   if (!user) return null;

@@ -10,6 +10,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
+import { useThemeStore } from '@/lib/stores/themeStore';
 
 export interface NavItem {
   label: string;
@@ -158,6 +159,7 @@ const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> = {
 export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, onLogout, userName }) => {
   const pathname = usePathname();
   const navItems = roleNavigation[role];
+  const { theme, toggleTheme } = useThemeStore();
 
   return (
     <>
@@ -248,6 +250,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
               </div>
             </div>
           )}
+          {/* Theme toggle */}
+          <button
+            onClick={toggleTheme}
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-text-secondary hover:bg-sky-pale dark:hover:bg-sky/10 transition-colors text-sm font-medium"
+          >
+            {theme === 'dark' ? (
+              <>
+                <svg className="w-5 h-5 shrink-0 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                Light Mode
+              </>
+            ) : (
+              <>
+                <svg className="w-5 h-5 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                Dark Mode
+              </>
+            )}
+          </button>
           {/* Logout */}
           {onLogout && (
             <button

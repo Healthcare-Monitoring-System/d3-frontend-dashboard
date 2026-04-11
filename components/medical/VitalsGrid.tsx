@@ -45,6 +45,25 @@ const getVitalStatus = (type: string, value: number | null): 'normal' | 'warning
   }
 };
 
+// Parse motion_data JSON string into a readable label
+const parseMotionData = (motion: string | null): string => {
+  if (!motion) return 'Still';
+  try {
+    const parsed = typeof motion === 'string' ? JSON.parse(motion) : motion;
+    const acc = parsed?.acc;
+    if (!acc) return 'Active';
+    // Calculate acceleration magnitude (excluding gravity on z-axis)
+    const x = Math.abs(acc.x ?? 0);
+    const y = Math.abs(acc.y ?? 0);
+    const magnitude = Math.sqrt(x * x + y * y);
+    if (magnitude > 0.5) return 'Active';
+    if (magnitude > 0.15) return 'Moving';
+    return 'Still';
+  } catch {
+    return 'Active';
+  }
+};
+
 export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => {
   const vitalsData = [
     {
@@ -82,7 +101,7 @@ export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => 
     },
     {
       label: 'Motion',
-      value: vitals.motion_data || 'Still',
+      value: parseMotionData(vitals.motion_data),
       unit: '',
       status: 'normal',
       icon: (

@@ -32,6 +32,14 @@ export default function RootLayout({
       lang="en"
       className={`${dmSans.variable} ${poppins.variable} h-full antialiased`}
     >
+      <head>
+        {/* Apply saved theme synchronously before React hydrates to prevent flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=JSON.parse(localStorage.getItem('theme-storage')||'{}');if(t.state&&t.state.theme==='dark')document.documentElement.classList.add('dark');}catch(e){}})()`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
       </body>

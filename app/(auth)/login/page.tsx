@@ -1,7 +1,8 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { mockLogin } from '@/lib/api/mock/mockApi';
 import { useRouter } from 'next/navigation';
@@ -14,9 +15,17 @@ const ROLE_HOME: Record<string, string> = {
 
 type Mode = 'signin' | 'signup';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [mode, setMode] = useState<Mode>('signin');
+
+  // Read ?tab param from nav links
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab === 'signup') setMode('signup');
+    else setMode('signin');
+  }, [searchParams]);
 
   // Sign-in state
   const [email, setEmail] = useState('');
@@ -98,26 +107,24 @@ export default function LoginPage() {
           </p>
 
           {/* Tab toggle */}
-          <div className="flex h-[47px] bg-slate-100 rounded-xl p-1 mb-6">
+          <div className="flex h-[47px] p-1 mb-6 rounded-xl" style={{backgroundColor: '#f1f5f9'}}>
             <button
               type="button"
               onClick={() => { setMode('signin'); setError(''); }}
-              className={`flex-1 rounded-[9px] text-[13.3px] font-bold transition-all duration-200 ${
-                mode === 'signin'
-                  ? 'bg-white text-navy shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
+              className="flex-1 rounded-[9px] text-[13.3px] font-bold transition-all duration-200"
+              style={mode === 'signin'
+                ? {backgroundColor: '#fff', color: '#1e3a8a', boxShadow: '0 2px 4px -1px rgba(0,0,0,0.1)'}
+                : {backgroundColor: 'transparent', color: '#475569'}}
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={() => { setMode('signup'); setSuError(''); }}
-              className={`flex-1 rounded-[9px] text-[13.3px] font-bold transition-all duration-200 ${
-                mode === 'signup'
-                  ? 'bg-white text-navy shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
+              className="flex-1 rounded-[9px] text-[13.3px] font-bold transition-all duration-200"
+              style={mode === 'signup'
+                ? {backgroundColor: '#fff', color: '#1e3a8a', boxShadow: '0 2px 4px -1px rgba(0,0,0,0.1)'}
+                : {backgroundColor: 'transparent', color: '#475569'}}
             >
               Sign Up
             </button>
@@ -308,5 +315,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="w-full max-w-[500px] h-[500px] bg-white rounded-[25px] animate-pulse" />}>
+      <LoginForm />
+    </Suspense>
   );
 }
