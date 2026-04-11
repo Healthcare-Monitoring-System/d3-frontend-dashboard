@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+/* ── Reset ── */
+*, *::before, *::after { -webkit-font-smoothing: antialiased; box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+button:focus-visible { outline: 2px solid #4a90e2 !important; }
+a { text-decoration: none; }
+
+/* ── CSS Variables ── */
+:root {
+  --semantic-button-font-family: "DM Sans", Helvetica;
+  --semantic-button-font-weight: 400;
+  --semantic-button-font-size: 14px;
+  --semantic-button-letter-spacing: 0.14px;
+  --semantic-button-line-height: normal;
+  --semantic-button-font-style: normal;
+  --DM-sans-regular-font-family: "DM Sans", Helvetica;
+  --DM-sans-regular-font-weight: 400;
+  --DM-sans-regular-font-size: 12.8px;
+  --DM-sans-regular-letter-spacing: 0.64px;
+  --DM-sans-regular-line-height: normal;
+  --DM-sans-regular-font-style: normal;
+  --instrument-serif-regular-font-family: "Instrument Serif", Helvetica;
+  --instrument-serif-regular-font-weight: 400;
+  --instrument-serif-regular-font-size: 21.6px;
+  --instrument-serif-regular-letter-spacing: -0.216px;
+  --instrument-serif-regular-line-height: normal;
+  --instrument-serif-regular-font-style: normal;
+}
+
+/* ── Frame / Page ── */
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  align-items: center;
+  padding: 0px 0px 181.77px;
+  position: relative;
+  background:
+    linear-gradient(151deg, rgba(185,212,238,1) 0%, rgba(216,234,247,1) 35%, rgba(253,246,237,1) 65%, rgba(255,255,255,1) 100%),
+    linear-gradient(0deg, rgba(255,255,255,1) 0%, rgba(255,255,255,1) 100%);
+}
+
+/* ── Navbar ── */
+.nav-NAVIGATION {
+  display: flex;
+  height: 62px;
+  align-items: center;
+  gap: 32px;
+  padding: 0px 32px;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  z-index: 2;
+  background-color: #ffffffbf;
+  border-bottom: 1px solid #b9d4ee99;
+  box-shadow: 0px 2px 16px #2a4a6b12;
+  backdrop-filter: blur(9px) brightness(100%);
+  -webkit-backdrop-filter: blur(9px) brightness(100%);
+}
+.margin {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+.container {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.background {
+  width: 10px; height: 10px;
+  background-color: #4aaa82;
+  border-radius: 5px;
+}
+.text-wrapper {
+  font-family: var(--instrument-serif-regular-font-family);
+  font-weight: var(--instrument-serif-regular-font-weight);
+  color: #2a4a6b;
+  font-size: var(--instrument-serif-regular-font-size);
+  letter-spacing: var(--instrument-serif-regular-letter-spacing);
+}
+.div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Nav buttons */
+.button {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7.2px 17.6px;
+  background-color: #2a4a6b;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.text-wrapper-2 {
+  font-family: var(--semantic-button-font-family);
+  font-weight: var(--semantic-button-font-weight);
+  color: #ffffff;
+  font-size: var(--semantic-button-font-size);
+  letter-spacing: var(--semantic-button-letter-spacing);
+  white-space: nowrap;
+}
+.div-wrapper {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7.2px 17.6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.text-wrapper-3 {
+  font-family: var(--semantic-button-font-family);
+  font-weight: var(--semantic-button-font-weight);
+  color: #5a7a96;
+  font-size: var(--semantic-button-font-size);
+  letter-spacing: var(--semantic-button-letter-spacing);
+  white-space: nowrap;
+}
+.container-2 { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.text-wrapper-4 {
+  font-family: var(--DM-sans-regular-font-family);
+  font-weight: var(--DM-sans-regular-font-weight);
+  color: #8fafc8;
+  font-size: var(--DM-sans-regular-font-size);
+  letter-spacing: var(--DM-sans-regular-letter-spacing);
+}
+
+/* ── Page body ── */
+.PAGE-OVERVIEW {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px 24px;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+}
+.background-wrapper {
+  position: relative;
+  width: 500px;
+  border-radius: 25px;
+  overflow: hidden;
+}
+.image-fill {
+  position: relative;
+  background-color: #ffffff;
+  padding: 22px 0 36px;
+}
+
+/* App icon */
+.background-shadow {
+  width: 50px; height: 50px;
+  margin: 0 auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0px 4px 6px -1px #0000001a;
+  background: linear-gradient(180deg, rgba(42,74,107,1) 0%, rgba(82,145,209,1) 100%);
+}
+.SVG { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.SVG svg { width: 18px; height: 18px; }
+
+/* Headings */
+.text-wrapper-5 {
+  text-align: center;
+  font-family: "DM Sans", Helvetica;
+  font-weight: 400;
+  color: #2a4a6b;
+  font-size: 21.6px;
+  letter-spacing: -0.22px;
+  margin: 10px 0 0;
+}
+.heading-welcome {
+  font-family: "DM Sans", Helvetica;
+  font-weight: 700;
+  color: #1f2937;
+  font-size: 32px;
+  text-align: center;
+  margin: 8px 0 0;
+}
+.p {
+  font-family: "DM Sans", Helvetica;
+  font-weight: 400;
+  color: #6b7280;
+  font-size: 16px;
+  text-align: center;
+  margin: 4px 0 20px;
+}
+
+/* ── Tab toggle ── */
+.background-2 {
+  width: calc(100% - 100px);
+  margin: 0 auto 24px;
+  height: 47px;
+  background-color: #f1f5f9;
+  border-radius: 12px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+.button-2 {
+  all: unset;
+  box-sizing: border-box;
+  height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0px 2px 4px -1px #0000001a;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.button-sign-up {
+  height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "DM Sans", Helvetica;
+  font-weight: 700;
+  font-size: 13.3px;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.18s;
+  padding: 0 12px;
+}
+
+/* Active = white pill with shadow; inactive = transparent ghost */
+.tab-active {
+  flex: 1;
+  background-color: #ffffff;
+  color: #1e3a8a;
+}
+.tab-inactive {
+  flex: 1;
+  background-color: transparent;
+  color: #64748b;
+  box-shadow: none !important;
+}
+
+.text-wrapper-6 {
+  font-family: "DM Sans", Helvetica;
+  font-weight: 700;
+  color: inherit;
+  font-size: 13.3px;
+  white-space: nowrap;
+}
+
+/* ── Form ── */
+.form {
+  width: calc(100% - 100px);
+  margin: 0 auto;
+}
+.label-email-address {
+  display: block;
+  font-family: "DM Sans", Helvetica;
+  font-weight: 700;
+  color: #374151;
+  font-size: 15.2px;
+  line-height: 24.3px;
+  margin-bottom: 6px;
+}
+.input {
+  width: 100%;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  border: 2px solid #e5e7eb;
+  background-color: #ffffff;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.input input, .container-wrapper input {
+  width: 100%;
+  height: 100%;
+  padding: 0 18px;
+  border: none;
+  background: none;
+  font-family: "DM Sans", Helvetica;
+  font-weight: 400;
+  color: #374151;
+  font-size: 16px;
+  outline: none;
+}
+.input input::placeholder, .container-wrapper input::placeholder { color: #9ca3af; }
+
+.label-password {
+  display: block;
+  font-family: "DM Sans", Helvetica;
+  font-weight: 700;
+  color: #374151;
+  font-size: 15.2px;
+  line-height: 24.3px;
+  margin-bottom: 6px;
+}
+.container-wrapper {
+  width: 100%;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  border: 2px solid #e5e7eb;
+  background-color: #ffffff;
+  position: relative;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.SVG-wrapper {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: #9ca3af;
+}
+
+/* Remember me / Forgot row */
+.check-remember {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.check-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.input-2 {
+  width: 18px; height: 18px;
+  border-radius: 2.5px;
+  border: 1px solid #767676;
+  background-color: #ffffff;
+  cursor: pointer;
+  accent-color: #1e3a8a;
+  flex-shrink: 0;
+}
+.label-remember-me {
+  font-family: "DM Sans", Helvetica;
+  font-weight: 400;
+  color: #6b7280;
+  font-size: 15.2px;
+  line-height: 24.3px;
+}
+.text-wrapper-8 {
+  font-family: "DM Sans", Helvetica;
+  font-weight: 400;
+  color: #5a7a96;
+  font-size: 15.2px;
+  line-height: 24.3px;
+  cursor: pointer;
+}
+
+/* Agree checkbox row */
+.check-agree {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+/* Submit button */
+.button-3 {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  height: 53px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(61,99,145,1) 0%, rgba(30,58,138,1) 100%);
+  cursor: pointer;
+  margin-bottom: 24px;
+}
+.text-wrapper-9 {
+  font-family: "DM Sans", Helvetica;
+  font-weight: 700;
+  color: #ffffff;
+  font-size: 17.6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Divider */
+.divider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.horizontal-divider { flex: 1; height: 1px; background-color: #e5e7eb; }
+.text-wrapper-10 {
+  font-family: "DM Sans", Helvetica;
+  font-weight: 400;
+  color: #9ca3af;
+  font-size: 14px;
+  line-height: 22.4px;
+  white-space: nowrap;
+}
+
+/* Google button */
+.link-2 {
+  width: 100%;
+  height: 53px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  border: 2px solid #e5e7eb;
+  cursor: pointer;
+  text-decoration: none;
+}
+.text-wrapper-11 {
+  font-family: "DM Sans", Helvetica;
+  font-weight: 400;
+  color: #374151;
+  font-size: 16px;
+  text-align: center;
+  line-height: 25.6px;
+  white-space: nowrap;
+}
+
+/* Back link */
+.back {
+  text-align: right;
+  font-family: "DM Sans", Helvetica;
+  font-weight: 400;
+  color: #6b7280;
+  font-size: 15.2px;
+  line-height: 24.3px;
+  cursor: pointer;
+  margin-bottom: 6px;
+  padding: 0 4px;
+}
+.back-row { width: calc(100% - 40px); margin: 0 20px; text-align: right; }
+
+/* Gradient overlay */
+.gradient {
+  position: fixed;
+  width: 100%; height: 100%;
+  top: 0; left: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 50% at 34% 37%, rgba(143,184,217,0.3) 0%, rgba(143,184,217,0) 55%),
+    radial-gradient(50% 50% at 66% 63%, rgba(185,212,238,0.45) 0%, rgba(185,212,238,0) 60%),
+    radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <!-- Navbar -->
+  <div class="nav-NAVIGATION">
+    <div class="margin">
+      <div class="container">
+        <div class="background"></div>
+        <div class="text-wrapper">SEPROJECT</div>
+      </div>
+    </div>
+    <div class="div">
+      <button class="button" id="nav-login" onclick="setMode('signin')">
+        <div class="text-wrapper-2">Log In</div>
+      </button>
+      <button class="div-wrapper" id="nav-signup" onclick="setMode('signup')">
+        <div class="text-wrapper-3">Sign Up</div>
+      </button>
+    </div>
+    <div class="container-2">
+      <div class="text-wrapper-4">04:35:02 PM</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="PAGE-OVERVIEW">
+    <div class="background-wrapper">
+      <div class="image-fill">
+
+        <!-- Back -->
+        <div class="back-row">
+          <span class="back">← Back</span>
+        </div>
+
+        <!-- Logo -->
+        <div class="background-shadow">
+          <div class="SVG">
+            <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 6h-2.18c.07-.44.18-.88.18-1.25C18 3.12 16.88 2 15.5 2c-.74 0-1.39.28-1.84.7L12 4.34 10.34 2.7C9.89 2.28 9.24 2 8.5 2 7.12 2 6 3.12 6 4.5c0 .37.11.81.18 1.25H4c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V8c0-1.1-.9-2-2-2z"/>
+              <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="text-wrapper-5">SEPROJECT</div>
+        <div class="heading-welcome">Welcome Back</div>
+        <p class="p" id="subtitle">Sign in to access your account</p>
+
+        <!-- Tab toggle -->
+        <div class="background-2">
+          <button class="button-2 tab-active" id="tab-signin" onclick="setMode('signin')">
+            <div class="text-wrapper-6">Sign In</div>
+          </button>
+          <div class="button-sign-up tab-inactive" id="tab-signup" onclick="setMode('signup')">
+            Sign Up
+          </div>
+        </div>
+
+        <!-- Sign In form -->
+        <div class="form" id="form-signin">
+          <div class="label-email-address">Email Address</div>
+          <div class="input">
+            <input type="email" placeholder="abc@gmail.com" />
+          </div>
+          <div class="label-password">Password</div>
+          <div class="container-wrapper">
+            <input type="password" placeholder="Enter your password" id="pw1" />
+            <button class="SVG-wrapper" onclick="togglePw('pw1')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="check-remember">
+            <div class="check-left">
+              <input class="input-2" type="checkbox" id="remember" />
+              <label class="label-remember-me" for="remember">Remember me</label>
+            </div>
+            <a href="#" class="text-wrapper-8">Forgot password?</a>
+          </div>
+          <button class="button-3">
+            <div class="text-wrapper-9">Sign In</div>
+          </button>
+        </div>
+
+        <!-- Sign Up form -->
+        <div class="form" id="form-signup" style="display:none;">
+          <div class="label-email-address">Email Address</div>
+          <div class="input">
+            <input type="email" placeholder="abc@gmail.com" />
+          </div>
+          <div class="label-password">Password</div>
+          <div class="container-wrapper">
+            <input type="password" placeholder="Enter password" id="pw2" />
+            <button class="SVG-wrapper" onclick="togglePw('pw2')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="label-password">Password</div>
+          <div class="container-wrapper">
+            <input type="password" placeholder="Confirm your password" id="pw3" />
+            <button class="SVG-wrapper" onclick="togglePw('pw3')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="check-agree">
+            <input class="input-2" type="checkbox" id="agree" />
+            <label class="label-remember-me" for="agree">Agree to Terms &amp; Policies</label>
+          </div>
+          <button class="button-3">
+            <div class="text-wrapper-9">Sign Up</div>
+          </button>
+        </div>
+
+        <!-- Divider -->
+        <div style="width:calc(100% - 100px); margin: 0 auto 16px;">
+          <div class="divider-row">
+            <div class="horizontal-divider"></div>
+            <div class="text-wrapper-10">or continue with</div>
+            <div class="horizontal-divider"></div>
+          </div>
+          <!-- Google -->
+          <a class="link-2" href="#">
+            <svg width="20" height="20" viewBox="0 0 18 18">
+              <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
+              <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
+              <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+            </svg>
+            <div class="text-wrapper-11">Google</div>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="gradient"></div>
+</div>
+
+<script>
+function setMode(mode) {
+  const isSignup = mode === 'signup';
+
+  document.getElementById('form-signin').style.display = isSignup ? 'none' : 'block';
+  document.getElementById('form-signup').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('subtitle').textContent = isSignup ? 'Create your account' : 'Sign in to access your account';
+
+  const tabSignin = document.getElementById('tab-signin');
+  const tabSignup = document.getElementById('tab-signup');
+
+  if (isSignup) {
+    tabSignin.className = 'button-2 tab-inactive';
+    tabSignup.className = 'button-sign-up tab-active';
+  } else {
+    tabSignin.className = 'button-2 tab-active';
+    tabSignup.className = 'button-sign-up tab-inactive';
+  }
+
+  const navLogin = document.getElementById('nav-login');
+  const navSignup = document.getElementById('nav-signup');
+  if (isSignup) {
+    navLogin.className = 'div-wrapper'; navLogin.querySelector('div').className = 'text-wrapper-3';
+    navSignup.className = 'button';     navSignup.querySelector('div').className = 'text-wrapper-2';
+  } else {
+    navLogin.className = 'button';      navLogin.querySelector('div').className = 'text-wrapper-2';
+    navSignup.className = 'div-wrapper';navSignup.querySelector('div').className = 'text-wrapper-3';
+  }
+}
+
+function togglePw(id) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>

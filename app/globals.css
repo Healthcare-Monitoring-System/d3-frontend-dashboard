@@ -1,26 +1,182 @@
 @import "tailwindcss";
 
+/* ══════════════════════════════════════════════════════════
+   D3 Healthcare Monitoring System - Color Palette & Theme
+   ══════════════════════════════════════════════════════════ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* D3 Healthcare Color Palette */
+  --color-sky: #B9D4EE;
+  --color-sky-dark: #8FBCE6;
+  --color-sky-light: #D8EAF7;
+  --color-sky-pale: #EEF6FC;
+  
+  --color-navy: #2A4A6B;
+  --color-navy-light: #3D6391;
+  
+  --color-slate: #4E6E8E;
+  --color-slate-light: #7A9AB5;
+  --color-slate-bg: #EEF2F7;
+  
+  --color-text-primary: #1E3A8A;
+  --color-text-secondary: #3D6391;
+  --color-text-muted: #8FAFC8;
+  
+  --color-critical: #EF4444;
+  --color-critical-bg: #FDF0F0;
+  
+  --color-warning: #F59E0B;
+  --color-warning-bg: #FDF6ED;
+  
+  --color-normal: #3FB950;
+  --color-normal-bg: #EEF9F4;
+  
+  --color-card-bg: rgba(255, 255, 255, 0.82);
+  --color-card-border: rgba(185, 212, 238, 0.5);
+
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F8FAFC;
+  
+  /* Light Theme (default) */
+  --background: linear-gradient(135deg, #B9D4EE 0%, #D8EAF7 35%, #EEF6FC 65%, #FFFFFF 100%);
+  --foreground: var(--color-text-primary);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* Dark Theme */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --color-card-bg: rgba(22, 27, 39, 0.82);
+    --color-card-border: rgba(78, 110, 142, 0.3);
+    --background: linear-gradient(135deg, #0F1117 0%, #161B27 35%, #1E2535 65%, #252D3D 100%);
+    --foreground: #E8ECF4;
   }
+}
+
+.dark {
+  --color-card-bg: rgba(22, 27, 39, 0.82);
+  --color-card-border: rgba(78, 110, 142, 0.3);
+  --background: linear-gradient(135deg, #0F1117 0%, #161B27 35%, #1E2535 65%, #252D3D 100%);
+  --foreground: #E8ECF4;
+
+  /* Surfaces */
+  --color-surface: #1A2535;
+  --color-surface-alt: #141D2B;
+
+  /* Sky/Pale backgrounds */
+  --color-sky-pale: #1E2D3D;
+  --color-sky-light: #1A2B3C;
+  --color-slate-bg: #141D2B;
+
+  /* Text — readable on dark backgrounds */
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #A8BDD0;
+  --color-text-muted: #5A7A96;
+
+  /* Status backgrounds — tinted on dark */
+  --color-normal-bg: rgba(63, 185, 80, 0.15);
+  --color-warning-bg: rgba(245, 158, 11, 0.15);
+  --color-critical-bg: rgba(239, 68, 68, 0.15);
+}
+
+/* Tailwind Theme Configuration */
+@theme {
+  /* Colors */
+  --color-sky-*: initial;
+  --color-sky: var(--color-sky);
+  --color-sky-dark: var(--color-sky-dark);
+  --color-sky-light: var(--color-sky-light);
+  --color-sky-pale: var(--color-sky-pale);
+  
+  --color-navy-*: initial;
+  --color-navy: var(--color-navy);
+  --color-navy-light: var(--color-navy-light);
+  
+  --color-slate-*: initial;
+  --color-slate: var(--color-slate);
+  --color-slate-light: var(--color-slate-light);
+  --color-slate-bg: var(--color-slate-bg);
+  
+  --color-text-*: initial;
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  
+  --color-critical-*: initial;
+  --color-critical: var(--color-critical);
+  --color-critical-bg: var(--color-critical-bg);
+  
+  --color-warning-*: initial;
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  
+  --color-normal-*: initial;
+  --color-normal: var(--color-normal);
+  --color-normal-bg: var(--color-normal-bg);
+  
+  --color-card-*: initial;
+  --color-card-bg: var(--color-card-bg);
+  --color-card-border: var(--color-card-border);
+
+  --color-surface: var(--color-surface);
+  --color-surface-alt: var(--color-surface-alt);
+  
+  /* Fonts */
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-serif, Georgia, serif;
 }
 
 body {
   background: var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Animations
+   ══════════════════════════════════════════════════════════ */
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
 }
