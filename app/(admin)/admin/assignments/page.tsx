@@ -7,12 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { mockPatients } from '@/lib/api/mock/mockData';
-
-const mockDoctors = [
-  { id: 'D001', name: 'Dr. Sarah Johnson', specialty: 'Cardiology' },
-  { id: 'D002', name: 'Dr. Michael Chen', specialty: 'Neurology' },
-];
+import { mockPatients, mockDoctors } from '@/lib/api/mock/mockData';
 
 export default function AdminAssignmentsPage() {
   const [assignModal, setAssignModal] = useState<{ doctorId: string; doctorName: string } | null>(null);
@@ -62,7 +57,7 @@ export default function AdminAssignmentsPage() {
                     </div>
                     <div>
                       <p className="font-semibold text-text-primary">{doctor.name}</p>
-                      <p className="text-xs text-text-muted">{doctor.specialty}</p>
+                      <p className="text-xs text-text-muted">{doctor.specialization}</p>
                     </div>
                     <span className="ml-auto text-xs text-text-muted bg-sky-pale px-2 py-1 rounded-full">
                       {assignedPatients.length} patient{assignedPatients.length !== 1 ? 's' : ''}

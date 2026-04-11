@@ -1,33 +1,19 @@
 /**
  * ThemeToggle Component - D3 Healthcare Design System
- * Dark/Light mode toggle with localStorage persistence
+ * Dark/Light mode toggle — uses shared Zustand themeStore so Sidebar and Settings stay in sync.
  */
 
 'use client';
 
 import React from 'react';
 import { cn } from '@/lib/utils/cn';
+import { useThemeStore } from '@/lib/stores/themeStore';
 
 export const ThemeToggle: React.FC<{ className?: string }> = ({ className }) => {
-  const [theme, setTheme] = React.useState<'light' | 'dark'>('light');
+  const { theme, toggleTheme } = useThemeStore();
   const [mounted, setMounted] = React.useState(false);
 
-  React.useEffect(() => {
-    setMounted(true);
-    const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
-    
-    setTheme(initialTheme);
-    document.documentElement.classList.toggle('dark', initialTheme === 'dark');
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(newTheme);
-    localStorage.setItem('theme', newTheme);
-    document.documentElement.classList.toggle('dark', newTheme === 'dark');
-  };
+  React.useEffect(() => { setMounted(true); }, []);
 
   if (!mounted) {
     return <div className="w-10 h-10" />; // Prevent hydration mismatch

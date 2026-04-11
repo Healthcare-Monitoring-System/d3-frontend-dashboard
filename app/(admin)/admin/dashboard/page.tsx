@@ -3,12 +3,7 @@
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
-import { mockPatients, mockDevices } from '@/lib/api/mock/mockData';
-
-const mockDoctors = [
-  { id: 'D001', name: 'Dr. Sarah Johnson', specialty: 'Cardiology', patients: 3 },
-  { id: 'D002', name: 'Dr. Michael Chen', specialty: 'Neurology', patients: 1 },
-];
+import { mockPatients, mockDevices, mockDoctors } from '@/lib/api/mock/mockData';
 
 const StatCard = ({ label, value, icon, color }: { label: string; value: number | string; icon: string; color: string }) => (
   <div className="p-5 bg-surface rounded-2xl border border-card-border shadow-sm">
@@ -51,10 +46,10 @@ export default function AdminDashboardPage() {
                       </div>
                       <div>
                         <p className="font-medium text-text-primary text-sm">{d.name}</p>
-                        <p className="text-xs text-text-muted">{d.specialty}</p>
+                        <p className="text-xs text-text-muted">{d.specialization}</p>
                       </div>
                     </div>
-                    <span className="text-xs font-semibold text-text-muted bg-sky-pale px-2 py-1 rounded-full">{d.patients} patients</span>
+                    <span className="text-xs font-semibold text-text-muted bg-sky-pale px-2 py-1 rounded-full">{mockPatients.filter((p) => p.assignedDoctor === d.id).length} patients</span>
                   </div>
                 ))}
               </div>

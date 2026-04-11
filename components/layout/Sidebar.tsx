@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
                 <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
               </svg>
             </div>
-            <span className="font-heading font-semibold text-navy dark:text-sky text-lg">MediCore</span>
+            <span className="font-heading font-semibold text-navy dark:text-sky text-lg">D3 Healthcare</span>
           </div>
 
           {/* Mobile Close Button */}

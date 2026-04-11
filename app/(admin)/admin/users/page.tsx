@@ -6,14 +6,9 @@ import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { mockPatients } from '@/lib/api/mock/mockData';
+import { mockPatients, mockDoctors } from '@/lib/api/mock/mockData';
 
 type Tab = 'doctors' | 'patients';
-
-const mockDoctors = [
-  { id: 'D001', name: 'Dr. Sarah Johnson', email: 'doctor@test.com', role: 'doctor', specialization: 'Cardiology', created: '2026-01-10' },
-  { id: 'D002', name: 'Dr. Michael Chen', email: 'mchen@test.com', role: 'doctor', specialization: 'Neurology', created: '2026-02-05' },
-];
 
 export default function AdminUsersPage() {
   const [tab, setTab] = useState<Tab>('doctors');

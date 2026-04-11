@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AuthNavButtons } from '@/components/layout/AuthNavButtons';
 
 export const metadata: Metadata = {
   title: 'Sign In — D3 Healthcare',
@@ -30,22 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             D3 Healthcare
           </span>
         </div>
-        <div className="flex items-center gap-1">
-          <a
-            href="/login?tab=signin"
-            className="px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium transition-colors"
-            style={{backgroundColor: '#2a4a6b', color: '#fff'}}
-          >
-            Log In
-          </a>
-          <a
-            href="/login?tab=signup"
-            className="px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium transition-colors hover:bg-sky-100"
-            style={{color: '#5a7a96'}}
-          >
-            Sign Up
-          </a>
-        </div>
+        <AuthNavButtons />
       </nav>
 
       {/* Page body */}

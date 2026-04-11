@@ -222,6 +222,37 @@ export const mockDevices: Device[] = [
 ];
 
 /**
+ * Mock doctors data — single source of truth for all admin pages
+ */
+export interface MockDoctor {
+  id: string;
+  name: string;
+  email: string;
+  role: 'doctor';
+  specialization: string;
+  created: string;
+}
+
+export const mockDoctors: MockDoctor[] = [
+  {
+    id: 'D001',
+    name: 'Dr. Sarah Johnson',
+    email: 'doctor@test.com',
+    role: 'doctor',
+    specialization: 'Cardiology',
+    created: '2026-01-10',
+  },
+  {
+    id: 'D002',
+    name: 'Dr. Michael Chen',
+    email: 'mchen@test.com',
+    role: 'doctor',
+    specialization: 'Neurology',
+    created: '2026-02-05',
+  },
+];
+
+/**
  * Generate historical vital data for charts
  */
 export const generateHistoricalData = (

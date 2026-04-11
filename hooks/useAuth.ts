@@ -22,21 +22,20 @@ export function useAuth() {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const store = useAuthStore.getState();
-      store.login(email, password); // runs mock + sets Zustand state
-
-      // Actually call mockLogin directly so cookies are set
-      const { user: loggedUser, token: loggedToken } = await mockLogin(email, password);
-
-      useAuthStore.setState({
-        user: loggedUser,
-        token: loggedToken,
-        isAuthenticated: true,
-        isLoading: false,
-      });
-
-      const home = ROLE_HOME[loggedUser.role] ?? '/login';
-      router.push(home);
+      useAuthStore.setState({ isLoading: true });
+      try {
+        const { user: loggedUser, token: loggedToken } = await mockLogin(email, password);
+        useAuthStore.setState({
+          user: loggedUser,
+          token: loggedToken,
+          isAuthenticated: true,
+          isLoading: false,
+        });
+        router.push(ROLE_HOME[loggedUser.role] ?? '/login');
+      } catch (err) {
+        useAuthStore.setState({ isLoading: false });
+        throw err;
+      }
     },
     [router]
   );
