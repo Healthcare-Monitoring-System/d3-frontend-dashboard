@@ -1,125 +1,454 @@
-'use client';
+﻿'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { mockPatients } from '@/lib/api/mock/mockData';
+import {
+  mockPatients,
+  mockAlertHistory,
+  generateHistoricalData,
+} from '@/lib/api/mock/mockData';
+import {
+  computeReportData,
+  formatReportPeriod,
+  type ReportData,
+  type ReportOptions,
+  type AlertEntry,
+} from '@/lib/utils/reportGenerator';
 
-const mockReports = [
-  { id: 'RPT001', patient: 'John Doe', type: 'Weekly Summary', date: '2026-04-07', size: '2.4 MB' },
-  { id: 'RPT002', patient: 'Mary Smith', type: 'Post-Surgery Review', date: '2026-04-09', size: '1.8 MB' },
-  { id: 'RPT003', patient: 'Emily Davis', type: 'Monthly Report', date: '2026-04-01', size: '3.1 MB' },
+// == Dynamic import to keep @react-pdf/renderer out of SSR ====================
+const PDFDownloadButton = dynamic(
+  () =>
+    import('@/components/reports/PDFDownloadButton').then(
+      (m) => m.PDFDownloadButton,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-sky-pale text-text-muted cursor-wait">
+        Loading PDF engine...
+      </span>
+    ),
+  },
+);
+
+// == Recent reports mock data =================================================
+const RECENT_REPORTS = [
+  { id: 'RPT001', patientId: 'P001', patient: 'John Doe',       type: 'Weekly Summary',       date: '2026-04-07', size: '2.4 MB' },
+  { id: 'RPT002', patientId: 'P002', patient: 'Mary Smith',     type: 'Post-Surgery Review',  date: '2026-04-09', size: '1.8 MB' },
+  { id: 'RPT003', patientId: 'P004', patient: 'Emily Davis',    type: 'Monthly Report',       date: '2026-04-01', size: '3.1 MB' },
+  { id: 'RPT004', patientId: 'P003', patient: 'Robert Johnson', type: 'Cardiac Assessment',   date: '2026-03-27', size: '2.0 MB' },
 ];
+
+// == Helpers ==================================================================
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+function CheckboxField({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="w-4 h-4 accent-navy rounded"
+      />
+      <span className="text-sm text-text-primary">{label}</span>
+    </label>
+  );
+}
+
+// == Preview Modal ============================================================
+
+function ReportPreview({
+  data,
+  onClose,
+}: {
+  data: ReportData;
+  onClose: () => void;
+}) {
+  const { patient, vitals, alerts, options } = data;
+  const period = formatReportPeriod(data.dateFrom, data.dateTo);
+
+  const severityStyle: Record<string, string> = {
+    critical: 'text-critical bg-critical-bg border-critical/20',
+    warning:  'text-warning bg-warning-bg border-warning/20',
+    info:     'text-sky-dark bg-sky-pale border-sky/40',
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-card-border">
+        {/* Modal header */}
+        <div className="sticky top-0 bg-surface border-b border-card-border px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+          <div>
+            <h2 className="font-heading font-bold text-text-primary text-lg">Report Preview</h2>
+            <p className="text-sm text-text-muted">{patient.name} · {period}</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <PDFDownloadButton data={data} />
+            <button
+              onClick={onClose}
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-sky-pale text-text-muted hover:text-text-primary transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-6">
+          {/* Patient info */}
+          <div className="bg-sky-pale rounded-xl p-4 border border-card-border grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: 'Patient', value: patient.name },
+              { label: 'ID', value: patient.id },
+              { label: 'Condition', value: patient.condition },
+              { label: 'Room', value: patient.roomNumber ?? 'N/A' },
+            ].map(({ label, value }) => (
+              <div key={label}>
+                <p className="text-xs text-text-muted mb-0.5">{label}</p>
+                <p className="text-sm font-semibold text-text-primary">{value}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Vitals summary */}
+          <div>
+            <h3 className="text-sm font-semibold text-text-primary uppercase tracking-wider mb-3 pb-2 border-b border-card-border">
+              Vitals Summary
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {options.includeHR && (
+                <div className="bg-amber-50 dark:bg-amber-950/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800">
+                  <p className="text-xs text-text-muted mb-1">Heart Rate</p>
+                  <p className="text-2xl font-heading font-bold text-text-primary">
+                    {vitals.hr.avg} <span className="text-sm font-normal text-text-muted">bpm avg</span>
+                  </p>
+                  <div className="flex gap-4 mt-2 text-xs text-text-muted">
+                    <span>Min <strong className="text-text-primary">{vitals.hr.min}</strong></span>
+                    <span>Max <strong className="text-text-primary">{vitals.hr.max}</strong></span>
+                  </div>
+                </div>
+              )}
+              {options.includeSpo2 && (
+                <div className="bg-sky-50 dark:bg-sky-950/20 rounded-xl p-4 border border-sky-200 dark:border-sky-800">
+                  <p className="text-xs text-text-muted mb-1">SpO2</p>
+                  <p className="text-2xl font-heading font-bold text-text-primary">
+                    {vitals.spo2.avg}<span className="text-sm font-normal text-text-muted">% avg</span>
+                  </p>
+                  <div className="flex gap-4 mt-2 text-xs text-text-muted">
+                    <span>Min <strong className="text-text-primary">{vitals.spo2.min}%</strong></span>
+                    <span>Max <strong className="text-text-primary">{vitals.spo2.max}%</strong></span>
+                  </div>
+                </div>
+              )}
+              {options.includeTemp && (
+                <div className="bg-orange-50 dark:bg-orange-950/20 rounded-xl p-4 border border-orange-200 dark:border-orange-800">
+                  <p className="text-xs text-text-muted mb-1">Temperature</p>
+                  <p className="text-2xl font-heading font-bold text-text-primary">
+                    {vitals.temp.avg}<span className="text-sm font-normal text-text-muted">°C avg</span>
+                  </p>
+                  <div className="flex gap-4 mt-2 text-xs text-text-muted">
+                    <span>Min <strong className="text-text-primary">{vitals.temp.min}°C</strong></span>
+                    <span>Max <strong className="text-text-primary">{vitals.temp.max}°C</strong></span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Alerts */}
+          {options.includeAlerts && (
+            <div>
+              <h3 className="text-sm font-semibold text-text-primary uppercase tracking-wider mb-3 pb-2 border-b border-card-border">
+                Alerts &amp; Anomalies
+                <span className="ml-2 text-xs font-normal normal-case text-text-muted">
+                  ({alerts.length} in period)
+                </span>
+              </h3>
+              {alerts.length === 0 ? (
+                <p className="text-sm text-text-muted italic">No alerts in this period.</p>
+              ) : (
+                <div className="space-y-2">
+                  {alerts.map((alert) => (
+                    <div
+                      key={alert.id}
+                      className="flex items-start gap-3 p-3 rounded-xl border bg-surface"
+                    >
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold border ${severityStyle[alert.severity]}`}>
+                        {alert.severity.toUpperCase()}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-text-primary">{alert.message}</p>
+                        <p className="text-xs text-text-muted mt-0.5">
+                          {alert.timestamp.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                        </p>
+                      </div>
+                      {alert.acknowledged && (
+                        <span className="text-xs text-normal font-medium whitespace-nowrap">Ack</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Footer info */}
+          <div className="pt-3 border-t border-card-border flex items-center justify-between text-xs text-text-muted">
+            <span>Generated: {data.generatedAt}</span>
+            <span className="font-medium text-navy">D3 Healthcare - Confidential</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// == Main Page ================================================================
 
 export default function DoctorReportsPage() {
   const [selectedPatient, setSelectedPatient] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const [includeCharts, setIncludeCharts] = useState(true);
+  const [includeHR, setIncludeHR] = useState(true);
+  const [includeSpo2, setIncludeSpo2] = useState(true);
+  const [includeTemp, setIncludeTemp] = useState(true);
   const [includeAlerts, setIncludeAlerts] = useState(true);
+  const [includeCharts, setIncludeCharts] = useState(true);
+
+  const [reportData, setReportData] = useState<ReportData | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const sevenDaysAgo = useMemo(
+    () => new Date(Date.now() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10),
+    [],
+  );
+
+  const selectedPatientObj = useMemo(
+    () => mockPatients.find((p) => p.id === selectedPatient),
+    [selectedPatient],
+  );
+
+  const isReady = !!selectedPatient && (includeHR || includeSpo2 || includeTemp);
 
   const handleGenerate = async () => {
-    if (!selectedPatient) return;
+    if (!selectedPatientObj) return;
     setIsGenerating(true);
-    // Simulate PDF generation
-    await new Promise((r) => setTimeout(r, 1500));
+    setReportData(null);
+    await new Promise((r) => setTimeout(r, 700));
+
+    const historicalData = generateHistoricalData(selectedPatient, 24);
+    const alerts: AlertEntry[] = mockAlertHistory.map((a) => ({
+      ...a,
+      timestamp: a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp),
+    }));
+    const options: ReportOptions = { includeHR, includeSpo2, includeTemp, includeAlerts, includeCharts };
+    const data = computeReportData(
+      selectedPatientObj, historicalData, alerts,
+      dateFrom || sevenDaysAgo, dateTo || today, options,
+    );
+
+    setReportData(data);
     setIsGenerating(false);
-    alert('Report generated! (PDF download would start in production)');
+  };
+
+  const handleRecentDownload = async (patientId: string) => {
+    const patient = mockPatients.find((p) => p.id === patientId);
+    if (!patient) return;
+    const hist = generateHistoricalData(patientId, 24);
+    const alerts: AlertEntry[] = mockAlertHistory.map((a) => ({
+      ...a,
+      timestamp: a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp),
+    }));
+    const data = computeReportData(
+      patient, hist, alerts, '', '',
+      { includeHR: true, includeSpo2: true, includeTemp: true, includeAlerts: true, includeCharts: true },
+    );
+    setReportData(data);
+    setShowPreview(true);
   };
 
   return (
     <RoleLayout allowedRole="doctor">
       <DashboardShell title="Reports">
         <div className="space-y-6 max-w-5xl mx-auto">
-          {/* Generate new report */}
-          <Card>
-            <h3 className="text-xl font-heading font-semibold text-text-primary mb-5">Generate New Report</h3>
-            <div className="grid sm:grid-cols-2 gap-4">
+
+          {/* Generate New Report */}
+          <Card variant="elevated" padding="lg">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-9 h-9 rounded-xl bg-navy/10 flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
               <div>
-                <label className="block text-sm font-semibold text-text-primary mb-1.5">Patient</label>
+                <h2 className="font-heading font-semibold text-lg text-text-primary">Generate New Report</h2>
+                <p className="text-sm text-text-muted">Select a patient and date range to generate a PDF health report</p>
+              </div>
+            </div>
+
+            {/* Patient + date range */}
+            <div className="grid sm:grid-cols-3 gap-4 mb-5">
+              <div>
+                <label className="block text-sm font-semibold text-text-primary mb-1.5">
+                  Patient <span className="text-critical">*</span>
+                </label>
                 <select
                   value={selectedPatient}
-                  onChange={(e) => setSelectedPatient(e.target.value)}
+                  onChange={(e) => { setSelectedPatient(e.target.value); setReportData(null); }}
                   className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
                 >
-                  <option value="">Select patient…</option>
+                  <option value="">Select patient...</option>
                   {mockPatients.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
+                    <option key={p.id} value={p.id}>{p.name} ({p.id})</option>
                   ))}
                 </select>
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-semibold text-text-primary mb-1.5">From</label>
-                  <input
-                    type="date"
-                    value={dateFrom}
-                    onChange={(e) => setDateFrom(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-text-primary mb-1.5">To</label>
-                  <input
-                    type="date"
-                    value={dateTo}
-                    onChange={(e) => setDateTo(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
-                  />
-                </div>
+              <div>
+                <label className="block text-sm font-semibold text-text-primary mb-1.5">From</label>
+                <input
+                  type="date"
+                  value={dateFrom || sevenDaysAgo}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  max={today}
+                  className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-text-primary mb-1.5">To</label>
+                <input
+                  type="date"
+                  value={dateTo || today}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  max={today}
+                  className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                />
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={includeCharts} onChange={(e) => setIncludeCharts(e.target.checked)} className="w-4 h-4 accent-sky-dark" />
-                <span className="text-sm text-text-primary">Include Charts</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={includeAlerts} onChange={(e) => setIncludeAlerts(e.target.checked)} className="w-4 h-4 accent-sky-dark" />
-                <span className="text-sm text-text-primary">Include Alerts</span>
-              </label>
+            {/* Include options */}
+            <div className="mb-5">
+              <p className="text-sm font-semibold text-text-primary mb-3">Include in Report</p>
+              <div className="flex flex-wrap gap-x-6 gap-y-3 p-4 rounded-xl bg-sky-pale border border-card-border">
+                <CheckboxField label="Heart Rate"    checked={includeHR}     onChange={setIncludeHR} />
+                <CheckboxField label="SpO2"          checked={includeSpo2}   onChange={setIncludeSpo2} />
+                <CheckboxField label="Temperature"   checked={includeTemp}   onChange={setIncludeTemp} />
+                <span className="w-px bg-card-border mx-1 self-stretch hidden sm:block" />
+                <CheckboxField label="Trend Charts"  checked={includeCharts} onChange={setIncludeCharts} />
+                <CheckboxField label="Alerts"        checked={includeAlerts} onChange={setIncludeAlerts} />
+              </div>
             </div>
 
-            <div className="mt-5 flex justify-end">
+            {/* Actions */}
+            <div className="flex flex-wrap items-center gap-3 justify-end">
+              {reportData && !isGenerating && (
+                <button
+                  onClick={() => setShowPreview(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-card-border bg-surface text-text-primary hover:bg-sky-pale transition-colors"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  Preview
+                </button>
+              )}
+              {reportData && !isGenerating && (
+                <PDFDownloadButton data={reportData} />
+              )}
               <Button
                 variant="primary"
                 onClick={handleGenerate}
                 isLoading={isGenerating}
-                disabled={!selectedPatient}
+                disabled={!isReady || isGenerating}
               >
-                {isGenerating ? 'Generating…' : 'Generate PDF Report'}
+                {isGenerating ? 'Generating...' : reportData ? 'Regenerate' : 'Generate Report'}
               </Button>
             </div>
           </Card>
 
-          {/* Previous reports */}
-          <Card>
-            <h3 className="text-xl font-heading font-semibold text-text-primary mb-4">Previous Reports</h3>
-            <div className="overflow-x-auto">
+          {/* Report ready strip */}
+          {reportData && !isGenerating && (
+            <div className="flex items-center gap-4 px-5 py-4 rounded-2xl bg-normal/10 border border-normal/20">
+              <div className="w-8 h-8 rounded-full bg-normal/20 flex items-center justify-center flex-shrink-0">
+                <svg className="w-4 h-4 text-normal" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-normal">Report ready</p>
+                <p className="text-xs text-text-muted truncate">
+                  {reportData.patient.name} · {formatReportPeriod(reportData.dateFrom, reportData.dateTo)} · {reportData.totalReadings} readings
+                </p>
+              </div>
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <button onClick={() => setShowPreview(true)} className="text-xs text-navy font-semibold hover:underline">
+                  Preview
+                </button>
+                <PDFDownloadButton data={reportData} />
+              </div>
+            </div>
+          )}
+
+          {/* Recent Reports */}
+          <Card variant="bordered" padding="none">
+            <div className="px-5 py-4 border-b border-card-border flex items-center justify-between">
+              <h2 className="font-heading font-semibold text-text-primary">Recent Reports</h2>
+              <span className="text-xs text-text-muted">{RECENT_REPORTS.length} reports</span>
+            </div>
+
+            {/* Desktop */}
+            <div className="overflow-x-auto hidden sm:block">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-card-border bg-sky-pale">
-                    <th className="px-4 py-3 text-left font-semibold text-text-primary">Patient</th>
-                    <th className="px-4 py-3 text-left font-semibold text-text-primary hidden sm:table-cell">Type</th>
-                    <th className="px-4 py-3 text-left font-semibold text-text-primary">Date</th>
-                    <th className="px-4 py-3 text-left font-semibold text-text-primary hidden md:table-cell">Size</th>
-                    <th className="px-4 py-3 text-right font-semibold text-text-primary">Action</th>
+                    <th className="px-5 py-3 text-left font-semibold text-text-primary">Patient</th>
+                    <th className="px-5 py-3 text-left font-semibold text-text-primary">Report Type</th>
+                    <th className="px-5 py-3 text-left font-semibold text-text-primary">Date</th>
+                    <th className="px-5 py-3 text-left font-semibold text-text-primary">Size</th>
+                    <th className="px-5 py-3 text-right font-semibold text-text-primary">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-card-border">
-                  {mockReports.map((r) => (
-                    <tr key={r.id} className="hover:bg-sky-pale transition-colors">
-                      <td className="px-4 py-3 font-medium text-text-primary">{r.patient}</td>
-                      <td className="px-4 py-3 text-text-muted hidden sm:table-cell">{r.type}</td>
-                      <td className="px-4 py-3 text-text-muted">{r.date}</td>
-                      <td className="px-4 py-3 text-text-muted hidden md:table-cell">{r.size}</td>
-                      <td className="px-4 py-3 text-right">
-                        <button className="text-sky-dark hover:text-navy text-sm font-medium transition-colors">
+                  {RECENT_REPORTS.map((r) => (
+                    <tr key={r.id} className="hover:bg-sky-pale/50 transition-colors">
+                      <td className="px-5 py-3">
+                        <p className="font-medium text-text-primary">{r.patient}</p>
+                        <p className="text-xs text-text-muted font-mono">{r.patientId}</p>
+                      </td>
+                      <td className="px-5 py-3 text-text-muted">{r.type}</td>
+                      <td className="px-5 py-3 text-text-muted">{formatDate(r.date)}</td>
+                      <td className="px-5 py-3 text-text-muted">{r.size}</td>
+                      <td className="px-5 py-3 text-right">
+                        <button
+                          onClick={() => handleRecentDownload(r.patientId)}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy hover:text-sky-dark transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                          </svg>
                           Download
                         </button>
                       </td>
@@ -128,8 +457,34 @@ export default function DoctorReportsPage() {
                 </tbody>
               </table>
             </div>
+
+            {/* Mobile */}
+            <div className="sm:hidden divide-y divide-card-border">
+              {RECENT_REPORTS.map((r) => (
+                <div key={r.id} className="px-5 py-4 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="font-medium text-text-primary truncate">{r.patient}</p>
+                    <p className="text-xs text-text-muted">{r.type} · {formatDate(r.date)}</p>
+                  </div>
+                  <button
+                    onClick={() => handleRecentDownload(r.patientId)}
+                    className="flex-shrink-0 text-xs font-semibold text-navy flex items-center gap-1"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download
+                  </button>
+                </div>
+              ))}
+            </div>
           </Card>
         </div>
+
+        {/* Preview Modal */}
+        {showPreview && reportData && (
+          <ReportPreview data={reportData} onClose={() => setShowPreview(false)} />
+        )}
       </DashboardShell>
     </RoleLayout>
   );
