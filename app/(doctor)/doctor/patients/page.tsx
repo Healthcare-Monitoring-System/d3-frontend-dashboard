@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
@@ -11,6 +12,7 @@ import { mockPatients } from '@/lib/api/mock/mockData';
 type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
 
 export default function DoctorPatientsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [view, setView] = useState<'table' | 'cards'>('table');
@@ -112,7 +114,7 @@ export default function DoctorPatientsPage() {
                     status: p.status,
                     lastUpdate: p.lastUpdated,
                   }}
-                  onClick={() => {}}
+                  onClick={() => router.push(`/doctor/patients/${p.id}`)}
                 />
               ))}
             </div>
@@ -127,12 +129,17 @@ export default function DoctorPatientsPage() {
                       <th className="px-4 py-3 text-left font-semibold text-text-primary hidden md:table-cell">Condition</th>
                       <th className="px-4 py-3 text-left font-semibold text-text-primary hidden lg:table-cell">Room</th>
                       <th className="px-4 py-3 text-left font-semibold text-text-primary">Status</th>
-                      <th className="px-4 py-3 text-left font-semibold text-text-primary rounded-tr-xl">Last Updated</th>
+                      <th className="px-4 py-3 text-left font-semibold text-text-primary">Last Updated</th>
+                      <th className="px-4 py-3 text-right font-semibold text-text-primary rounded-tr-xl">View</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-card-border">
                     {filtered.map((p) => (
-                      <tr key={p.id} className="hover:bg-sky-pale transition-colors cursor-pointer">
+                      <tr
+                        key={p.id}
+                        className="hover:bg-sky-pale transition-colors cursor-pointer"
+                        onClick={() => router.push(`/doctor/patients/${p.id}`)}
+                      >
                         <td className="px-4 py-3 font-medium text-text-primary">{p.name}</td>
                         <td className="px-4 py-3 text-text-muted hidden sm:table-cell font-mono text-xs">{p.id}</td>
                         <td className="px-4 py-3 text-text-muted hidden md:table-cell">{p.condition}</td>
@@ -140,6 +147,11 @@ export default function DoctorPatientsPage() {
                         <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
                         <td className="px-4 py-3 text-text-muted text-xs">
                           {new Date(p.lastUpdated).toLocaleTimeString()}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <span className="text-xs font-medium text-sky-dark hover:text-navy">
+                            View →
+                          </span>
                         </td>
                       </tr>
                     ))}

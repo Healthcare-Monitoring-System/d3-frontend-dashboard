@@ -38,6 +38,7 @@ export interface LineChartProps {
   showLegend?: boolean;
   height?: number;
   normalRange?: { min: number; max: number };
+  showDots?: boolean;
   className?: string;
 }
 
@@ -51,6 +52,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   showArea = true,
   showGrid = true,
   showLegend = false,
+  showDots = false,
   height = 300,
   normalRange,
   className,
@@ -152,7 +154,7 @@ export const LineChart: React.FC<LineChartProps> = ({
             dataKey={valueKey}
             stroke={color}
             strokeWidth={2}
-            dot={{ fill: color, r: 3 }}
+            dot={showDots ? { fill: color, r: 3 } : false}
             activeDot={{ r: 5, fill: color }}
             animationDuration={500}
           />

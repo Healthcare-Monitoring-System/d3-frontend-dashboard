@@ -55,7 +55,7 @@ export default function DoctorDashboardPage() {
                   <p className="py-4 text-center text-text-muted text-sm">No critical patients</p>
                 ) : (
                   critical.map((p) => (
-                    <Link key={p.id} href={`/doctor/patients`} className="flex items-center justify-between py-3 hover:bg-sky-pale rounded-lg px-2 -mx-2 transition-colors">
+                    <Link key={p.id} href={`/doctor/patients/${p.id}`} className="flex items-center justify-between py-3 hover:bg-sky-pale rounded-lg px-2 -mx-2 transition-colors">
                       <div>
                         <p className="font-semibold text-text-primary">{p.name}</p>
                         <p className="text-xs text-text-muted">{p.condition} · Room {p.roomNumber}</p>
@@ -106,7 +106,11 @@ export default function DoctorDashboardPage() {
                 </thead>
                 <tbody className="divide-y divide-card-border">
                   {mockPatients.map((p) => (
-                    <tr key={p.id} className="hover:bg-sky-pale transition-colors">
+                    <tr
+                      key={p.id}
+                      className="hover:bg-sky-pale transition-colors cursor-pointer"
+                      onClick={() => { window.location.href = `/doctor/patients/${p.id}`; }}
+                    >
                       <td className="py-3 font-medium text-text-primary">{p.name}</td>
                       <td className="py-3 text-text-muted hidden md:table-cell">{p.condition}</td>
                       <td className="py-3 text-text-muted hidden lg:table-cell">{p.roomNumber}</td>

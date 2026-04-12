@@ -1,0 +1,322 @@
+'use client';
+
+import { use, useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { DashboardShell } from '@/components/layout/DashboardShell';
+import { RoleLayout } from '@/components/layout/RoleLayout';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { LineChart } from '@/components/charts/LineChart';
+import type { DataPoint } from '@/components/charts/LineChart';
+import type { TimeRange } from '@/components/charts/TimeRangeSelector';
+import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
+import {
+  mockPatients,
+  mockDevices,
+  generateVitalReading,
+  generateHistoricalData,
+} from '@/lib/api/mock/mockData';
+
+const TIME_RANGES: TimeRange[] = ['5m', '1h', '24h'];
+
+const CHART_CONFIGS = [
+  {
+    key: 'hr' as const,
+    label: 'Heart Rate',
+    unit: 'bpm',
+    color: '#ef4444',
+    normalRange: { min: 60, max: 100 },
+    icon: (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+      </svg>
+    ),
+  },
+  {
+    key: 'spo2' as const,
+    label: 'Oxygen Level (SpO2)',
+    unit: '%',
+    color: '#3b82f6',
+    normalRange: { min: 94, max: 100 },
+    icon: (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m9.536-3.536A9 9 0 113.464 17.536M21 12a9 9 0 01-9 9" />
+      </svg>
+    ),
+  },
+  {
+    key: 'temp' as const,
+    label: 'Temperature',
+    unit: '°C',
+    color: '#f59e0b',
+    normalRange: { min: 36.5, max: 37.5 },
+    icon: (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 9V3.75M9 15a3 3 0 100-6 3 3 0 000 6zm0 0v5.25" />
+      </svg>
+    ),
+  },
+] as const;
+
+const HOURS_MAP: Record<TimeRange, number> = { '5m': 5 / 60, '1h': 1, '24h': 24 };
+const LIVE_MAX_POINTS = 50;
+
+interface LiveState {
+  hr: DataPoint[];
+  spo2: DataPoint[];
+  temp: DataPoint[];
+}
+
+function buildInitialData(id: string, hours: number): LiveState {
+  const raw = generateHistoricalData(id, hours);
+  return {
+    hr: raw.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })),
+    spo2: raw.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })),
+    temp: raw.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature })),
+  };
+}
+
+function getInitials(name: string): string {
+  return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
+}
+
+export default function PatientMonitoringPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const [timeRange, setTimeRange] = useState<TimeRange>('1h');
+  const [chartData, setChartData] = useState<LiveState>(() =>
+    buildInitialData(id, HOURS_MAP['1h'])
+  );
+  const [isLive, setIsLive] = useState(false);
+
+  const patient = mockPatients.find((p) => p.id === id);
+  const devices = mockDevices.filter((d) => d.assignedPatient === id);
+
+  const handleTimeRange = useCallback(
+    (range: TimeRange) => {
+      setTimeRange(range);
+      setChartData(buildInitialData(id, HOURS_MAP[range]));
+    },
+    [id]
+  );
+
+  // Live update every 2 s when in 5m mode
+  useEffect(() => {
+    if (timeRange !== '5m') {
+      setIsLive(false);
+      return;
+    }
+    setIsLive(true);
+
+    const interval = setInterval(() => {
+      const reading = generateVitalReading(id);
+      const ts = new Date(reading.timestamp);
+      setChartData((prev) => ({
+        hr: [...prev.hr, { timestamp: ts, value: reading.pulse_rate }].slice(-LIVE_MAX_POINTS),
+        spo2: [...prev.spo2, { timestamp: ts, value: reading.spo2 }].slice(-LIVE_MAX_POINTS),
+        temp: [...prev.temp, { timestamp: ts, value: reading.temperature }].slice(-LIVE_MAX_POINTS),
+      }));
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [id, timeRange]);
+
+  if (!patient) {
+    return (
+      <RoleLayout allowedRole="doctor">
+        <DashboardShell title="Patient Not Found">
+          <div className="text-center py-20">
+            <p className="text-text-muted text-lg mb-5">
+              Patient <span className="font-mono font-medium">{id}</span> was not found.
+            </p>
+            <Link href="/doctor/patients">
+              <Button variant="secondary">Back to Patients</Button>
+            </Link>
+          </div>
+        </DashboardShell>
+      </RoleLayout>
+    );
+  }
+
+  const latestValues = {
+    hr: chartData.hr[chartData.hr.length - 1]?.value ?? 0,
+    spo2: chartData.spo2[chartData.spo2.length - 1]?.value ?? 0,
+    temp: chartData.temp[chartData.temp.length - 1]?.value ?? 0,
+  };
+
+  return (
+    <RoleLayout allowedRole="doctor">
+      <DashboardShell title={`Monitoring — ${patient.name}`}>
+        <div className="space-y-5 max-w-7xl mx-auto">
+
+          {/* Back navigation */}
+          <Link
+            href={`/doctor/patients/${id}`}
+            className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to Overview
+          </Link>
+
+          {/* Patient mini-header + export */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-white text-sm font-bold font-heading shadow-sm flex-shrink-0">
+                {getInitials(patient.name)}
+              </div>
+              <div>
+                <p className="font-semibold text-text-primary">{patient.name}</p>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <StatusBadge status={patient.status} />
+                  <span className="text-xs text-text-muted">
+                    {patient.condition} · Room {patient.roomNumber}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 flex-wrap">
+              {isLive && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-normal bg-status-normal-bg px-2.5 py-1 rounded-full">
+                  <span className="w-2 h-2 rounded-full bg-status-normal animate-pulse" />
+                  LIVE
+                </span>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                }
+              >
+                Export Data
+              </Button>
+            </div>
+          </div>
+
+          {/* Charts — 2-column grid on desktop */}
+          <div className="grid lg:grid-cols-2 gap-5">
+            {CHART_CONFIGS.map(({ key, label, unit, color, normalRange, icon }) => {
+              const latest = latestValues[key];
+              const isNormal = latest >= normalRange.min && latest <= normalRange.max;
+
+              return (
+                <Card key={key} padding="none" className="overflow-hidden">
+                  {/* Card header: icon + label | current value + inline time-range buttons */}
+                  <div className="flex items-center justify-between px-5 pt-4 pb-2">
+                    <div className="flex items-center gap-2">
+                      <span style={{ color }} className="opacity-90">{icon}</span>
+                      <span className="text-base font-heading font-semibold text-text-primary">
+                        {label}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      {/* Current value readout */}
+                      <div className="text-right">
+                        <span
+                          className="text-xl font-bold tabular-nums"
+                          style={{ color: isNormal ? color : '#ef4444' }}
+                        >
+                          {key === 'temp' ? latest.toFixed(1) : Math.round(latest)}
+                        </span>
+                        <span className="text-xs text-text-muted ml-0.5">{unit}</span>
+                      </div>
+
+                      {/* Inline time-range buttons */}
+                      <div className="flex rounded-lg border border-card-border bg-sky-pale p-0.5 gap-0.5">
+                        {TIME_RANGES.map((r) => (
+                          <button
+                            key={r}
+                            onClick={() => handleTimeRange(r)}
+                            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
+                              timeRange === r
+                                ? 'bg-navy text-white shadow-sm'
+                                : 'text-text-muted hover:text-navy'
+                            }`}
+                          >
+                            {r}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Chart */}
+                  <div className="px-2 pb-2">
+                    <LineChart
+                      data={chartData[key]}
+                      color={color}
+                      showArea
+                      height={190}
+                      normalRange={normalRange}
+                      showDots={false}
+                    />
+                  </div>
+
+                  {/* Normal range footer */}
+                  <div className="px-5 pb-3">
+                    <p className="text-xs text-text-muted">
+                      Normal:{' '}
+                      <span className="font-medium text-text-primary">
+                        {normalRange.min}–{normalRange.max} {unit}
+                      </span>
+                    </p>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Device Status Panel */}
+          <Card padding="md">
+            <h3 className="text-lg font-heading font-semibold text-text-primary mb-4">
+              Connected Devices{' '}
+              <span className="text-sm font-normal text-text-muted">
+                ({devices.length})
+              </span>
+            </h3>
+            {devices.length === 0 ? (
+              <p className="text-text-muted text-sm text-center py-4">
+                No devices assigned to this patient.
+              </p>
+            ) : (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {devices.map((device) => (
+                  <DeviceStatusCard
+                    key={device.id}
+                    deviceName={device.name}
+                    deviceType={device.type}
+                    status={device.status === 'connected' ? 'online' : 'offline'}
+                    lastSync={device.lastSync ?? new Date().toISOString()}
+                    batteryLevel={device.batteryLevel}
+                  />
+                ))}
+              </div>
+            )}
+          </Card>
+
+          {/* Bottom navigation */}
+          <div className="flex gap-3 justify-end">
+            <Link href={`/doctor/patients/${id}/history`}>
+              <Button variant="outline">View History</Button>
+            </Link>
+            <Link href="/doctor/reports">
+              <Button variant="secondary">Generate Report</Button>
+            </Link>
+          </div>
+
+        </div>
+      </DashboardShell>
+    </RoleLayout>
+  );
+}
