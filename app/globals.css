@@ -180,3 +180,39 @@ body {
 .animate-scale-in {
   animation: scale-in 0.2s ease-out;
 }
+
+@keyframes pulse-bubble {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.18;
+  }
+}
+
+@keyframes pulse-bubble-slow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.12;
+  }
+}
+
+.animate-pulse-bubble-1 {
+  animation: pulse-bubble 7s ease-in-out infinite;
+}
+
+.animate-pulse-bubble-2 {
+  animation: pulse-bubble-slow 10s ease-in-out infinite;
+  animation-delay: -3s;
+}
+
+.animate-pulse-bubble-3 {
+  animation: pulse-bubble 8.5s ease-in-out infinite;
+  animation-delay: -5.5s;
+}
