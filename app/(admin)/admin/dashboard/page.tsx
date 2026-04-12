@@ -1,9 +1,29 @@
 'use client';
 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from 'recharts';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { mockPatients, mockDevices, mockDoctors } from '@/lib/api/mock/mockData';
+
+// Mock 7-day alert activity (counts per day)
+const activityData = [
+  { day: 'Mon', alerts: 4, logins: 12 },
+  { day: 'Tue', alerts: 7, logins: 15 },
+  { day: 'Wed', alerts: 2, logins: 10 },
+  { day: 'Thu', alerts: 9, logins: 18 },
+  { day: 'Fri', alerts: 5, logins: 14 },
+  { day: 'Sat', alerts: 1, logins: 6 },
+  { day: 'Sun', alerts: 3, logins: 8 },
+];
 
 const StatCard = ({ label, value, icon, color }: { label: string; value: number | string; icon: string; color: string }) => (
   <div className="p-5 bg-surface rounded-2xl border border-card-border shadow-sm">
@@ -34,24 +54,32 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="grid lg:grid-cols-2 gap-6">
-            {/* Doctors */}
+            {/* 7-Day User Activity Chart */}
             <Card>
-              <h3 className="text-xl font-heading font-semibold text-text-primary mb-4">Doctors</h3>
-              <div className="space-y-3">
-                {mockDoctors.map((d) => (
-                  <div key={d.id} className="flex items-center justify-between py-2 border-b border-card-border last:border-0">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-linear-to-br from-navy to-sky-dark flex items-center justify-center text-white text-sm font-bold">
-                        {d.name.charAt(4)}
-                      </div>
-                      <div>
-                        <p className="font-medium text-text-primary text-sm">{d.name}</p>
-                        <p className="text-xs text-text-muted">{d.specialization}</p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-semibold text-text-muted bg-sky-pale px-2 py-1 rounded-full">{mockPatients.filter((p) => p.assignedDoctor === d.id).length} patients</span>
-                  </div>
-                ))}
+              <h3 className="text-xl font-heading font-semibold text-text-primary mb-4">7-Day Activity</h3>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={activityData} barCategoryGap="30%">
+                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#8FAFC8' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 12, fill: '#8FAFC8' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{ background: 'rgba(255,255,255,0.95)', border: '1px solid #B9D4EE', borderRadius: 12, fontSize: 12 }}
+                    cursor={{ fill: 'rgba(185,212,238,0.15)' }}
+                  />
+                  <Bar dataKey="logins" name="Logins" fill="#B9D4EE" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="alerts" name="Alerts" radius={[4, 4, 0, 0]}>
+                    {activityData.map((entry) => (
+                      <Cell
+                        key={entry.day}
+                        fill={entry.alerts >= 7 ? '#EF4444' : entry.alerts >= 4 ? '#F59E0B' : '#3FB950'}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+              <div className="flex gap-4 mt-2">
+                <span className="flex items-center gap-1.5 text-xs text-text-muted"><span className="w-3 h-3 rounded-sm bg-sky inline-block" /> Logins</span>
+                <span className="flex items-center gap-1.5 text-xs text-normal"><span className="w-3 h-3 rounded-sm bg-normal inline-block" /> Alerts (low)</span>
+                <span className="flex items-center gap-1.5 text-xs text-critical"><span className="w-3 h-3 rounded-sm bg-critical inline-block" /> Alerts (high)</span>
               </div>
             </Card>
 
@@ -81,9 +109,15 @@ export default function AdminDashboardPage() {
             </Card>
           </div>
 
-          {/* Device health overview */}
+          {/* Device Health Overview */}
           <Card>
-            <h3 className="text-xl font-heading font-semibold text-text-primary mb-4">Device Health Overview</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-heading font-semibold text-text-primary">Device Health Overview</h3>
+              <div className="flex gap-3 text-xs text-text-muted">
+                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-normal inline-block" /> Connected</span>
+                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-text-muted inline-block" /> Disconnected</span>
+              </div>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
