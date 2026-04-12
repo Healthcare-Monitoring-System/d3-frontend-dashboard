@@ -2,10 +2,10 @@
 
 /**
  * Modal Component - D3 Healthcare Design System
- * Accessible dialog/modal overlays
+ * Accessible dialog/modal overlays with focus trapping
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { cn } from '@/lib/utils/cn';
 import { Button } from './Button';
 
@@ -56,6 +56,48 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen]);
 
+  // Focus trap
+  const modalRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab' || !modalRef.current) return;
+
+    const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    if (focusable.length === 0) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (e.shiftKey) {
+      if (document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }, []);
+
+  // Auto-focus modal & restore focus on close
+  useEffect(() => {
+    if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement;
+      // Focus the modal container after render
+      requestAnimationFrame(() => {
+        modalRef.current?.focus();
+      });
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const sizes = {
@@ -76,8 +118,11 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal */}
       <div
+        ref={modalRef}
+        onKeyDown={handleKeyDown}
+        tabIndex={-1}
         className={cn(
-          'relative bg-surface rounded-2xl shadow-2xl w-full animate-scale-in',
+          'relative bg-surface rounded-2xl shadow-2xl w-full animate-scale-in outline-none',
           sizes[size],
           className
         )}

@@ -41,6 +41,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
+        <a href="#main-content" className="skip-nav">
+          Skip to main content
+        </a>
         <Providers>{children}</Providers>
       </body>
     </html>

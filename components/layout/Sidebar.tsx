@@ -278,6 +278,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
                   'hover:bg-sky-pale dark:hover:bg-white/5 group relative',

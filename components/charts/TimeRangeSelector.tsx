@@ -41,8 +41,8 @@ export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
                 'px-4 py-1.5 text-sm font-medium rounded-md transition-all',
                 'focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-1',
                 value === range.value
-                  ? 'bg-white text-navy shadow-sm'
-                  : 'text-text-secondary hover:text-navy hover:bg-white/50'
+                  ? 'bg-surface text-navy shadow-sm'
+                  : 'text-text-secondary hover:text-navy hover:bg-surface/50'
               )}
             >
               {range.value.toUpperCase()}
@@ -62,7 +62,7 @@ export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
           onChange={(e) => onChange(e.target.value as TimeRange)}
           className={cn(
             'w-full px-3 py-2 rounded-lg border border-card-border',
-            'bg-white text-text-primary',
+            'bg-surface text-text-primary',
             'focus:outline-none focus:ring-2 focus:ring-sky focus:border-sky',
             'transition-colors'
           )}

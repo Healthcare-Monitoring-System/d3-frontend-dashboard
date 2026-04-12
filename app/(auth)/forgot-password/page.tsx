@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full max-w-[500px]">
-      <div className="bg-white rounded-[25px] overflow-hidden shadow-[0_8px_40px_#2a4a6b18]">
+      <div className="bg-surface rounded-[25px] overflow-hidden shadow-[0_8px_40px_#2a4a6b18]">
         <div className="px-[50px] pt-8 pb-10">
           {/* Icon */}
           <div className="flex justify-center mb-3">
@@ -43,10 +43,10 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
 
-          <h1 className="text-center text-[28px] font-bold text-gray-900 leading-tight">
+          <h1 className="text-center text-[28px] font-bold text-text-primary leading-tight">
             Forgot Password?
           </h1>
-          <p className="text-center text-base text-gray-500 mt-1 mb-6">
+          <p className="text-center text-base text-text-muted mt-1 mb-6">
             {submitted
               ? "Check your inbox for a reset link."
               : "Enter your email and we'll send you a reset link."}

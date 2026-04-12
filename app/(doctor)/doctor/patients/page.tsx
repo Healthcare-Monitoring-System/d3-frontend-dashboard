@@ -8,24 +8,26 @@ import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { PatientCard } from '@/components/medical/PatientCard';
 import { mockPatients } from '@/lib/api/mock/mockData';
+import { useDebounce } from '@/hooks/useDebounce';
 
 type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
 
 export default function DoctorPatientsPage() {
   const router = useRouter();
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search);
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [view, setView] = useState<'table' | 'cards'>('table');
 
   const filtered = useMemo(() => {
     return mockPatients.filter((p) => {
       const matchSearch =
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.id.toLowerCase().includes(search.toLowerCase());
+        p.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        p.id.toLowerCase().includes(debouncedSearch.toLowerCase());
       const matchFilter = filter === 'all' || p.status === filter;
       return matchSearch && matchFilter;
     });
-  }, [search, filter]);
+  }, [debouncedSearch, filter]);
 
   const filterCounts = useMemo(() => ({
     all: mockPatients.length,

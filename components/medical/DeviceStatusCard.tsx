@@ -20,7 +20,7 @@ export interface DeviceStatusCardProps {
   className?: string;
 }
 
-export const DeviceStatusCard: React.FC<DeviceStatusCardProps> = ({
+export const DeviceStatusCard: React.FC<DeviceStatusCardProps> = React.memo(({
   deviceName,
   deviceType,
   status,
@@ -117,6 +117,6 @@ export const DeviceStatusCard: React.FC<DeviceStatusCardProps> = ({
       </div>
     </Card>
   );
-};
+});
 
 DeviceStatusCard.displayName = 'DeviceStatusCard';

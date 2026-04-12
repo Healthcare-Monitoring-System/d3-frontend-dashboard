@@ -49,7 +49,7 @@ const parseMotionData = (motion: string | null): string => {
   }
 };
 
-export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => {
+export const VitalsGrid: React.FC<VitalsGridProps> = React.memo(({ vitals, className }) => {
   const vitalsData = [
     {
       label: 'Heart Rate',
@@ -111,6 +111,6 @@ export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => 
       ))}
     </div>
   );
-};
+});
 
 VitalsGrid.displayName = 'VitalsGrid';

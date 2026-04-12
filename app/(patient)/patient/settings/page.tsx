@@ -165,7 +165,7 @@ export default function PatientSettingsPage() {
                   onClick={() => setTheme('light')}
                   className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                     theme === 'light'
-                      ? 'bg-white text-navy shadow-sm border border-card-border'
+                      ? 'bg-surface text-navy shadow-sm border border-card-border'
                       : 'text-text-muted hover:text-text-primary'
                   }`}
                 >

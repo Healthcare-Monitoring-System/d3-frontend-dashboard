@@ -85,6 +85,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, role, userName, onLogout,
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
+                    aria-current={isActive ? 'page' : undefined}
                     className={cn(
                       'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
                       'hover:bg-sky-pale dark:hover:bg-white/5',

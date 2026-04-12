@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { mockPatients, mockDoctors } from '@/lib/api/mock/mockData';
+import { useDebounce } from '@/hooks/useDebounce';
 
 type Tab = 'doctors' | 'patients';
 
@@ -20,6 +21,7 @@ interface EditTarget {
 export default function AdminUsersPage() {
   const [tab, setTab]             = useState<Tab>('doctors');
   const [search, setSearch]       = useState('');
+  const debouncedSearch = useDebounce(search);
   const [showCreate, setShowCreate] = useState(false);
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -42,10 +44,10 @@ export default function AdminUsersPage() {
     () =>
       baseRows.filter(
         (r) =>
-          r.name.toLowerCase().includes(search.toLowerCase()) ||
-          r.email.toLowerCase().includes(search.toLowerCase())
+          r.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+          r.email.toLowerCase().includes(debouncedSearch.toLowerCase())
       ),
-    [baseRows, search]
+    [baseRows, debouncedSearch]
   );
 
   const handleCreate = () => {

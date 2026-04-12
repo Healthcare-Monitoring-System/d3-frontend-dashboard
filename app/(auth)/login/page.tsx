@@ -75,12 +75,12 @@ function LoginForm() {
     }
   };
 
-  const inputClass = 'w-full h-[50px] px-[18px] rounded-xl border-2 border-gray-200 bg-white text-gray-700 text-base placeholder-gray-400 focus:outline-none focus:border-navy transition-colors';
-  const labelClass = 'block text-[15.2px] font-bold text-gray-700 mb-1.5';
+  const inputClass = 'w-full h-[50px] px-[18px] rounded-xl border-2 border-card-border bg-surface text-text-primary text-base placeholder-text-muted focus:outline-none focus:border-navy transition-colors';
+  const labelClass = 'block text-[15.2px] font-bold text-text-primary mb-1.5';
 
   return (
     <div className="w-full max-w-[500px]">
-      <div className="bg-white rounded-[25px] overflow-hidden shadow-[0_8px_40px_#2a4a6b18]">
+      <div className="bg-surface rounded-[25px] overflow-hidden shadow-[0_8px_40px_#2a4a6b18]">
         <div className="py-6 px-[50px] pb-10">
 
           {/* App icon */}
@@ -94,32 +94,26 @@ function LoginForm() {
           </div>
 
           <p className="text-center font-heading text-[21.6px] tracking-[-0.22px] text-navy mt-3">D3 Healthcare</p>
-          <h1 className="text-center text-[32px] font-bold text-gray-900 leading-tight mt-1">
+          <h1 className="text-center text-[32px] font-bold text-text-primary leading-tight mt-1">
             {mode === 'signin' ? 'Welcome Back' : 'Create Account'}
           </h1>
-          <p className="text-center text-base text-gray-500 mt-1 mb-5">
+          <p className="text-center text-base text-text-muted mt-1 mb-5">
             {mode === 'signin' ? 'Sign in to access your account' : 'Sign up to get started'}
           </p>
 
           {/* Tab toggle */}
-          <div className="flex h-[47px] p-1 mb-6 rounded-xl" style={{backgroundColor: '#f1f5f9'}}>
+          <div className="flex h-[47px] p-1 mb-6 rounded-xl bg-slate-bg">
             <button
               type="button"
               onClick={() => { setMode('signin'); setError(''); }}
-              className="flex-1 rounded-[9px] text-[13.3px] font-bold transition-all duration-200"
-              style={mode === 'signin'
-                ? {backgroundColor: '#fff', color: '#1e3a8a', boxShadow: '0 2px 4px -1px rgba(0,0,0,0.1)'}
-                : {backgroundColor: 'transparent', color: '#475569'}}
+              className={`flex-1 rounded-[9px] text-[13.3px] font-bold transition-all duration-200 ${mode === 'signin' ? 'bg-surface text-navy shadow-sm' : 'bg-transparent text-text-secondary'}`}
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={() => { setMode('signup'); setSuError(''); }}
-              className="flex-1 rounded-[9px] text-[13.3px] font-bold transition-all duration-200"
-              style={mode === 'signup'
-                ? {backgroundColor: '#fff', color: '#1e3a8a', boxShadow: '0 2px 4px -1px rgba(0,0,0,0.1)'}
-                : {backgroundColor: 'transparent', color: '#475569'}}
+              className={`flex-1 rounded-[9px] text-[13.3px] font-bold transition-all duration-200 ${mode === 'signup' ? 'bg-surface text-navy shadow-sm' : 'bg-transparent text-text-secondary'}`}
             >
               Sign Up
             </button>
@@ -166,7 +160,7 @@ function LoginForm() {
                     <button
                       type="button"
                       onClick={() => setShowPw(!showPw)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary"
                       tabIndex={-1}
                     >
                       {showPw ? (
@@ -186,9 +180,9 @@ function LoginForm() {
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="w-[18px] h-[18px] rounded border border-gray-400 accent-navy cursor-pointer"
+                      className="w-[18px] h-[18px] rounded border border-card-border accent-navy cursor-pointer"
                     />
-                    <span className="text-[15.2px] text-gray-500">Remember me</span>
+                    <span className="text-[15.2px] text-text-muted">Remember me</span>
                   </label>
                   <Link href="/forgot-password" className="text-[15.2px] text-sky-dark hover:text-navy transition-colors">
                     Forgot password?
@@ -236,7 +230,7 @@ function LoginForm() {
                     autoComplete="new-password"
                     disabled={suLoading}
                   />
-                  <button type="button" onClick={() => setShowSuPw(!showSuPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600" tabIndex={-1}>
+                  <button type="button" onClick={() => setShowSuPw(!showSuPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary" tabIndex={-1}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                   </button>
                 </div>
@@ -254,7 +248,7 @@ function LoginForm() {
                     autoComplete="new-password"
                     disabled={suLoading}
                   />
-                  <button type="button" onClick={() => setShowSuConfirm(!showSuConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600" tabIndex={-1}>
+                  <button type="button" onClick={() => setShowSuConfirm(!showSuConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary" tabIndex={-1}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                   </button>
                 </div>
@@ -267,7 +261,7 @@ function LoginForm() {
                   type="checkbox"
                   checked={agreeTerms}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="w-[18px] h-[18px] rounded border border-gray-400 accent-navy cursor-pointer"
+                  className="w-[18px] h-[18px] rounded border border-card-border accent-navy cursor-pointer"
                   disabled={suLoading}
                 />
                 <span className="text-[15.2px] text-gray-500">Agree to Terms &amp; Policies</span>
@@ -288,14 +282,14 @@ function LoginForm() {
           {/* Divider + Google */}
           <div className="mt-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex-1 h-px bg-gray-200" />
-              <span className="text-xs text-gray-400 uppercase tracking-widest">or continue with</span>
-              <div className="flex-1 h-px bg-gray-200" />
+              <div className="flex-1 h-px bg-card-border" />
+              <span className="text-xs text-text-muted uppercase tracking-widest">or continue with</span>
+              <div className="flex-1 h-px bg-card-border" />
             </div>
             <button
               type="button"
               disabled
-              className="w-full h-[53px] flex items-center justify-center gap-3 rounded-xl border-2 border-gray-200 bg-white text-gray-600 text-base opacity-50 cursor-not-allowed"
+              className="w-full h-[53px] flex items-center justify-center gap-3 rounded-xl border-2 border-card-border bg-surface text-text-secondary text-base opacity-50 cursor-not-allowed"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -315,7 +309,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="w-full max-w-[500px] h-[500px] bg-white rounded-[25px] animate-pulse" />}>
+    <Suspense fallback={<div className="w-full max-w-[500px] h-[500px] bg-surface rounded-[25px] animate-pulse" />}>
       <LoginForm />
     </Suspense>
   );

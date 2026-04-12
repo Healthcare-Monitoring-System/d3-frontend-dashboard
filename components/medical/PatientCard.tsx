@@ -26,7 +26,7 @@ export interface PatientCardProps {
   className?: string;
 }
 
-export const PatientCard: React.FC<PatientCardProps> = ({
+export const PatientCard: React.FC<PatientCardProps> = React.memo(({
   patient,
   onClick,
   showDetails = true,
@@ -132,6 +132,6 @@ export const PatientCard: React.FC<PatientCardProps> = ({
       </div>
     </Card>
   );
-};
+});
 
 PatientCard.displayName = 'PatientCard';

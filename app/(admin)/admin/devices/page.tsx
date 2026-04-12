@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { mockDevices, mockPatients } from '@/lib/api/mock/mockData';
 import type { Device } from '@/lib/types/device';
+import { useDebounce } from '@/hooks/useDebounce';
 
 type StatusFilter = 'all' | 'connected' | 'disconnected';
 type TypeFilter   = 'all' | 'heart_rate' | 'spo2' | 'temperature' | 'multi_sensor' | 'motion';
@@ -24,6 +25,7 @@ export default function AdminDevicesPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [typeFilter,   setTypeFilter]   = useState<TypeFilter>('all');
   const [search,       setSearch]       = useState('');
+  const debouncedSearch = useDebounce(search);
   const [showRegister, setShowRegister] = useState(false);
   const [configDevice, setConfigDevice] = useState<Device | null>(null);
   const [removeDevice, setRemoveDevice] = useState<Device | null>(null);
@@ -39,12 +41,12 @@ export default function AdminDevicesPage() {
   const filtered = useMemo(
     () =>
       mockDevices.filter((d) => {
-        const matchSearch = d.id.toLowerCase().includes(search.toLowerCase()) || d.name.toLowerCase().includes(search.toLowerCase());
+        const matchSearch = d.id.toLowerCase().includes(debouncedSearch.toLowerCase()) || d.name.toLowerCase().includes(debouncedSearch.toLowerCase());
         const matchStatus = statusFilter === 'all' || d.status === statusFilter;
         const matchType   = typeFilter   === 'all' || d.type === typeFilter;
         return matchSearch && matchStatus && matchType;
       }),
-    [search, statusFilter, typeFilter]
+    [debouncedSearch, statusFilter, typeFilter]
   );
 
   const getPatientName = (patientId?: string) =>

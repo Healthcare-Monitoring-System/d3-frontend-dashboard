@@ -24,7 +24,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       />
 
       {/* Frosted nav */}
-      <nav className="relative z-10 h-[62px] flex items-center justify-between px-8 border-b border-[#b9d4ee66] bg-white/75 backdrop-blur-[9px] shadow-[0_2px_16px_#2a4a6b12]">
+      <nav className="relative z-10 h-[62px] flex items-center justify-between px-8 border-b border-[#b9d4ee66] bg-surface/75 backdrop-blur-[9px] shadow-[0_2px_16px_#2a4a6b12]">
         <div className="flex items-center gap-2">
           <div className="w-[10px] h-[10px] rounded-full bg-[#4aaa82]" />
           <span style={{fontFamily: 'var(--font-poppins)', fontSize: '21.6px', letterSpacing: '-0.22px', color: '#2a4a6b'}}>
