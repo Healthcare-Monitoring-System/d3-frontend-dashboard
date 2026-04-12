@@ -9,6 +9,7 @@ import React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { getInitials } from '@/lib/utils/getInitials';
 
 export interface PatientCardProps {
   patient: {
@@ -31,15 +32,6 @@ export const PatientCard: React.FC<PatientCardProps> = ({
   showDetails = true,
   className,
 }) => {
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   const statusConfig = {
     normal: {
       label: 'Stable',

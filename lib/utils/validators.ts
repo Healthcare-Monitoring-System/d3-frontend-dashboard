@@ -29,7 +29,7 @@ export const isValidPhone = (phone: string): boolean => {
 /**
  * Validate required field
  */
-export const isRequired = (value: any): boolean => {
+export const isRequired = (value: unknown): boolean => {
   if (typeof value === 'string') {
     return value.trim().length > 0;
   }

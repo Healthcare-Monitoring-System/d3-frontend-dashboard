@@ -18,7 +18,7 @@ export interface VitalCardProps {
   className?: string;
 }
 
-export const VitalCard: React.FC<VitalCardProps> = ({
+export const VitalCard = React.memo<VitalCardProps>(({
   label,
   value,
   unit,
@@ -101,6 +101,6 @@ export const VitalCard: React.FC<VitalCardProps> = ({
       </CardContent>
     </Card>
   );
-};
+});
 
 VitalCard.displayName = 'VitalCard';

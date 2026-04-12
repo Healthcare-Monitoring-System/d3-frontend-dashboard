@@ -52,7 +52,7 @@ const severityConfig = {
   },
 };
 
-export const AlertItem: React.FC<AlertItemProps> = ({
+export const AlertItem = React.memo<AlertItemProps>(({
   severity,
   message,
   timestamp,
@@ -133,6 +133,6 @@ export const AlertItem: React.FC<AlertItemProps> = ({
       </div>
     </div>
   );
-};
+});
 
 AlertItem.displayName = 'AlertItem';

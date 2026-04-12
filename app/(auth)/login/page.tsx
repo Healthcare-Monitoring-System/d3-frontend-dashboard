@@ -6,12 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { mockLogin } from '@/lib/api/mock/mockApi';
 import { useRouter } from 'next/navigation';
-
-const ROLE_HOME: Record<string, string> = {
-  doctor: '/doctor/dashboard',
-  patient: '/patient/dashboard',
-  admin: '/admin/dashboard',
-};
+import { ROLE_HOME } from '@/lib/utils/constants';
 
 type Mode = 'signin' | 'signup';
 

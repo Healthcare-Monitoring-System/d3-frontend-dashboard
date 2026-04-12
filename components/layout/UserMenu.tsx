@@ -8,6 +8,7 @@
 import React from 'react';
 import { Dropdown, DropdownItem } from '@/components/ui/Dropdown';
 import { cn } from '@/lib/utils/cn';
+import { getInitials } from '@/lib/utils/getInitials';
 
 export interface UserMenuProps {
   user: {
@@ -74,16 +75,6 @@ export const UserMenu: React.FC<UserMenuProps> = ({
       onClick: onLogoutClick,
     },
   ];
-
-  // Get initials from name
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
 
   const trigger = (
     <button className={cn('flex items-center gap-3 p-2 rounded-xl hover:bg-sky-pale transition-colors focus:outline-none focus:ring-2 focus:ring-sky', className)}>

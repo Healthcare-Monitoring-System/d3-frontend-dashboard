@@ -12,7 +12,7 @@ export interface StatusBadgeProps {
   className?: string;
 }
 
-export const StatusBadge: React.FC<StatusBadgeProps> = ({
+export const StatusBadge = React.memo<StatusBadgeProps>(({
   status,
   showIcon = true,
   className,
@@ -67,6 +67,6 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
       {config.label}
     </Badge>
   );
-};
+});
 
 StatusBadge.displayName = 'StatusBadge';

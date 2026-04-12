@@ -8,6 +8,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { Switch } from '@/components/ui/Switch';
+import { playTestSound } from '@/lib/utils/sound';
 
 export interface SoundSettingsProps {
   enabled: boolean;
@@ -31,23 +32,11 @@ export const SoundSettings: React.FC<SoundSettingsProps> = ({
     onVolumeChange(newVolume);
   };
 
-  const playTestSound = () => {
+  const handleTest = () => {
     if (onTest) {
       onTest();
     } else {
-      // Default test sound using Web Audio API
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-
-      oscillator.frequency.value = 800; // 800Hz tone
-      gainNode.gain.value = (volume / 100) * 0.3; // 30% max volume to avoid being too loud
-
-      oscillator.start();
-      oscillator.stop(audioContext.currentTime + 0.2); // 200ms beep
+      playTestSound(volume);
     }
   };
 
@@ -124,7 +113,7 @@ export const SoundSettings: React.FC<SoundSettingsProps> = ({
 
           {/* Test Button */}
           <button
-            onClick={playTestSound}
+            onClick={handleTest}
             className={cn(
               'w-full mt-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
               'bg-sky-pale text-navy hover:bg-sky hover:text-white',

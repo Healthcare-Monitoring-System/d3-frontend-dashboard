@@ -19,6 +19,7 @@ import {
   generateHistoricalData,
 } from '@/lib/api/mock/mockData';
 import { getInitials } from '@/lib/utils/getInitials';
+import { toVitalData } from '@/lib/utils/vitals';
 
 const patientAlerts = [
   {
@@ -50,16 +51,6 @@ const patientAlerts = [
     acknowledged: true,
   },
 ];
-
-function toVitalData(raw: ReturnType<typeof generateVitalReading>): VitalData {
-  return {
-    pulse_rate: raw.pulse_rate,
-    spo2: raw.spo2,
-    temperature: raw.temperature,
-    motion_data: JSON.stringify(raw.motion_data),
-    timestamp: new Date(raw.timestamp).toISOString(),
-  };
-}
 
 export default function PatientOverviewPage({
   params,

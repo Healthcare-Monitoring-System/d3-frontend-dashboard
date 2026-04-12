@@ -11,6 +11,7 @@ import { SparkLine } from '@/components/charts/SparkLine';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
+import { toVitalData } from '@/lib/utils/vitals';
 import {
   mockPatients,
   mockDevices,
@@ -23,16 +24,6 @@ const STATUS_CONFIG = {
   warning:  { label: 'Needs Monitoring', bg: 'bg-warning-bg',  text: 'text-warning',  dot: 'bg-warning'  },
   critical: { label: 'Contact Doctor',   bg: 'bg-critical-bg', text: 'text-critical', dot: 'bg-critical' },
 } as const;
-
-function toVitalData(raw: ReturnType<typeof generateVitalReading>): VitalData {
-  return {
-    pulse_rate: raw.pulse_rate,
-    spo2: raw.spo2,
-    temperature: raw.temperature,
-    motion_data: JSON.stringify(raw.motion_data),
-    timestamp: new Date(raw.timestamp).toISOString(),
-  };
-}
 
 export default function PatientDashboardPage() {
   const { user } = useAuthStore();
@@ -51,28 +42,23 @@ export default function PatientDashboardPage() {
     () => toVitalData(generateVitalReading(patient.id))
   );
 
-  // Sparkline state initialised from 24-hr history, then appended live every 2 s
+  // Sparkline state — initialised from 24-hr history (single generateHistoricalData call), then live-appended every 2 s
   const SPARK_MAX = 50;
-  const initSpark = () => {
+  const [[hrSparkData, spo2SparkData, tempSparkData], setSparkArrays] = useState<[number[], number[], number[]]>(() => {
     const hist = generateHistoricalData(patient.id, 24).filter((_, i) => i % 4 === 0);
-    return {
-      hr:   hist.map((d) => d.pulse_rate),
-      spo2: hist.map((d) => d.spo2),
-      temp: hist.map((d) => d.temperature),
-    };
-  };
-  const [hrSparkData,   setHrSpark]   = useState<number[]>(() => initSpark().hr);
-  const [spo2SparkData, setSpo2Spark] = useState<number[]>(() => initSpark().spo2);
-  const [tempSparkData, setTempSpark] = useState<number[]>(() => initSpark().temp);
+    return [hist.map((d) => d.pulse_rate), hist.map((d) => d.spo2), hist.map((d) => d.temperature)];
+  });
 
   // Live vitals + sparkline update every 2 s
   useEffect(() => {
     const interval = setInterval(() => {
       const raw = generateVitalReading(patient.id);
       setVitals(toVitalData(raw));
-      setHrSpark((prev)   => [...prev.slice(-(SPARK_MAX - 1)), raw.pulse_rate]);
-      setSpo2Spark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.spo2]);
-      setTempSpark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.temperature]);
+      setSparkArrays(([hr, spo2, temp]) => [
+        [...hr.slice(-(SPARK_MAX - 1)),   raw.pulse_rate],
+        [...spo2.slice(-(SPARK_MAX - 1)), raw.spo2],
+        [...temp.slice(-(SPARK_MAX - 1)), raw.temperature],
+      ]);
     }, 2000);
     return () => clearInterval(interval);
   }, [patient.id]);

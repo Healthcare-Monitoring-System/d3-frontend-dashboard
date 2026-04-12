@@ -13,82 +13,10 @@ import {
   mockPatients,
   mockDevices,
   generateHistoricalData,
+  mockAlertHistory,
+  mockReports,
 } from '@/lib/api/mock/mockData';
 import { getInitials } from '@/lib/utils/getInitials';
-
-// ── Static mock data for history page ────────────────────────────────────────
-
-const historyAlerts = [
-  {
-    id: 'h1',
-    message: 'Heart rate spike: 142 bpm',
-    severity: 'critical' as const,
-    timestamp: new Date(Date.now() - 2 * 24 * 60 * 60_000 - 14 * 60_000),
-    acknowledged: true,
-  },
-  {
-    id: 'h2',
-    message: 'SpO2 dropped to 91% — supplemental O2 applied',
-    severity: 'critical' as const,
-    timestamp: new Date(Date.now() - 3 * 24 * 60 * 60_000 - 6 * 60 * 60_000),
-    acknowledged: true,
-  },
-  {
-    id: 'h3',
-    message: 'Temperature 38.1 °C — possible early fever',
-    severity: 'warning' as const,
-    timestamp: new Date(Date.now() - 4 * 24 * 60 * 60_000 - 10 * 60 * 60_000),
-    acknowledged: true,
-  },
-  {
-    id: 'h4',
-    message: 'Heart rate elevated: 112 bpm',
-    severity: 'warning' as const,
-    timestamp: new Date(Date.now() - 5 * 24 * 60 * 60_000 - 2 * 60 * 60_000),
-    acknowledged: true,
-  },
-  {
-    id: 'h5',
-    message: 'All vitals within normal range',
-    severity: 'info' as const,
-    timestamp: new Date(Date.now() - 6 * 24 * 60 * 60_000 - 8 * 60 * 60_000),
-    acknowledged: true,
-  },
-  {
-    id: 'h6',
-    message: 'Device DEV002 reconnected after brief outage',
-    severity: 'info' as const,
-    timestamp: new Date(Date.now() - 7 * 24 * 60 * 60_000 - 3 * 60 * 60_000),
-    acknowledged: true,
-  },
-];
-
-const mockReports = [
-  {
-    id: 'r1',
-    date: '2026-04-10',
-    type: 'Weekly Summary',
-    generatedBy: 'Dr. Sarah Johnson',
-  },
-  {
-    id: 'r2',
-    date: '2026-04-03',
-    type: 'Cardiac Assessment',
-    generatedBy: 'Dr. Sarah Johnson',
-  },
-  {
-    id: 'r3',
-    date: '2026-03-27',
-    type: 'Weekly Summary',
-    generatedBy: 'Dr. Sarah Johnson',
-  },
-  {
-    id: 'r4',
-    date: '2026-03-20',
-    type: 'Incident Report',
-    generatedBy: 'Dr. Sarah Johnson',
-  },
-];
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', {
@@ -160,7 +88,7 @@ export default function PatientHistoryPage({
   const filteredAlerts = useMemo(() => {
     const from = new Date(fromDate).getTime();
     const to = new Date(toDate + 'T23:59:59').getTime();
-    return historyAlerts.filter((a) => {
+    return mockAlertHistory.filter((a) => {
       const t = a.timestamp.getTime();
       return t >= from && t <= to;
     });

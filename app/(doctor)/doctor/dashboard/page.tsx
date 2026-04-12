@@ -7,6 +7,7 @@ import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AlertItem } from '@/components/medical/AlertItem';
+import { StatCard } from '@/components/ui/StatCard';
 import { mockPatients } from '@/lib/api/mock/mockData';
 import Link from 'next/link';
 
@@ -69,14 +70,6 @@ const mockAlerts = [
   { id: '3', patientName: 'Robert Johnson', message: 'Temperature 37.9°C — slightly elevated', severity: 'warning' as const, timestamp: new Date(Date.now() - 42 * 60_000), acknowledged: true },
   { id: '4', patientName: 'John Doe', message: 'Vitals stabilised after intervention', severity: 'info' as const, timestamp: new Date(Date.now() - 90 * 60_000), acknowledged: true },
 ];
-
-const StatCard = ({ label, value, sub, color }: { label: string; value: number | string; sub?: string; color: string }) => (
-  <div className={`p-5 rounded-2xl border bg-surface flex flex-col gap-1 shadow-sm border-card-border`}>
-    <span className="text-sm text-text-muted font-medium">{label}</span>
-    <span className={`text-3xl font-bold ${color}`}>{value}</span>
-    {sub && <span className="text-xs text-text-muted">{sub}</span>}
-  </div>
-);
 
 export default function DoctorDashboardPage() {
   const critical = useMemo(() => mockPatients.filter((p) => p.status === 'critical'), []);

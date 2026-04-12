@@ -4,23 +4,9 @@ import { useState, useMemo } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
+import { mockAuditLogs } from '@/lib/api/mock/mockData';
 
-const ALL_LOGS = [
-  { id: 1, time: '2026-04-11 14:32', user: 'Admin User',          action: 'Delete User',        detail: 'Removed inactive patient P005',                level: 'warning'  },
-  { id: 2, time: '2026-04-11 13:15', user: 'Dr. Sarah Johnson',   action: 'View Patient',        detail: 'Accessed John Doe (P001) monitoring page',     level: 'info'     },
-  { id: 3, time: '2026-04-11 12:00', user: 'Admin User',          action: 'Assign Device',       detail: 'DEV007 assigned to Emily Davis (P004)',         level: 'info'     },
-  { id: 4, time: '2026-04-11 10:45', user: 'Dr. Michael Chen',    action: 'Generate Report',     detail: 'Weekly report for Robert Johnson (P003)',       level: 'info'     },
-  { id: 5, time: '2026-04-10 16:20', user: 'Admin User',          action: 'Create User',         detail: 'New doctor account: Dr. Michael Chen',         level: 'info'     },
-  { id: 6, time: '2026-04-10 09:10', user: 'Admin User',          action: 'Update Threshold',    detail: 'HR critical threshold changed to 130 bpm',     level: 'warning'  },
-  { id: 7, time: '2026-04-09 11:30', user: 'Dr. Sarah Johnson',   action: 'Update Patient',      detail: 'Updated notes for John Doe (P001)',             level: 'info'     },
-  { id: 8, time: '2026-04-09 08:55', user: 'patient@test.com',    action: 'Login',               detail: 'Patient Mary Smith logged in',                  level: 'info'     },
-  { id: 9, time: '2026-04-08 17:00', user: 'Admin User',          action: 'Delete User',         detail: 'Removed test account',                          level: 'warning'  },
-  { id: 10, time: '2026-04-08 14:10', user: 'Dr. Michael Chen',   action: 'View Patient',        detail: 'Accessed Robert Johnson (P003) history page',   level: 'info'     },
-  { id: 11, time: '2026-04-07 16:45', user: 'Admin User',         action: 'Assign Device',       detail: 'DEV005 assigned to Mary Smith (P002)',          level: 'info'     },
-  { id: 12, time: '2026-04-07 10:00', user: 'Dr. Sarah Johnson',  action: 'Generate Report',     detail: 'Monthly summary for Mary Smith (P002)',         level: 'info'     },
-];
-
-const ALL_ACTIONS = Array.from(new Set(ALL_LOGS.map((l) => l.action)));
+const ALL_ACTIONS = Array.from(new Set(mockAuditLogs.map((l) => l.action)));
 
 const LEVEL_CLASS: Record<string, string> = {
   info:     'text-sky-dark bg-sky-pale',
@@ -35,7 +21,7 @@ export default function AdminAuditLogsPage() {
   const [actionFilter, setActionFilter] = useState('');
 
   const filtered = useMemo(() => {
-    return ALL_LOGS.filter((log) => {
+    return mockAuditLogs.filter((log) => {
       const logDate = log.time.split(' ')[0]; // 'YYYY-MM-DD'
       if (fromDate && logDate < fromDate) return false;
       if (toDate   && logDate > toDate)   return false;
@@ -161,7 +147,7 @@ export default function AdminAuditLogsPage() {
               </table>
             </div>
             <p className="px-4 pt-3 text-xs text-text-muted border-t border-card-border">
-              {filtered.length} of {ALL_LOGS.length} entries
+              {filtered.length} of {mockAuditLogs.length} entries
             </p>
           </Card>
         </div>

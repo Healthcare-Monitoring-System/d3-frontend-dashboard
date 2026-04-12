@@ -6,14 +6,15 @@ import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { VITAL_THRESHOLDS } from '@/lib/types/vital';
 
 const DEFAULT_THRESHOLDS = {
-  hrCritical: 130,
-  hrWarning: 100,
-  spo2Critical: 90,
-  spo2Warning: 94,
-  tempCritical: 38.5,
-  tempWarning: 37.5,
+  hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
+  hrWarning:    VITAL_THRESHOLDS.pulse_rate.warning.max,     // 100
+  spo2Critical: VITAL_THRESHOLDS.spo2.critical.min,          // 90
+  spo2Warning:  VITAL_THRESHOLDS.spo2.warning.min,           // 94
+  tempCritical: VITAL_THRESHOLDS.temperature.critical.max,   // 39.0
+  tempWarning:  VITAL_THRESHOLDS.temperature.warning.max,    // 38.0
 };
 
 export default function AdminSettingsPage() {

@@ -18,7 +18,7 @@ export interface SparkLineProps {
   className?: string;
 }
 
-export const SparkLine: React.FC<SparkLineProps> = ({
+export const SparkLine = React.memo<SparkLineProps>(({
   data,
   width = 120,
   height = 40,
@@ -91,6 +91,6 @@ export const SparkLine: React.FC<SparkLineProps> = ({
       </svg>
     </div>
   );
-};
+});
 
 SparkLine.displayName = 'SparkLine';

@@ -12,6 +12,7 @@ import {
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
+import { StatCard } from '@/components/ui/StatCard';
 import { mockPatients, mockDevices, mockDoctors } from '@/lib/api/mock/mockData';
 
 // Mock 7-day alert activity (counts per day)
@@ -24,18 +25,6 @@ const activityData = [
   { day: 'Sat', alerts: 1, logins: 6 },
   { day: 'Sun', alerts: 3, logins: 8 },
 ];
-
-const StatCard = ({ label, value, icon, color }: { label: string; value: number | string; icon: string; color: string }) => (
-  <div className="p-5 bg-surface rounded-2xl border border-card-border shadow-sm">
-    <div className="flex items-start justify-between">
-      <div>
-        <p className="text-sm text-text-muted font-medium">{label}</p>
-        <p className={`text-3xl font-bold mt-1 ${color}`}>{value}</p>
-      </div>
-      <span className="text-3xl">{icon}</span>
-    </div>
-  </div>
-);
 
 export default function AdminDashboardPage() {
   const connected = mockDevices.filter((d) => d.status === 'connected').length;
