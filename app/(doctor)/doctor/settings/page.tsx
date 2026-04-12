@@ -5,28 +5,10 @@ import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Switch } from '@/components/ui/Switch';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useThemeStore } from '@/lib/stores/themeStore';
-
-function Toggle({ checked, onChange, id }: { checked: boolean; onChange: (v: boolean) => void; id: string }) {
-  return (
-    <button
-      role="switch"
-      id={id}
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2 ${
-        checked ? 'bg-sky-dark' : 'bg-gray-200 dark:bg-gray-600'
-      }`}
-    >
-      <span
-        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-          checked ? 'translate-x-5' : 'translate-x-0'
-        }`}
-      />
-    </button>
-  );
-}
+import { playTestSound } from '@/lib/utils/sound';
 
 export default function DoctorSettingsPage() {
   const { user } = useAuthStore();
@@ -46,22 +28,6 @@ export default function DoctorSettingsPage() {
     e.preventDefault();
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
-  };
-
-  const playTestSound = () => {
-    if (typeof window === 'undefined') return;
-    const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    gain.gain.setValueAtTime((volume / 100) * 0.4, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.5);
   };
 
   return (
@@ -118,7 +84,7 @@ export default function DoctorSettingsPage() {
                   <p className="font-medium text-text-primary">Critical Patient Alerts</p>
                   <p className="text-sm text-text-muted">Notify immediately when a patient enters critical status</p>
                 </div>
-                <Toggle id="critical-toggle" checked={criticalAlerts} onChange={setCriticalAlerts} />
+                <Switch checked={criticalAlerts} onChange={setCriticalAlerts} />
               </div>
 
               <div className="border-t border-card-border" />
@@ -129,7 +95,7 @@ export default function DoctorSettingsPage() {
                   <p className="font-medium text-text-primary">Warning Alerts</p>
                   <p className="text-sm text-text-muted">Notify when vitals enter the warning range</p>
                 </div>
-                <Toggle id="warning-toggle" checked={warningAlerts} onChange={setWarningAlerts} />
+                <Switch checked={warningAlerts} onChange={setWarningAlerts} />
               </div>
 
               <div className="border-t border-card-border" />
@@ -140,7 +106,7 @@ export default function DoctorSettingsPage() {
                   <p className="font-medium text-text-primary">Sound Alerts</p>
                   <p className="text-sm text-text-muted">Play audio for critical and warning alerts</p>
                 </div>
-                <Toggle id="sound-toggle" checked={soundAlerts} onChange={setSoundAlerts} />
+                <Switch checked={soundAlerts} onChange={setSoundAlerts} />
               </div>
 
               {/* Volume slider — only visible when sound is on */}
@@ -171,7 +137,7 @@ export default function DoctorSettingsPage() {
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      onClick={playTestSound}
+                      onClick={playTestSound.bind(null, volume)}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-card-border bg-surface text-sm font-medium text-text-primary hover:bg-sky-pale hover:border-sky transition-colors"
                     >
                       <svg className="w-4 h-4 text-sky-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -192,7 +158,7 @@ export default function DoctorSettingsPage() {
                   <p className="font-medium text-text-primary">Email Notifications</p>
                   <p className="text-sm text-text-muted">Receive daily patient summaries and alert digests</p>
                 </div>
-                <Toggle id="email-toggle" checked={emailNotifs} onChange={setEmailNotifs} />
+                <Switch checked={emailNotifs} onChange={setEmailNotifs} />
               </div>
 
             </div>

@@ -75,19 +75,29 @@ export default function PatientOverviewPage({
     () => toVitalData(generateVitalReading(id))
   );
 
-  // Simulated real-time vitals update every 2 s (mock Socket.IO)
+  // Sparkline state initialised from 24-hr history, then appended live every 2 s
+  const SPARK_MAX = 50;
+  const [hrSparkData,   setHrSpark]   = useState<number[]>(() =>
+    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.pulse_rate)
+  );
+  const [spo2SparkData, setSpo2Spark] = useState<number[]>(() =>
+    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.spo2)
+  );
+  const [tempSparkData, setTempSpark] = useState<number[]>(() =>
+    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.temperature)
+  );
+
+  // Simulated real-time vitals + sparkline update every 2 s (mock Socket.IO)
   useEffect(() => {
     const interval = setInterval(() => {
-      setVitals(toVitalData(generateVitalReading(id)));
+      const raw = generateVitalReading(id);
+      setVitals(toVitalData(raw));
+      setHrSpark((prev)   => [...prev.slice(-(SPARK_MAX - 1)), raw.pulse_rate]);
+      setSpo2Spark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.spo2]);
+      setTempSpark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.temperature]);
     }, 2000);
     return () => clearInterval(interval);
   }, [id]);
-
-  // 24 hr sparkline source data — sample every 4th point (25 pts) to reduce noise
-  const sparkData = generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0);
-  const hrSparkData = sparkData.map((d) => d.pulse_rate);
-  const spo2SparkData = sparkData.map((d) => d.spo2);
-  const tempSparkData = sparkData.map((d) => d.temperature);
 
   if (!patient) {
     return (

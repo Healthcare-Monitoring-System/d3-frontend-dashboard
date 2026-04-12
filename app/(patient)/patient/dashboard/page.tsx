@@ -18,6 +18,12 @@ import {
   generateHistoricalData,
 } from '@/lib/api/mock/mockData';
 
+const STATUS_CONFIG = {
+  normal:   { label: 'All Clear',        bg: 'bg-normal-bg',   text: 'text-normal',   dot: 'bg-normal'   },
+  warning:  { label: 'Needs Monitoring', bg: 'bg-warning-bg',  text: 'text-warning',  dot: 'bg-warning'  },
+  critical: { label: 'Contact Doctor',   bg: 'bg-critical-bg', text: 'text-critical', dot: 'bg-critical' },
+} as const;
+
 function toVitalData(raw: ReturnType<typeof generateVitalReading>): VitalData {
   return {
     pulse_rate: raw.pulse_rate,
@@ -45,37 +51,43 @@ export default function PatientDashboardPage() {
     () => toVitalData(generateVitalReading(patient.id))
   );
 
-  // Live vitals update every 2 s
+  // Sparkline state initialised from 24-hr history, then appended live every 2 s
+  const SPARK_MAX = 50;
+  const initSpark = () => {
+    const hist = generateHistoricalData(patient.id, 24).filter((_, i) => i % 4 === 0);
+    return {
+      hr:   hist.map((d) => d.pulse_rate),
+      spo2: hist.map((d) => d.spo2),
+      temp: hist.map((d) => d.temperature),
+    };
+  };
+  const [hrSparkData,   setHrSpark]   = useState<number[]>(() => initSpark().hr);
+  const [spo2SparkData, setSpo2Spark] = useState<number[]>(() => initSpark().spo2);
+  const [tempSparkData, setTempSpark] = useState<number[]>(() => initSpark().temp);
+
+  // Live vitals + sparkline update every 2 s
   useEffect(() => {
     const interval = setInterval(() => {
-      setVitals(toVitalData(generateVitalReading(patient.id)));
+      const raw = generateVitalReading(patient.id);
+      setVitals(toVitalData(raw));
+      setHrSpark((prev)   => [...prev.slice(-(SPARK_MAX - 1)), raw.pulse_rate]);
+      setSpo2Spark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.spo2]);
+      setTempSpark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.temperature]);
     }, 2000);
     return () => clearInterval(interval);
   }, [patient.id]);
 
-  // 24-hr sparkline data — sampled every 4th point
-  const sparkData = useMemo(
-    () => generateHistoricalData(patient.id, 24).filter((_, i) => i % 4 === 0),
-    [patient.id]
-  );
-  const hrSparkData = sparkData.map((d) => d.pulse_rate);
-  const spo2SparkData = sparkData.map((d) => d.spo2);
-  const tempSparkData = sparkData.map((d) => d.temperature);
-
-  // Today's summary averages from 8-hour sample
+  // Today's summary averages (8-hour window)
   const todayData = useMemo(
     () => generateHistoricalData(patient.id, 8),
     [patient.id]
   );
-  const avgHR = Math.round(todayData.reduce((s, d) => s + d.pulse_rate, 0) / todayData.length);
-  const avgSpO2 = Math.round(todayData.reduce((s, d) => s + d.spo2, 0) / todayData.length);
+  const { avgHR, avgSpO2 } = useMemo(() => ({
+    avgHR:   Math.round(todayData.reduce((s, d) => s + d.pulse_rate, 0) / todayData.length),
+    avgSpO2: Math.round(todayData.reduce((s, d) => s + d.spo2,       0) / todayData.length),
+  }), [todayData]);
 
-  const statusConfig = {
-    normal: { label: 'All Clear', bg: 'bg-normal-bg', text: 'text-normal', dot: 'bg-normal' },
-    warning: { label: 'Needs Monitoring', bg: 'bg-warning-bg', text: 'text-warning', dot: 'bg-warning' },
-    critical: { label: 'Contact Doctor', bg: 'bg-critical-bg', text: 'text-critical', dot: 'bg-critical' },
-  };
-  const status = statusConfig[patient.status];
+  const status = STATUS_CONFIG[patient.status];
 
   return (
     <RoleLayout allowedRole="patient">

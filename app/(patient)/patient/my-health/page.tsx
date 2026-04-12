@@ -47,8 +47,11 @@ export default function PatientMyHealthPage() {
     [patient.id]
   );
 
-  const today = new Date().toISOString().slice(0, 10);
-  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10);
+  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const sevenDaysAgo = useMemo(
+    () => new Date(Date.now() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10),
+    []
+  );
 
   const [fromDate, setFromDate] = useState(sevenDaysAgo);
   const [toDate, setToDate] = useState(today);
@@ -121,8 +124,9 @@ export default function PatientMyHealthPage() {
               {/* Date range selector */}
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium text-text-muted whitespace-nowrap">From</label>
+                  <label htmlFor="mh-from" className="text-sm font-medium text-text-muted whitespace-nowrap">From</label>
                   <input
+                    id="mh-from"
                     type="date"
                     value={fromDate}
                     max={toDate}
@@ -131,8 +135,9 @@ export default function PatientMyHealthPage() {
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium text-text-muted whitespace-nowrap">To</label>
+                  <label htmlFor="mh-to" className="text-sm font-medium text-text-muted whitespace-nowrap">To</label>
                   <input
+                    id="mh-to"
                     type="date"
                     value={toDate}
                     min={fromDate}
