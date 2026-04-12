@@ -42,16 +42,7 @@
   --foreground: var(--color-text-primary);
 }
 
-/* Dark Theme */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-card-bg: rgba(22, 27, 39, 0.82);
-    --color-card-border: rgba(78, 110, 142, 0.3);
-    --background: linear-gradient(135deg, #0F1117 0%, #161B27 35%, #1E2535 65%, #252D3D 100%);
-    --foreground: #E8ECF4;
-  }
-}
-
+/* Dark Theme — controlled only by .dark class on <html>, not by system preference */
 .dark {
   --color-card-bg: rgba(22, 27, 39, 0.82);
   --color-card-border: rgba(78, 110, 142, 0.3);
