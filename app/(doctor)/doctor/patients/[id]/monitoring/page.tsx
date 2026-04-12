@@ -17,6 +17,7 @@ import {
   generateVitalReading,
   generateHistoricalData,
 } from '@/lib/api/mock/mockData';
+import { getInitials } from '@/lib/utils/getInitials';
 
 const TIME_RANGES: TimeRange[] = ['5m', '1h', '24h'];
 
@@ -75,10 +76,6 @@ function buildInitialData(id: string, hours: number): LiveState {
     spo2: raw.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })),
     temp: raw.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature })),
   };
-}
-
-function getInitials(name: string): string {
-  return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
 }
 
 export default function PatientMonitoringPage({

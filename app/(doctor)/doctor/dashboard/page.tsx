@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { PieChart, Pie, Cell, Label, ResponsiveContainer } from 'recharts';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
@@ -9,11 +10,64 @@ import { AlertItem } from '@/components/medical/AlertItem';
 import { mockPatients } from '@/lib/api/mock/mockData';
 import Link from 'next/link';
 
+const STATUS_COLORS = {
+  stable: '#3FB950',
+  warning: '#F59E0B',
+  critical: '#EF4444',
+};
+
+const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number; warning: number; critical: number }) => {
+  const total = stable + warn + crit;
+  const data = [
+    { name: 'Stable', value: stable, color: STATUS_COLORS.stable },
+    { name: 'Warning', value: warn, color: STATUS_COLORS.warning },
+    { name: 'Critical', value: crit, color: STATUS_COLORS.critical },
+  ];
+  return (
+    <div className="h-full w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={data}
+            cx="50%"
+            cy="50%"
+            innerRadius={52}
+            outerRadius={74}
+            paddingAngle={3}
+            dataKey="value"
+            startAngle={90}
+            endAngle={-270}
+          >
+            {data.map((entry, i) => (
+              <Cell key={i} fill={entry.color} stroke="none" />
+            ))}
+            <Label
+              content={({ viewBox }) => {
+                const { cx, cy } = viewBox as { cx: number; cy: number };
+                return (
+                  <>
+                    <text x={cx} y={cy - 6} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 26, fontWeight: 700, fill: '#1E3A8A' }}>
+                      {total}
+                    </text>
+                    <text x={cx} y={cy + 16} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 11, fill: '#8FAFC8' }}>
+                      patients
+                    </text>
+                  </>
+                );
+              }}
+            />
+          </Pie>
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
+
 const mockAlerts = [
-  { id: '1', patientId: 'P001', patientName: 'John Doe', message: 'Heart rate exceeded 130 bpm', severity: 'critical' as const, timestamp: new Date(Date.now() - 5 * 60_000), acknowledged: false },
-  { id: '2', patientId: 'P002', patientName: 'Mary Smith', message: 'SpO2 dropped below 94%', severity: 'warning' as const, timestamp: new Date(Date.now() - 18 * 60_000), acknowledged: false },
-  { id: '3', patientId: 'P003', patientName: 'Robert Johnson', message: 'Temperature 37.9°C — slightly elevated', severity: 'warning' as const, timestamp: new Date(Date.now() - 42 * 60_000), acknowledged: true },
-  { id: '4', patientId: 'P001', patientName: 'John Doe', message: 'Vitals stabilised after intervention', severity: 'info' as const, timestamp: new Date(Date.now() - 90 * 60_000), acknowledged: true },
+  { id: '1', patientName: 'John Doe', message: 'Heart rate exceeded 130 bpm', severity: 'critical' as const, timestamp: new Date(Date.now() - 5 * 60_000), acknowledged: false },
+  { id: '2', patientName: 'Mary Smith', message: 'SpO2 dropped below 94%', severity: 'warning' as const, timestamp: new Date(Date.now() - 18 * 60_000), acknowledged: false },
+  { id: '3', patientName: 'Robert Johnson', message: 'Temperature 37.9°C — slightly elevated', severity: 'warning' as const, timestamp: new Date(Date.now() - 42 * 60_000), acknowledged: true },
+  { id: '4', patientName: 'John Doe', message: 'Vitals stabilised after intervention', severity: 'info' as const, timestamp: new Date(Date.now() - 90 * 60_000), acknowledged: true },
 ];
 
 const StatCard = ({ label, value, sub, color }: { label: string; value: number | string; sub?: string; color: string }) => (
@@ -41,33 +95,58 @@ export default function DoctorDashboardPage() {
             <StatCard label="Stable" value={normal.length} sub="all vitals normal" color="text-normal" />
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-6">
-            {/* Critical patients */}
-            <Card>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-heading font-semibold text-text-primary">Critical Patients</h3>
-                <Link href="/doctor/patients" className="text-sm text-sky-dark hover:text-navy font-medium transition-colors">
-                  View all →
-                </Link>
-              </div>
-              <div className="divide-y divide-card-border">
-                {critical.length === 0 ? (
-                  <p className="py-4 text-center text-text-muted text-sm">No critical patients</p>
-                ) : (
-                  critical.map((p) => (
-                    <Link key={p.id} href={`/doctor/patients/${p.id}`} className="flex items-center justify-between py-3 hover:bg-sky-pale rounded-lg px-2 -mx-2 transition-colors">
-                      <div>
-                        <p className="font-semibold text-text-primary">{p.name}</p>
-                        <p className="text-xs text-text-muted">{p.condition} · Room {p.roomNumber}</p>
-                      </div>
-                      <StatusBadge status={p.status} />
-                    </Link>
-                  ))
-                )}
-              </div>
-            </Card>
+          <div className="grid lg:grid-cols-2 gap-6 items-stretch">
+            {/* Left column: Critical Patients + Status Donut stacked */}
+            <div className="flex flex-col gap-6">
+              {/* Critical Patients card — grows to fill remaining height */}
+              <Card className="flex-1">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-heading font-semibold text-text-primary">Critical Patients</h3>
+                  <Link href="/doctor/patients" className="text-sm text-sky-dark hover:text-navy font-medium transition-colors">
+                    View all →
+                  </Link>
+                </div>
+                <div className="divide-y divide-card-border">
+                  {critical.length === 0 ? (
+                    <p className="py-4 text-center text-text-muted text-sm">No critical patients</p>
+                  ) : (
+                    critical.map((p) => (
+                      <Link key={p.id} href={`/doctor/patients/${p.id}`} className="flex items-center justify-between py-3 hover:bg-sky-pale rounded-lg px-2 -mx-2 transition-colors">
+                        <div>
+                          <p className="font-semibold text-text-primary">{p.name}</p>
+                          <p className="text-xs text-text-muted">{p.condition} · Room {p.roomNumber}</p>
+                        </div>
+                        <StatusBadge status={p.status} />
+                      </Link>
+                    ))
+                  )}
+                </div>
+              </Card>
 
-            {/* Recent alerts */}
+              {/* Status Donut card — centered */}
+              <Card>
+                <div className="flex items-center justify-center gap-6">
+                  <div className="shrink-0 w-44 h-44">
+                    <StatusDonut stable={normal.length} warning={warning.length} critical={critical.length} />
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      { label: 'Stable', value: normal.length, color: STATUS_COLORS.stable },
+                      { label: 'Warning', value: warning.length, color: STATUS_COLORS.warning },
+                      { label: 'Critical', value: critical.length, color: STATUS_COLORS.critical },
+                    ].map((d) => (
+                      <div key={d.label} className="flex items-center gap-2 text-sm">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
+                        <span className="text-text-primary w-14">{d.label}</span>
+                        <span className="font-semibold text-text-primary">{d.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            {/* Right column: Recent Alerts */}
             <Card>
               <h3 className="text-xl font-heading font-semibold text-text-primary mb-4">Recent Alerts</h3>
               <div className="space-y-2">

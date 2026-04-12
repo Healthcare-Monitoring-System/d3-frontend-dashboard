@@ -18,6 +18,7 @@ import {
   generateVitalReading,
   generateHistoricalData,
 } from '@/lib/api/mock/mockData';
+import { getInitials } from '@/lib/utils/getInitials';
 
 const patientAlerts = [
   {
@@ -49,15 +50,6 @@ const patientAlerts = [
     acknowledged: true,
   },
 ];
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 function toVitalData(raw: ReturnType<typeof generateVitalReading>): VitalData {
   return {
@@ -300,7 +292,7 @@ export default function PatientOverviewPage({
           </Card>
 
           {/* Device Status + Alerts side-by-side */}
-          <div className="grid lg:grid-cols-2 gap-5">
+          <div className="grid lg:grid-cols-2 gap-5 items-start">
             {/* Connected Devices */}
             <div>
               <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">
@@ -309,28 +301,29 @@ export default function PatientOverviewPage({
                   ({devices.length})
                 </span>
               </h2>
-              {devices.length === 0 ? (
-                <Card padding="md">
+              <Card padding="md">
+                {devices.length === 0 ? (
                   <p className="text-text-muted text-sm text-center py-6">
                     No devices assigned to this patient.
                   </p>
-                </Card>
-              ) : (
-                <div className="space-y-3">
-                  {devices.map((device) => (
-                    <DeviceStatusCard
-                      key={device.id}
-                      deviceName={device.name}
-                      deviceType={device.type}
-                      status={
-                        device.status === 'connected' ? 'online' : 'offline'
-                      }
-                      lastSync={device.lastSync ?? new Date().toISOString()}
-                      batteryLevel={device.batteryLevel}
-                    />
-                  ))}
-                </div>
-              )}
+                ) : (
+                  <div className="space-y-3">
+                    {devices.map((device) => (
+                      <DeviceStatusCard
+                        key={device.id}
+                        deviceName={device.name}
+                        deviceType={device.type}
+                        status={
+                          device.status === 'connected' ? 'online' : 'offline'
+                        }
+                        lastSync={device.lastSync ?? new Date().toISOString()}
+                        batteryLevel={device.batteryLevel}
+                        className="shadow-none"
+                      />
+                    ))}
+                  </div>
+                )}
+              </Card>
             </div>
 
             {/* Recent Alerts */}

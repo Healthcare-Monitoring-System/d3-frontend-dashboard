@@ -14,6 +14,7 @@ import {
   mockDevices,
   generateHistoricalData,
 } from '@/lib/api/mock/mockData';
+import { getInitials } from '@/lib/utils/getInitials';
 
 // ── Static mock data for history page ────────────────────────────────────────
 
@@ -88,15 +89,6 @@ const mockReports = [
     generatedBy: 'Dr. Sarah Johnson',
   },
 ];
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', {
