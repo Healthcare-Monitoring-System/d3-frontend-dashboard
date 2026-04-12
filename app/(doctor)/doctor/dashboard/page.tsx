@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AlertItem } from '@/components/medical/AlertItem';
 import { StatCard } from '@/components/ui/StatCard';
+import { useThemeStore } from '@/lib/stores/themeStore';
 import { mockPatients } from '@/lib/api/mock/mockData';
 import { useAlertStore } from '@/lib/stores/alertStore';
 import Link from 'next/link';
@@ -19,6 +20,7 @@ const STATUS_COLORS = {  stable: '#3FB950',
 
 const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number; warning: number; critical: number }) => {
   const total = stable + warn + crit;
+  const isDark = useThemeStore((s) => s.theme) === 'dark';
   const data = [
     { name: 'Stable', value: stable, color: STATUS_COLORS.stable },
     { name: 'Warning', value: warn, color: STATUS_COLORS.warning },
@@ -47,10 +49,10 @@ const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number
                 const { cx, cy } = viewBox as { cx: number; cy: number };
                 return (
                   <>
-                    <text x={cx} y={cy - 6} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 26, fontWeight: 700, fill: '#1E3A8A' }}>
+                    <text x={cx} y={cy - 6} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 26, fontWeight: 700, fill: isDark ? '#E2E8F0' : '#1E3A8A' }}>
                       {total}
                     </text>
-                    <text x={cx} y={cy + 16} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 11, fill: '#8FAFC8' }}>
+                    <text x={cx} y={cy + 16} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 11, fill: isDark ? '#94A3B8' : '#8FAFC8' }}>
                       patients
                     </text>
                   </>
@@ -115,8 +117,8 @@ export default function DoctorDashboardPage() {
 
               {/* Status Donut card — centered */}
               <Card>
-                <div className="flex items-center justify-center gap-6">
-                  <div className="shrink-0 w-44 h-44">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+                  <div className="shrink-0 w-36 h-36 sm:w-44 sm:h-44">
                     <StatusDonut stable={normal.length} warning={warning.length} critical={critical.length} />
                   </div>
                   <div className="flex flex-col gap-3">

@@ -88,8 +88,8 @@ export const VitalCard = React.memo<VitalCardProps>(({
         <div className="flex items-end justify-between">
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-heading font-bold text-text-primary">{value}</span>
-              <span className="text-lg text-text-muted">{unit}</span>
+              <span className="text-2xl sm:text-3xl font-heading font-bold text-text-primary">{value}</span>
+              <span className="text-base sm:text-lg text-text-muted">{unit}</span>
             </div>
             {lastUpdated && (
               <p className="text-xs text-text-muted mt-1">Updated {lastUpdated}</p>

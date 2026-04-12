@@ -30,7 +30,7 @@ export interface SidebarProps {
   userName?: string;
 }
 
-const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> = {
+export const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> = {
   doctor: [
     {
       label: 'Dashboard',
@@ -165,25 +165,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
   const { isConnected } = useSocketStore();
 
   return (
-    <>
-      {/* Mobile Overlay */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={onClose}
-        />
-      )}
-
-      {/* Sidebar */}
       <aside
-        className={cn(
-          'fixed top-0 left-0 z-50 h-full bg-surface border-r border-card-border transition-all duration-300',
-          'flex flex-col shadow-lg relative overflow-hidden',
-          'lg:sticky lg:top-0 lg:z-0 lg:h-screen lg:shrink-0 lg:w-64',
-          // Mobile
-          isOpen ? 'translate-x-0 w-64' : '-translate-x-full',
-          'lg:translate-x-0'
-        )}
+        className="hidden lg:flex flex-col sticky top-0 h-screen w-64 shrink-0 bg-surface border-r border-card-border shadow-lg relative overflow-hidden"
       >
         {/* Decorative healthcare background pattern */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -282,15 +265,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
             <span className="font-heading font-semibold text-navy dark:text-sky text-lg">D3 Healthcare</span>
           </div>
 
-          {/* Mobile Close Button */}
-          <button
-            onClick={onClose}
-            className="lg:hidden p-1.5 hover:bg-sky-pale dark:hover:bg-white/5 rounded-lg transition-colors"
-          >
-            <svg className="w-5 h-5 text-text-muted dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+
         </div>
 
         {/* Navigation */}
@@ -364,7 +339,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
           )}
         </div>
       </aside>
-    </>
   );
 };
 

@@ -114,7 +114,7 @@ export default function ComponentShowcase() {
         <ConnectionBanner isOnline={isOnline} />
 
         {/* Top Bar */}
-        <TopBar onMenuClick={() => setSidebarOpen(!sidebarOpen)} title="Component Showcase" />
+        <TopBar role="doctor" title="Component Showcase" />
 
         {/* Toast Container */}
         <ToastContainer

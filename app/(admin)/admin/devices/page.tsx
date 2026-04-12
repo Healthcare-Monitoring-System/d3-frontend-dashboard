@@ -74,7 +74,7 @@ export default function AdminDevicesPage() {
               <Button variant="primary" size="sm" onClick={() => setShowRegister(true)}>+ Register Device</Button>
             </div>
             {/* Status filter */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 overflow-x-auto -mx-1 px-1">
               <div className="flex gap-1 bg-sky-pale rounded-xl p-1">
                 {(['all', 'connected', 'disconnected'] as StatusFilter[]).map((s) => (
                   <button key={s} onClick={() => setStatusFilter(s)} className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${statusFilter === s ? 'bg-surface text-navy shadow-sm' : 'text-text-muted hover:text-text-primary'}`}>

@@ -124,7 +124,7 @@ export default function PatientDashboardPage() {
               ].map(({ label, data, color, unit, decimals }) => (
                 <div key={label} className="flex flex-col items-center gap-2 p-4 rounded-xl bg-sky-pale">
                   <p className="text-xs font-semibold text-text-muted uppercase tracking-wide">{label}</p>
-                  <SparkLine data={data} color={color} width={220} height={72} strokeWidth={2} />
+                  <SparkLine data={data} color={color} width={180} height={60} strokeWidth={2} />
                   <p className="text-xs text-text-muted">
                     Min <span className="font-medium text-text-primary">{Math.min(...data).toFixed(decimals)}</span>
                     {' '}/ Max <span className="font-medium text-text-primary">{Math.max(...data).toFixed(decimals)}</span> {unit}

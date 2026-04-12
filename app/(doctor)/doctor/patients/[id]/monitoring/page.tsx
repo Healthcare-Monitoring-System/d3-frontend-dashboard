@@ -198,7 +198,7 @@ export default function PatientMonitoringPage({
               return (
                 <Card key={key} padding="none" className="overflow-hidden">
                   {/* Card header: icon + label | current value + inline time-range buttons */}
-                  <div className="flex items-center justify-between px-5 pt-4 pb-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 sm:px-5 pt-4 pb-2">
                     <div className="flex items-center gap-2">
                       <span style={{ color }} className="opacity-90">{icon}</span>
                       <span className="text-base font-heading font-semibold text-text-primary">
@@ -219,7 +219,7 @@ export default function PatientMonitoringPage({
                       </div>
 
                       {/* Inline time-range buttons */}
-                      <div className="flex rounded-lg border border-card-border bg-sky-pale p-0.5 gap-0.5">
+                      <div className="flex rounded-lg border border-card-border bg-sky-pale dark:bg-white/5 p-0.5 gap-0.5">
                         {TIME_RANGES.map((r) => (
                           <button
                             key={r}
@@ -227,7 +227,7 @@ export default function PatientMonitoringPage({
                             className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
                               timeRange === r
                                 ? 'bg-navy text-white shadow-sm'
-                                : 'text-text-muted hover:text-navy'
+                                : 'text-text-muted hover:text-navy dark:hover:text-sky'
                             }`}
                           >
                             {r}
@@ -238,7 +238,7 @@ export default function PatientMonitoringPage({
                   </div>
 
                   {/* Chart */}
-                  <div className="px-2 pb-2">
+                  <div className="px-1 sm:px-2 pb-2">
                     <LineChart
                       data={chartData[key]}
                       color={color}
@@ -250,7 +250,7 @@ export default function PatientMonitoringPage({
                   </div>
 
                   {/* Normal range footer */}
-                  <div className="px-5 pb-3">
+                  <div className="px-4 sm:px-5 pb-3">
                     <p className="text-xs text-text-muted">
                       Normal:{' '}
                       <span className="font-medium text-text-primary">

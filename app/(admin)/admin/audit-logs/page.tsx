@@ -51,7 +51,7 @@ export default function AdminAuditLogsPage() {
       <DashboardShell title="Audit Logs">
         <div className="space-y-5 max-w-7xl mx-auto">
           {/* Filters row */}
-          <div className="flex flex-wrap gap-3 items-end">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-start sm:items-end">
             <div className="flex flex-col gap-1">
               <label htmlFor="al-from" className="text-xs font-semibold text-text-muted">From</label>
               <input
