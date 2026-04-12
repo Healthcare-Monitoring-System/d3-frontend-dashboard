@@ -9,10 +9,10 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AlertItem } from '@/components/medical/AlertItem';
 import { StatCard } from '@/components/ui/StatCard';
 import { mockPatients } from '@/lib/api/mock/mockData';
+import { useAlertStore } from '@/lib/stores/alertStore';
 import Link from 'next/link';
 
-const STATUS_COLORS = {
-  stable: '#3FB950',
+const STATUS_COLORS = {  stable: '#3FB950',
   warning: '#F59E0B',
   critical: '#EF4444',
 };
@@ -64,17 +64,14 @@ const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number
   );
 };
 
-const mockAlerts = [
-  { id: '1', patientName: 'John Doe', message: 'Heart rate exceeded 130 bpm', severity: 'critical' as const, timestamp: new Date(Date.now() - 5 * 60_000), acknowledged: false },
-  { id: '2', patientName: 'Mary Smith', message: 'SpO2 dropped below 94%', severity: 'warning' as const, timestamp: new Date(Date.now() - 18 * 60_000), acknowledged: false },
-  { id: '3', patientName: 'Robert Johnson', message: 'Temperature 37.9°C — slightly elevated', severity: 'warning' as const, timestamp: new Date(Date.now() - 42 * 60_000), acknowledged: true },
-  { id: '4', patientName: 'John Doe', message: 'Vitals stabilised after intervention', severity: 'info' as const, timestamp: new Date(Date.now() - 90 * 60_000), acknowledged: true },
-];
-
 export default function DoctorDashboardPage() {
   const critical = useMemo(() => mockPatients.filter((p) => p.status === 'critical'), []);
   const warning = useMemo(() => mockPatients.filter((p) => p.status === 'warning'), []);
   const normal = useMemo(() => mockPatients.filter((p) => p.status === 'normal'), []);
+
+  // Live alerts from the alertStore (seeded + updated by mockSocketIO / real socket)
+  const liveAlerts = useAlertStore((state) => state.alerts);
+  const acknowledge = useAlertStore((state) => state.acknowledge);
 
   return (
     <RoleLayout allowedRole="doctor">
@@ -143,17 +140,21 @@ export default function DoctorDashboardPage() {
             <Card>
               <h3 className="text-xl font-heading font-semibold text-text-primary mb-4">Recent Alerts</h3>
               <div className="space-y-2">
-                {mockAlerts.slice(0, 4).map((alert) => (
-                  <AlertItem
-                    key={alert.id}
-                    patientName={alert.patientName}
-                    message={alert.message}
-                    severity={alert.severity}
-                    timestamp={alert.timestamp}
-                    acknowledged={alert.acknowledged}
-                    onAcknowledge={() => {}}
-                  />
-                ))}
+                {liveAlerts.length === 0 ? (
+                  <p className="text-text-muted text-sm text-center py-4">No alerts yet</p>
+                ) : (
+                  liveAlerts.slice(0, 4).map((alert) => (
+                    <AlertItem
+                      key={alert.id}
+                      patientName={alert.patientName}
+                      message={alert.message}
+                      severity={alert.severity}
+                      timestamp={alert.timestamp}
+                      acknowledged={alert.acknowledged}
+                      onAcknowledge={() => acknowledge(alert.id)}
+                    />
+                  ))
+                )}
               </div>
             </Card>
           </div>

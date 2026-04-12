@@ -10,8 +10,8 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { useSocketStore } from '@/lib/stores/socketStore';
 import { mockLogout } from '@/lib/api/mock/mockApi';
-import { useRouter } from 'next/navigation';
 
 interface DashboardShellProps {
   children: React.ReactNode;
@@ -19,10 +19,9 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ children, title }: DashboardShellProps) {
-  const router = useRouter();
   const { user } = useAuthStore();
+  const { isConnected, isReconnecting } = useSocketStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [showBanner, setShowBanner] = useState(false); // Connected by default
 
   const handleLogout = async () => {
     await mockLogout();
@@ -45,11 +44,10 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
 
       {/* Main column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {showBanner && (
+        {!isConnected && (
           <ConnectionBanner
             isOnline={false}
-            isReconnecting={false}
-            onRetry={() => setShowBanner(false)}
+            isReconnecting={isReconnecting}
           />
         )}
 

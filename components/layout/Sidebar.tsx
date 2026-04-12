@@ -11,6 +11,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { LiveIndicator } from '@/components/layout/LiveIndicator';
+import { useSocketStore } from '@/lib/stores/socketStore';
 
 export interface NavItem {
   label: string;
@@ -159,6 +161,7 @@ const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> = {
 export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, onLogout, userName }) => {
   const pathname = usePathname();
   const navItems = roleNavigation[role];
+  const { isConnected } = useSocketStore();
 
   return (
     <>
@@ -251,6 +254,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
           )}
           {/* Theme toggle */}
           <ThemeToggle className="w-full justify-start px-4 py-2.5 rounded-xl hover:bg-sky-pale dark:hover:bg-sky/10" />
+          {/* Live connection indicator */}
+          <div className="px-4 py-1">
+            <LiveIndicator isConnected={isConnected} />
+          </div>
           {/* Logout */}
           {onLogout && (
             <button

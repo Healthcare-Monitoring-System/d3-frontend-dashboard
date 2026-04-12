@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useEffect, useCallback } from 'react';
+import { use, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -14,9 +14,9 @@ import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import {
   mockPatients,
   mockDevices,
-  generateVitalReading,
   generateHistoricalData,
 } from '@/lib/api/mock/mockData';
+import { useVitalStore } from '@/lib/stores/vitalStore';
 import { getInitials } from '@/lib/utils/getInitials';
 
 const TIME_RANGES: TimeRange[] = ['5m', '1h', '24h'];
@@ -63,13 +63,13 @@ const CHART_CONFIGS = [
 const HOURS_MAP: Record<TimeRange, number> = { '5m': 5 / 60, '1h': 1, '24h': 24 };
 const LIVE_MAX_POINTS = 50;
 
-interface LiveState {
+interface ChartState {
   hr: DataPoint[];
   spo2: DataPoint[];
   temp: DataPoint[];
 }
 
-function buildInitialData(id: string, hours: number): LiveState {
+function buildHistoricalData(id: string, hours: number): ChartState {
   const raw = generateHistoricalData(id, hours);
   return {
     hr: raw.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })),
@@ -85,42 +85,31 @@ export default function PatientMonitoringPage({
 }) {
   const { id } = use(params);
   const [timeRange, setTimeRange] = useState<TimeRange>('1h');
-  const [chartData, setChartData] = useState<LiveState>(() =>
-    buildInitialData(id, HOURS_MAP['1h'])
-  );
-  const [isLive, setIsLive] = useState(false);
 
   const patient = mockPatients.find((p) => p.id === id);
   const devices = mockDevices.filter((d) => d.assignedPatient === id);
 
-  const handleTimeRange = useCallback(
-    (range: TimeRange) => {
-      setTimeRange(range);
-      setChartData(buildInitialData(id, HOURS_MAP[range]));
-    },
-    [id]
-  );
+  // Subscribe to live vitals from vitalStore (populated by mock/real socket)
+  const vitalHistory = useVitalStore((state) => state.history[id] ?? []);
 
-  // Live update every 2 s when in 5m mode
-  useEffect(() => {
-    if (timeRange !== '5m') {
-      setIsLive(false);
-      return;
+  // Derive chart data: live (5m) uses store history, others use pre-generated historical data
+  const chartData = useMemo((): ChartState => {
+    if (timeRange === '5m' && vitalHistory.length > 0) {
+      const pts = vitalHistory.slice(-LIVE_MAX_POINTS);
+      return {
+        hr: pts.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })),
+        spo2: pts.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })),
+        temp: pts.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature })),
+      };
     }
-    setIsLive(true);
+    return buildHistoricalData(id, HOURS_MAP[timeRange]);
+  }, [id, timeRange, vitalHistory]);
 
-    const interval = setInterval(() => {
-      const reading = generateVitalReading(id);
-      const ts = new Date(reading.timestamp);
-      setChartData((prev) => ({
-        hr: [...prev.hr, { timestamp: ts, value: reading.pulse_rate }].slice(-LIVE_MAX_POINTS),
-        spo2: [...prev.spo2, { timestamp: ts, value: reading.spo2 }].slice(-LIVE_MAX_POINTS),
-        temp: [...prev.temp, { timestamp: ts, value: reading.temperature }].slice(-LIVE_MAX_POINTS),
-      }));
-    }, 2000);
+  const isLive = timeRange === '5m' && vitalHistory.length > 0;
 
-    return () => clearInterval(interval);
-  }, [id, timeRange]);
+  const handleTimeRange = useCallback((range: TimeRange) => {
+    setTimeRange(range);
+  }, []);
 
   if (!patient) {
     return (
