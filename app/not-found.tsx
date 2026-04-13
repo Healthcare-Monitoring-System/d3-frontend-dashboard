@@ -22,7 +22,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/login"
-          className="inline-block px-8 py-3 rounded-xl bg-navy text-white font-semibold hover:bg-navy-light transition-colors focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2"
+          className="inline-block px-8 py-3 rounded-xl bg-navy text-on-brand font-semibold hover:bg-navy-light transition-colors focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2"
         >
           Go to Home
         </Link>

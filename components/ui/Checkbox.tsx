@@ -35,7 +35,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               'appearance-none bg-surface',
               'relative',
               'after:content-[""] after:absolute after:hidden after:left-[6px] after:top-[2px]',
-              'after:w-1.5 after:h-3 after:border-white after:border-r-2 after:border-b-2',
+              'after:w-1.5 after:h-3 after:border-border-checkbox after:border-r-2 after:border-b-2',
               'after:rotate-45',
               'checked:after:block'
             )}

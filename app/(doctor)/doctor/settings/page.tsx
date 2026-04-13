@@ -190,7 +190,7 @@ export default function DoctorSettingsPage() {
                   onClick={() => setTheme('dark')}
                   className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                     theme === 'dark'
-                      ? 'bg-navy text-white shadow-sm'
+                      ? 'bg-navy text-on-brand shadow-sm'
                       : 'text-text-muted hover:text-text-primary'
                   }`}
                 >

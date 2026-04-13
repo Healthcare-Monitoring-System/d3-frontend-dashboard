@@ -22,7 +22,7 @@ export const SparkLine = React.memo<SparkLineProps>(({
   data,
   width = 120,
   height = 40,
-  color = '#2A4A6B',
+  color = 'var(--color-navy)',
   showDots = false,
   strokeWidth = 2,
   className,

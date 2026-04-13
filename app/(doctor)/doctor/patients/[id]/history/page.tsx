@@ -156,7 +156,7 @@ export default function PatientHistoryPage({
           <Card padding="md">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-white text-sm font-bold font-heading shadow-sm flex-shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand text-sm font-bold font-heading shadow-sm flex-shrink-0">
                   {getInitials(patient.name)}
                 </div>
                 <div>
@@ -226,7 +226,7 @@ export default function PatientHistoryPage({
                 </div>
                 <LineChart
                   data={hrData}
-                  color="#ef4444"
+                  color="var(--color-chart-primary)"
                   showArea
                   height={160}
                   normalRange={{ min: 60, max: 100 }}
@@ -245,7 +245,7 @@ export default function PatientHistoryPage({
                 </div>
                 <LineChart
                   data={spo2Data}
-                  color="#3b82f6"
+                  color="var(--color-chart-secondary)"
                   showArea
                   height={160}
                   normalRange={{ min: 94, max: 100 }}
@@ -264,7 +264,7 @@ export default function PatientHistoryPage({
                 </div>
                 <LineChart
                   data={tempData}
-                  color="#f59e0b"
+                  color="var(--color-chart-tertiary)"
                   showArea
                   height={160}
                   normalRange={{ min: 36.5, max: 37.5 }}

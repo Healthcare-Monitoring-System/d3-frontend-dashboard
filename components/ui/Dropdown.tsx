@@ -47,7 +47,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
       >
         <Menu.Items
           className={cn(
-            'absolute z-50 mt-2 rounded-xl bg-surface shadow-lg ring-1 ring-black/5 focus:outline-none border border-card-border',
+            'absolute z-50 mt-2 rounded-xl bg-surface shadow-lg ring-1 ring-ring-subtle focus:outline-none border border-card-border',
             align === 'right' ? 'right-0' : 'left-0',
             width
           )}

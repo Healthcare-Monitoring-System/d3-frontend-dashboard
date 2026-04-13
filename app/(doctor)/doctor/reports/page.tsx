@@ -138,7 +138,7 @@ function ReportPreview({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {options.includeHR && (
-                <div className="bg-amber-50 dark:bg-amber-950/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800">
+                <div className="bg-critical-bg rounded-xl p-4 border border-critical/20">
                   <p className="text-xs text-text-muted mb-1">Heart Rate</p>
                   <p className="text-2xl font-heading font-bold text-text-primary">
                     {vitals.hr.avg} <span className="text-sm font-normal text-text-muted">bpm avg</span>
@@ -150,7 +150,7 @@ function ReportPreview({
                 </div>
               )}
               {options.includeSpo2 && (
-                <div className="bg-sky-50 dark:bg-sky-950/20 rounded-xl p-4 border border-sky-200 dark:border-sky-800">
+                <div className="bg-sky-pale rounded-xl p-4 border border-sky/30">
                   <p className="text-xs text-text-muted mb-1">SpO2</p>
                   <p className="text-2xl font-heading font-bold text-text-primary">
                     {vitals.spo2.avg}<span className="text-sm font-normal text-text-muted">% avg</span>
@@ -162,7 +162,7 @@ function ReportPreview({
                 </div>
               )}
               {options.includeTemp && (
-                <div className="bg-orange-50 dark:bg-orange-950/20 rounded-xl p-4 border border-orange-200 dark:border-orange-800">
+                <div className="bg-warning-bg rounded-xl p-4 border border-warning/20">
                   <p className="text-xs text-text-muted mb-1">Temperature</p>
                   <p className="text-2xl font-heading font-bold text-text-primary">
                     {vitals.temp.avg}<span className="text-sm font-normal text-text-muted">°C avg</span>

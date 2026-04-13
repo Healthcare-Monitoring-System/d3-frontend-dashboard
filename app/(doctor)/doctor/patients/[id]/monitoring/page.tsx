@@ -26,7 +26,7 @@ const CHART_CONFIGS = [
     key: 'hr' as const,
     label: 'Heart Rate',
     unit: 'bpm',
-    color: '#ef4444',
+    color: 'var(--color-chart-primary)',
     normalRange: { min: 60, max: 100 },
     icon: (
       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -38,7 +38,7 @@ const CHART_CONFIGS = [
     key: 'spo2' as const,
     label: 'Oxygen Level (SpO2)',
     unit: '%',
-    color: '#3b82f6',
+    color: 'var(--color-chart-secondary)',
     normalRange: { min: 94, max: 100 },
     icon: (
       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -50,7 +50,7 @@ const CHART_CONFIGS = [
     key: 'temp' as const,
     label: 'Temperature',
     unit: '°C',
-    color: '#f59e0b',
+    color: 'var(--color-chart-tertiary)',
     normalRange: { min: 36.5, max: 37.5 },
     icon: (
       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -153,7 +153,7 @@ export default function PatientMonitoringPage({
           {/* Patient mini-header + export */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-white text-sm font-bold font-heading shadow-sm flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand text-sm font-bold font-heading shadow-sm flex-shrink-0">
                 {getInitials(patient.name)}
               </div>
               <div>
@@ -211,7 +211,7 @@ export default function PatientMonitoringPage({
                       <div className="text-right">
                         <span
                           className="text-xl font-bold tabular-nums"
-                          style={{ color: isNormal ? color : '#ef4444' }}
+                          style={{ color: isNormal ? color : 'var(--color-critical)' }}
                         >
                           {key === 'temp' ? latest.toFixed(1) : Math.round(latest)}
                         </span>
@@ -219,14 +219,14 @@ export default function PatientMonitoringPage({
                       </div>
 
                       {/* Inline time-range buttons */}
-                      <div className="flex rounded-lg border border-card-border bg-sky-pale dark:bg-white/5 p-0.5 gap-0.5">
+                      <div className="flex rounded-lg border border-card-border bg-sky-pale dark:bg-surface-hover p-0.5 gap-0.5">
                         {TIME_RANGES.map((r) => (
                           <button
                             key={r}
                             onClick={() => handleTimeRange(r)}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
                               timeRange === r
-                                ? 'bg-navy text-white shadow-sm'
+                                ? 'bg-navy text-on-brand shadow-sm'
                                 : 'text-text-muted hover:text-navy dark:hover:text-sky'
                             }`}
                           >

@@ -101,7 +101,7 @@ export const SoundSettings: React.FC<SoundSettingsProps> = ({
                 '[&::-moz-range-thumb]:transition-colors'
               )}
               style={{
-                background: `linear-gradient(to right, #2A4A6B 0%, #2A4A6B ${volume}%, #F1F5F9 ${volume}%, #F1F5F9 100%)`,
+                background: `linear-gradient(to right, var(--color-navy) 0%, var(--color-navy) ${volume}%, var(--color-slate-bg) ${volume}%, var(--color-slate-bg) 100%)`,
               }}
             />
 
@@ -116,7 +116,7 @@ export const SoundSettings: React.FC<SoundSettingsProps> = ({
             onClick={handleTest}
             className={cn(
               'w-full mt-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-              'bg-sky-pale text-navy hover:bg-sky hover:text-white',
+              'bg-sky-pale text-navy hover:bg-sky hover:text-on-brand',
               'focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2',
               'flex items-center justify-center gap-2'
             )}

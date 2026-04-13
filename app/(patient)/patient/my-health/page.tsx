@@ -97,7 +97,7 @@ export default function PatientMyHealthPage() {
           <Card padding="md">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-white text-sm font-bold font-heading shadow-sm flex-shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand text-sm font-bold font-heading shadow-sm flex-shrink-0">
                   {getInitials(patient.name)}
                 </div>
                 <div>
@@ -147,21 +147,21 @@ export default function PatientMyHealthPage() {
                   <h3 className="font-semibold text-text-primary">Heart Rate</h3>
                   <span className="text-xs text-text-muted">Normal: 60–100 bpm</span>
                 </div>
-                <LineChart data={hrData} color="#ef4444" showArea height={160} normalRange={{ min: 60, max: 100 }} showDots={false} />
+                <LineChart data={hrData} color="var(--color-chart-primary)" showArea height={160} normalRange={{ min: 60, max: 100 }} showDots={false} />
               </Card>
               <Card padding="md">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-text-primary">Oxygen Level (SpO2)</h3>
                   <span className="text-xs text-text-muted">Normal: 94–100%</span>
                 </div>
-                <LineChart data={spo2Data} color="#3b82f6" showArea height={160} normalRange={{ min: 94, max: 100 }} showDots={false} />
+                <LineChart data={spo2Data} color="var(--color-chart-secondary)" showArea height={160} normalRange={{ min: 94, max: 100 }} showDots={false} />
               </Card>
               <Card padding="md">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-text-primary">Temperature</h3>
                   <span className="text-xs text-text-muted">Normal: 36.5–37.5 °C</span>
                 </div>
-                <LineChart data={tempData} color="#f59e0b" showArea height={160} normalRange={{ min: 36.5, max: 37.5 }} showDots={false} />
+                <LineChart data={tempData} color="var(--color-chart-tertiary)" showArea height={160} normalRange={{ min: 36.5, max: 37.5 }} showDots={false} />
               </Card>
             </div>
           </section>

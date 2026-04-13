@@ -48,18 +48,18 @@ export default function AdminDashboardPage() {
               <h3 className="text-xl font-heading font-semibold text-text-primary mb-4">7-Day Activity</h3>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={activityData} barCategoryGap="30%">
-                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#8FAFC8' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 12, fill: '#8FAFC8' }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
                   <Tooltip
-                    contentStyle={{ background: 'rgba(255,255,255,0.95)', border: '1px solid #B9D4EE', borderRadius: 12, fontSize: 12 }}
-                    cursor={{ fill: 'rgba(185,212,238,0.15)' }}
+                    contentStyle={{ background: 'var(--color-chart-background)', border: '1px solid var(--color-card-border)', borderRadius: 12, fontSize: 12 }}
+                    cursor={{ fill: 'var(--color-surface-hover)' }}
                   />
-                  <Bar dataKey="logins" name="Logins" fill="#B9D4EE" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="logins" name="Logins" fill="var(--color-sky)" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="alerts" name="Alerts" radius={[4, 4, 0, 0]}>
                     {activityData.map((entry) => (
                       <Cell
                         key={entry.day}
-                        fill={entry.alerts >= 7 ? '#EF4444' : entry.alerts >= 4 ? '#F59E0B' : '#3FB950'}
+                        fill={entry.alerts >= 7 ? 'var(--color-critical)' : entry.alerts >= 4 ? 'var(--color-warning)' : 'var(--color-normal)'}
                       />
                     ))}
                   </Bar>

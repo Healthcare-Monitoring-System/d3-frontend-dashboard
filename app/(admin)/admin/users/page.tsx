@@ -137,7 +137,7 @@ export default function AdminUsersPage() {
                             </button>
                             <button
                               onClick={() => setDeleteConfirm(u.id)}
-                              className="text-xs text-critical hover:text-red-700 font-medium transition-colors"
+                              className="text-xs text-critical hover:text-critical/80 font-medium transition-colors"
                             >
                               Delete
                             </button>

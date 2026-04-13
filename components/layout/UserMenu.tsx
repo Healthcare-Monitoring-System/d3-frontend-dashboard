@@ -32,7 +32,7 @@ const roleLabels = {
 const roleColors = {
   doctor: 'bg-sky text-text-primary',
   patient: 'bg-normal-bg text-normal',
-  admin: 'bg-navy text-white',
+  admin: 'bg-navy text-on-brand',
 };
 
 export const UserMenu: React.FC<UserMenuProps> = ({
@@ -87,7 +87,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
             className="w-10 h-10 rounded-full object-cover border-2 border-sky"
           />
         ) : (
-          <div className="w-10 h-10 rounded-full bg-linear-to-br from-navy to-sky flex items-center justify-center text-white font-semibold text-sm border-2 border-sky">
+          <div className="w-10 h-10 rounded-full bg-linear-to-br from-navy to-sky flex items-center justify-center text-on-brand font-semibold text-sm border-2 border-sky">
             {getInitials(user.name)}
           </div>
         )}

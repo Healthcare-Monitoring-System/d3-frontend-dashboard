@@ -344,7 +344,7 @@ export default function ComponentShowcase() {
             data={chartData}
             title="Heart Rate Trends"
             yAxisLabel="BPM"
-            color="#2A4A6B"
+            color="var(--color-navy)"
             showArea
             normalRange={{ min: 60, max: 100 }}
           />
@@ -353,15 +353,15 @@ export default function ComponentShowcase() {
             <div className="grid sm:grid-cols-3 gap-6">
               <div>
                 <div className="text-sm text-text-muted mb-2">Heart Rate</div>
-                <SparkLine data={sparklineData} color="#2A4A6B" />
+                <SparkLine data={sparklineData} color="var(--color-chart-primary)" />
               </div>
               <div>
                 <div className="text-sm text-text-muted mb-2">SpO2</div>
-                <SparkLine data={sparklineData.map((v) => v + 20)} color="#10B981" />
+                <SparkLine data={sparklineData.map((v) => v + 20)} color="var(--color-chart-quaternary)" />
               </div>
               <div>
                 <div className="text-sm text-text-muted mb-2">Temperature</div>
-                <SparkLine data={sparklineData.map((v) => 36 + v / 50)} color="#F59E0B" />
+                <SparkLine data={sparklineData.map((v) => 36 + v / 50)} color="var(--color-chart-tertiary)" />
               </div>
             </div>
           </Card>

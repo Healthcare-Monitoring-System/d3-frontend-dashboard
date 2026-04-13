@@ -52,7 +52,7 @@ export default function AdminAssignmentsPage() {
               return (
                 <Card key={doctor.id}>
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-full bg-linear-to-br from-navy to-sky-dark flex items-center justify-center text-white font-bold">
+                    <div className="w-10 h-10 rounded-full bg-linear-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand font-bold">
                       {doctor.name.charAt(4)}
                     </div>
                     <div>

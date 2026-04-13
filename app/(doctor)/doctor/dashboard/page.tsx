@@ -13,9 +13,10 @@ import { mockPatients } from '@/lib/api/mock/mockData';
 import { useAlertStore } from '@/lib/stores/alertStore';
 import Link from 'next/link';
 
-const STATUS_COLORS = {  stable: '#3FB950',
-  warning: '#F59E0B',
-  critical: '#EF4444',
+const STATUS_COLORS = {
+  stable: 'var(--color-status-online)',
+  warning: 'var(--color-status-warning)',
+  critical: 'var(--color-status-offline)',
 };
 
 const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number; warning: number; critical: number }) => {
@@ -49,10 +50,10 @@ const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number
                 const { cx, cy } = viewBox as { cx: number; cy: number };
                 return (
                   <>
-                    <text x={cx} y={cy - 6} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 26, fontWeight: 700, fill: isDark ? '#E2E8F0' : '#1E3A8A' }}>
+                    <text x={cx} y={cy - 6} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 26, fontWeight: 700, fill: 'var(--color-text-primary)' }}>
                       {total}
                     </text>
-                    <text x={cx} y={cy + 16} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 11, fill: isDark ? '#94A3B8' : '#8FAFC8' }}>
+                    <text x={cx} y={cy + 16} textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 11, fill: 'var(--color-text-muted)' }}>
                       patients
                     </text>
                   </>

@@ -80,13 +80,13 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-[500px]">
-      <div className="bg-surface rounded-[25px] overflow-hidden shadow-[0_8px_40px_#2a4a6b18]">
+      <div className="bg-surface rounded-[25px] overflow-hidden shadow-[0_8px_40px_rgba(42,74,107,0.09)]">
         <div className="py-6 px-[50px] pb-10">
 
           {/* App icon */}
           <div className="flex justify-center">
             <div className="w-[50px] h-[50px] rounded-xl bg-linear-to-b from-navy to-sky-dark flex items-center justify-center shadow-md">
-              <svg className="w-[18px] h-[18px] text-white" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-[18px] h-[18px] text-on-brand" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M20 6h-2.18c.07-.44.18-.88.18-1.25C18 3.12 16.88 2 15.5 2c-.74 0-1.39.28-1.84.7L12 4.34 10.34 2.7C9.89 2.28 9.24 2 8.5 2 7.12 2 6 3.12 6 4.5c0 .37.11.81.18 1.25H4c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V8c0-1.1-.9-2-2-2z"/>
                 <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
               </svg>
@@ -192,7 +192,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-[53px] rounded-xl font-bold text-[17.6px] text-white bg-linear-to-r from-slate to-navy disabled:opacity-60 disabled:cursor-not-allowed transition-opacity mt-2 flex items-center justify-center gap-2"
+                  className="w-full h-[53px] rounded-xl font-bold text-[17.6px] text-on-brand bg-linear-to-r from-slate to-navy disabled:opacity-60 disabled:cursor-not-allowed transition-opacity mt-2 flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <><svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg> Signing in…</>
@@ -264,13 +264,13 @@ function LoginForm() {
                   className="w-[18px] h-[18px] rounded border border-card-border accent-navy cursor-pointer"
                   disabled={suLoading}
                 />
-                <span className="text-[15.2px] text-gray-500">Agree to Terms &amp; Policies</span>
+                <span className="text-[15.2px] text-text-muted">Agree to Terms &amp; Policies</span>
               </label>
 
               <button
                 type="submit"
                 disabled={suLoading}
-                className="w-full h-[53px] rounded-xl font-bold text-[17.6px] text-white bg-linear-to-r from-slate to-navy disabled:opacity-60 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2"
+                className="w-full h-[53px] rounded-xl font-bold text-[17.6px] text-on-brand bg-linear-to-r from-slate to-navy disabled:opacity-60 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2"
               >
                 {suLoading ? (
                   <><svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg> Creating account…</>

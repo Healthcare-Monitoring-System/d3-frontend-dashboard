@@ -39,7 +39,7 @@ export function PDFDownloadButton({ data, className }: PDFDownloadButtonProps) {
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
               loading
                 ? 'bg-sky-pale text-text-muted cursor-wait'
-                : 'bg-navy text-white hover:bg-navy-light cursor-pointer shadow-sm'
+                : 'bg-navy text-on-brand hover:bg-navy-light cursor-pointer shadow-sm'
             }`}
           >
             {loading ? (

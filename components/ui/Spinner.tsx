@@ -27,7 +27,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
   const variants = {
     primary: 'text-sky',
     secondary: 'text-navy',
-    white: 'text-white',
+    white: 'text-on-brand',
   };
 
   return (

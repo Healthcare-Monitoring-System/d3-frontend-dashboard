@@ -36,6 +36,50 @@
 
   --color-surface: #FFFFFF;
   --color-surface-alt: #F8FAFC;
+  --color-surface-hover: rgba(185, 212, 238, 0.15);
+  
+  /* Inverse/On-Color Text (white text on dark backgrounds) */
+  --color-text-inverse: #FFFFFF;
+  --color-on-brand: #FFFFFF;
+  --color-on-critical: #FFFFFF;
+  --color-on-warning: #FFFFFF;
+  
+  /* Overlays (semi-transparent white) */
+  --color-overlay-subtle: rgba(255, 255, 255, 0.20);
+  --color-overlay-strong: rgba(255, 255, 255, 0.30);
+  
+  /* Overlays (semi-transparent black for modals/dropdowns) */
+  --color-overlay-modal: rgba(0, 0, 0, 0.50);
+  --color-overlay-light: rgba(0, 0, 0, 0.05);
+  --color-overlay-medium: rgba(0, 0, 0, 0.10);
+  
+  /* Chart Colors (data visualization) */
+  --color-chart-primary: #EF4444;
+  --color-chart-secondary: #3B82F6;
+  --color-chart-tertiary: #F59E0B;
+  --color-chart-quaternary: #10B981;
+  --color-chart-grid: #E5E9EF;
+  --color-chart-axis: #94A3B8;
+  --color-chart-background: #FFFFFF;
+  
+  /* Status Colors (device/connection states) */
+  --color-status-online: var(--color-normal);
+  --color-status-offline: var(--color-critical);
+  --color-status-warning: var(--color-warning);
+  
+  /* Decorative Colors (SVG/gradients) */
+  --color-decorative-sky: #B9D4EE;
+  --color-decorative-navy: #455C9E;
+  
+  /* UI Utility Colors */
+  --color-border-checkbox: #FFFFFF;
+  --color-ring-subtle: rgba(0, 0, 0, 0.05);
+  
+  /* Auth Gradient Colors */
+  --color-auth-gradient-1: rgba(185, 212, 238, 1);
+  --color-auth-gradient-2: rgba(216, 234, 247, 1);
+  --color-auth-gradient-3: rgba(253, 246, 237, 1);
+  --color-auth-gradient-4: rgba(255, 255, 255, 1);
   
   /* Light Theme (default) */
   --background: linear-gradient(135deg, #B9D4EE 0%, #D8EAF7 35%, #EEF6FC 65%, #FFFFFF 100%);
@@ -52,6 +96,7 @@
   /* Surfaces */
   --color-surface: #1A2535;
   --color-surface-alt: #141D2B;
+  --color-surface-hover: rgba(255, 255, 255, 0.05);
 
   /* Sky/Pale backgrounds */
   --color-sky-pale: #1E2D3D;
@@ -67,6 +112,26 @@
   --color-normal-bg: rgba(63, 185, 80, 0.15);
   --color-warning-bg: rgba(245, 158, 11, 0.15);
   --color-critical-bg: rgba(239, 68, 68, 0.15);
+  
+  /* Inverse/On-Color Text (same as light mode) */
+  --color-text-inverse: #FFFFFF;
+  --color-on-brand: #FFFFFF;
+  --color-on-critical: #FFFFFF;
+  --color-on-warning: #FFFFFF;
+  
+  /* Overlays (semi-transparent white, same as light) */
+  --color-overlay-subtle: rgba(255, 255, 255, 0.20);
+  --color-overlay-strong: rgba(255, 255, 255, 0.30);
+  
+  /* Overlays (semi-transparent black for modals/dropdowns - darker in dark mode) */
+  --color-overlay-modal: rgba(0, 0, 0, 0.70);
+  --color-overlay-light: rgba(0, 0, 0, 0.10);
+  --color-overlay-medium: rgba(0, 0, 0, 0.15);
+  
+  /* Chart Colors (consistent across themes for data integrity) */
+  --color-chart-background: #1A2535;
+  --color-chart-grid: #2A3A4D;
+  --color-chart-axis: #5A7A96;
 }
 
 /* Tailwind Theme Configuration */
@@ -110,6 +175,47 @@
 
   --color-surface: var(--color-surface);
   --color-surface-alt: var(--color-surface-alt);
+  --color-surface-hover: var(--color-surface-hover);
+  
+  --color-text-inverse: var(--color-text-inverse);
+  --color-on-*: initial;
+  --color-on-brand: var(--color-on-brand);
+  --color-on-critical: var(--color-on-critical);
+  --color-on-warning: var(--color-on-warning);
+  
+  --color-overlay-*: initial;
+  --color-overlay-subtle: var(--color-overlay-subtle);
+  --color-overlay-strong: var(--color-overlay-strong);
+  --color-overlay-modal: var(--color-overlay-modal);
+  --color-overlay-light: var(--color-overlay-light);
+  --color-overlay-medium: var(--color-overlay-medium);
+  
+  --color-chart-*: initial;
+  --color-chart-primary: var(--color-chart-primary);
+  --color-chart-secondary: var(--color-chart-secondary);
+  --color-chart-tertiary: var(--color-chart-tertiary);
+  --color-chart-quaternary: var(--color-chart-quaternary);
+  --color-chart-grid: var(--color-chart-grid);
+  --color-chart-axis: var(--color-chart-axis);
+  --color-chart-background: var(--color-chart-background);
+  
+  --color-status-*: initial;
+  --color-status-online: var(--color-status-online);
+  --color-status-offline: var(--color-status-offline);
+  --color-status-warning: var(--color-status-warning);
+  
+  --color-decorative-*: initial;
+  --color-decorative-sky: var(--color-decorative-sky);
+  --color-decorative-navy: var(--color-decorative-navy);
+  
+  --color-border-checkbox: var(--color-border-checkbox);
+  --color-ring-subtle: var(--color-ring-subtle);
+  
+  --color-auth-gradient-*: initial;
+  --color-auth-gradient-1: var(--color-auth-gradient-1);
+  --color-auth-gradient-2: var(--color-auth-gradient-2);
+  --color-auth-gradient-3: var(--color-auth-gradient-3);
+  --color-auth-gradient-4: var(--color-auth-gradient-4);
   
   /* Fonts */
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;

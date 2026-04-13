@@ -48,7 +48,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   yAxisLabel,
   valueKey = 'value',
   timestampKey = 'timestamp',
-  color = '#2A4A6B', // Navy
+  color = 'var(--color-navy)', // Navy
   showArea = true,
   showGrid = true,
   showLegend = false,
@@ -98,20 +98,20 @@ export const LineChart: React.FC<LineChartProps> = ({
       <ResponsiveContainer width="100%" height={height}>
         <RechartsLineChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
           {showGrid && (
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5E9EF" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" vertical={false} />
           )}
           <XAxis
             dataKey="formattedTime"
-            stroke="#94A3B8"
+            stroke="var(--color-chart-axis)"
             style={{ fontSize: '12px' }}
             tickLine={false}
           />
           <YAxis
-            stroke="#94A3B8"
+            stroke="var(--color-chart-axis)"
             style={{ fontSize: '12px' }}
             tickLine={false}
             axisLine={false}
-            label={yAxisLabel ? { value: yAxisLabel, angle: -90, position: 'insideLeft', style: { fontSize: '12px', fill: '#94A3B8' } } : undefined}
+            label={yAxisLabel ? { value: yAxisLabel, angle: -90, position: 'insideLeft', style: { fontSize: '12px', fill: 'var(--color-chart-axis)' } } : undefined}
           />
           <Tooltip content={<CustomTooltip />} />
           {showLegend && <Legend />}
@@ -121,8 +121,8 @@ export const LineChart: React.FC<LineChartProps> = ({
             <>
               <defs>
                 <linearGradient id="normalRangeGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10B981" stopOpacity={0.1} />
-                  <stop offset="100%" stopColor="#10B981" stopOpacity={0.05} />
+                  <stop offset="0%" stopColor="var(--color-chart-quaternary)" stopOpacity={0.1} />
+                  <stop offset="100%" stopColor="var(--color-chart-quaternary)" stopOpacity={0.05} />
                 </linearGradient>
               </defs>
               {/* This would typically be a ReferenceArea but simplified for clarity */}

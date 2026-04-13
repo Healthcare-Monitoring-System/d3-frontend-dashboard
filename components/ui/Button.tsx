@@ -35,10 +35,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary: 'bg-sky text-navy hover:bg-sky-dark focus:ring-sky shadow-sm',
-      secondary: 'bg-navy text-white hover:bg-navy/90 focus:ring-navy shadow-sm',
+      secondary: 'bg-navy text-on-brand hover:bg-navy/90 focus:ring-navy shadow-sm',
       outline: 'border-2 border-sky text-sky hover:bg-sky hover:text-navy focus:ring-sky',
       ghost: 'text-navy hover:bg-sky-pale focus:ring-sky',
-      danger: 'bg-critical text-white hover:bg-critical/90 focus:ring-critical shadow-sm',
+      danger: 'bg-critical text-on-critical hover:bg-critical/90 focus:ring-critical shadow-sm',
     };
 
     const sizes = {

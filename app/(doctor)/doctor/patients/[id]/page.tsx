@@ -150,7 +150,7 @@ export default function PatientOverviewPage({
           <Card variant="elevated" padding="lg">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
               {/* Avatar */}
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-white text-xl font-bold font-heading flex-shrink-0 shadow-md">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand text-xl font-bold font-heading flex-shrink-0 shadow-md">
                 {getInitials(patient.name)}
               </div>
 
@@ -245,19 +245,19 @@ export default function PatientOverviewPage({
                 {
                   label: 'Heart Rate',
                   data: hrSparkData,
-                  color: '#ef4444',
+                  color: 'var(--color-chart-primary)',
                   unit: 'bpm',
                 },
                 {
                   label: 'SpO2',
                   data: spo2SparkData,
-                  color: '#3b82f6',
+                  color: 'var(--color-chart-secondary)',
                   unit: '%',
                 },
                 {
                   label: 'Temperature',
                   data: tempSparkData,
-                  color: '#f59e0b',
+                  color: 'var(--color-chart-tertiary)',
                   unit: '°C',
                   decimals: 1,
                 },

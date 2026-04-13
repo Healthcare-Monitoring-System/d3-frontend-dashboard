@@ -83,7 +83,7 @@ export default function PatientDashboardPage() {
           {/* Patient greeting + status */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-white text-lg font-bold font-heading flex-shrink-0 shadow-md">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand text-lg font-bold font-heading flex-shrink-0 shadow-md">
                 {getInitials(patient.name)}
               </div>
               <div>
@@ -118,9 +118,9 @@ export default function PatientDashboardPage() {
             <h3 className="text-lg font-heading font-semibold text-text-primary mb-4">24-Hour Trends</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { label: 'Heart Rate', data: hrSparkData, color: '#ef4444', unit: 'bpm', decimals: 0 },
-                { label: 'SpO2', data: spo2SparkData, color: '#3b82f6', unit: '%', decimals: 0 },
-                { label: 'Temperature', data: tempSparkData, color: '#f59e0b', unit: '°C', decimals: 1 },
+                { label: 'Heart Rate', data: hrSparkData, color: 'var(--color-chart-primary)', unit: 'bpm', decimals: 0 },
+                { label: 'SpO2', data: spo2SparkData, color: 'var(--color-chart-secondary)', unit: '%', decimals: 0 },
+                { label: 'Temperature', data: tempSparkData, color: 'var(--color-chart-tertiary)', unit: '°C', decimals: 1 },
               ].map(({ label, data, color, unit, decimals }) => (
                 <div key={label} className="flex flex-col items-center gap-2 p-4 rounded-xl bg-sky-pale">
                   <p className="text-xs font-semibold text-text-muted uppercase tracking-wide">{label}</p>
@@ -217,7 +217,7 @@ export default function PatientDashboardPage() {
             <Card padding="md">
               <h3 className="text-base font-heading font-semibold text-text-primary mb-3">My Care Team</h3>
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-white font-bold text-sm shrink-0">
+                <div className="w-11 h-11 rounded-full bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand font-bold text-sm shrink-0">
                   {getInitials(patient.assignedDoctorName ?? 'DR')}
                 </div>
                 <div>

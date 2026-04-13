@@ -104,7 +104,7 @@ export const Toast: React.FC<ToastProps> = ({
       {onClose && (
         <button
           onClick={onClose}
-          className="shrink-0 p-1 rounded-md hover:bg-black/10 transition-colors"
+          className="shrink-0 p-1 rounded-md hover:bg-overlay-medium transition-colors"
           aria-label="Close notification"
         >
           <svg className="w-4 h-4 text-text-muted" fill="currentColor" viewBox="0 0 20 20">

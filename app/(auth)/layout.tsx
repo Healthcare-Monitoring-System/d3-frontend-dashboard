@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div
       className="min-h-screen flex flex-col relative overflow-hidden"
       style={{
-        background: 'linear-gradient(151deg, rgba(185,212,238,1) 0%, rgba(216,234,247,1) 35%, rgba(253,246,237,1) 65%, rgba(255,255,255,1) 100%)',
+        background: 'linear-gradient(151deg, var(--color-auth-gradient-1) 0%, var(--color-auth-gradient-2) 35%, var(--color-auth-gradient-3) 65%, var(--color-auth-gradient-4) 100%)',
       }}
     >
       {/* Radial gradient overlay */}
@@ -19,15 +19,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         aria-hidden
         style={{
           background:
-            'radial-gradient(50% 50% at 34% 37%, rgba(143,184,217,0.3) 0%, transparent 55%), radial-gradient(50% 50% at 66% 63%, rgba(185,212,238,0.45) 0%, transparent 60%)',
+            'radial-gradient(50% 50% at 34% 37%, rgba(var(--color-sky-dark-rgb, 143, 184, 217), 0.3) 0%, transparent 55%), radial-gradient(50% 50% at 66% 63%, rgba(var(--color-sky-rgb, 185, 212, 238), 0.45) 0%, transparent 60%)',
         }}
       />
 
       {/* Frosted nav */}
-      <nav className="relative z-10 h-[62px] flex items-center justify-between px-8 border-b border-[#b9d4ee66] bg-surface/75 backdrop-blur-[9px] shadow-[0_2px_16px_#2a4a6b12]">
+      <nav className="relative z-10 h-[62px] flex items-center justify-between px-8 border-b border-sky/40 bg-surface/75 backdrop-blur-[9px] shadow-[0_2px_16px_rgba(42,74,107,0.07)]">
         <div className="flex items-center gap-2">
-          <div className="w-[10px] h-[10px] rounded-full bg-[#4aaa82]" />
-          <span style={{fontFamily: 'var(--font-poppins)', fontSize: '21.6px', letterSpacing: '-0.22px', color: '#2a4a6b'}}>
+          <div className="w-[10px] h-[10px] rounded-full bg-normal" />
+          <span className="font-heading text-[21.6px] tracking-[-0.22px] text-navy">
             D3 Healthcare
           </span>
         </div>

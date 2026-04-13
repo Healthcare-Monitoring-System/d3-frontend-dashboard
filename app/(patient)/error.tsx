@@ -24,7 +24,7 @@ export default function PatientError({
       <p className="text-text-muted mb-4 max-w-md">An error occurred while loading this page.</p>
       <button
         onClick={reset}
-        className="px-6 py-2.5 rounded-xl bg-navy text-white font-medium hover:bg-navy-light transition-colors focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2"
+        className="px-6 py-2.5 rounded-xl bg-navy text-on-brand font-medium hover:bg-navy-light transition-colors focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2"
       >
         Try Again
       </button>

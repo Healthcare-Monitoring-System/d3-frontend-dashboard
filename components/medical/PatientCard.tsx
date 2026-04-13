@@ -85,7 +85,7 @@ export const PatientCard: React.FC<PatientCardProps> = React.memo(({
               className={cn('w-14 h-14 rounded-full object-cover ring-2', config.ringColor)}
             />
           ) : (
-            <div className={cn('w-14 h-14 rounded-full bg-linear-to-br from-navy to-sky flex items-center justify-center text-white font-semibold ring-2', config.ringColor)}>
+            <div className={cn('w-14 h-14 rounded-full bg-linear-to-br from-navy to-sky flex items-center justify-center text-on-brand font-semibold ring-2', config.ringColor)}>
               {getInitials(patient.name)}
             </div>
           )}

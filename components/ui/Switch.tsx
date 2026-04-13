@@ -65,7 +65,7 @@ export const Switch: React.FC<SwitchProps> = ({
           <span
             aria-hidden="true"
             className={cn(
-              'pointer-events-none inline-block transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out',
+              'pointer-events-none inline-block transform rounded-full bg-surface shadow-lg ring-0 transition duration-200 ease-in-out',
               sizes[size].dot,
               sizes[size].translate
             )}

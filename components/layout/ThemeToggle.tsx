@@ -45,7 +45,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, variant = '
         aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
         className={cn(
           'flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-card-border dark:border-slate/40 bg-transparent',
-          'text-text-secondary dark:text-slate-300 hover:bg-sky-pale dark:hover:bg-white/5 transition-colors text-sm font-medium w-full',
+          'text-text-secondary dark:text-slate-300 hover:bg-sky-pale dark:hover:bg-surface-hover transition-colors text-sm font-medium w-full',
           className
         )}
       >
@@ -60,7 +60,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, variant = '
       onClick={toggleTheme}
       className={cn(
         'relative p-2 rounded-lg transition-colors',
-        'hover:bg-sky-pale dark:hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-sky',
+        'hover:bg-sky-pale dark:hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-sky',
         'text-text-secondary dark:text-slate-300 hover:text-navy dark:hover:text-sky',
         className
       )}
