@@ -545,7 +545,7 @@ textarea:focus-visible,
 
 .ui-nav-item-active {
   background: color-mix(in srgb, var(--color-sky) 24%, var(--color-surface));
-  color: var(--color-navy);
+  color: var(--color-text-primary);
   box-shadow: var(--shadow-xs);
 }
 

@@ -286,7 +286,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                   !isActive && 'text-text-secondary'
                 )}
               >
-                <span className={cn('shrink-0', isActive && 'text-navy')}>
+                <span className={cn('shrink-0', isActive && 'text-text-primary')}>
                   {item.icon}
                 </span>
                 <span className="flex-1">{item.label}</span>

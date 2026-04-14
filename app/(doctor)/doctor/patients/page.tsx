@@ -102,37 +102,38 @@ export default function DoctorPatientsPage() {
       <DashboardShell title="Patients">
         <div className="space-y-5 max-w-7xl mx-auto">
           {/* Search + filter row */}
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col min-[640px]:flex-row min-[640px]:flex-nowrap min-[640px]:items-center gap-2">
             <Input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or ID…"
-              fullWidth
               leftIcon={
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               }
-              className="h-10"
+              className="h-9 flex-1 min-w-[10rem]"
             />
 
             {/* Status filter tabs */}
             <SegmentedControl<StatusFilter>
               ariaLabel="Patient status filter"
+              size="sm"
               value={filter}
               onChange={setFilter}
               options={[
-                { value: 'all', label: <>All <span className="text-xs opacity-70">({filterCounts.all})</span></> },
-                { value: 'critical', label: <>Critical <span className="text-xs opacity-70">({filterCounts.critical})</span></> },
-                { value: 'warning', label: <>Warning <span className="text-xs opacity-70">({filterCounts.warning})</span></> },
-                { value: 'normal', label: <>Normal <span className="text-xs opacity-70">({filterCounts.normal})</span></> },
+                { value: 'all', label: <>All <span className="opacity-70">({filterCounts.all})</span></> },
+                { value: 'critical', label: <>Critical <span className="opacity-70">({filterCounts.critical})</span></> },
+                { value: 'warning', label: <>Warning <span className="opacity-70">({filterCounts.warning})</span></> },
+                { value: 'normal', label: <>Normal <span className="opacity-70">({filterCounts.normal})</span></> },
               ]}
             />
 
             {/* View toggle */}
             <SegmentedControl<'table' | 'cards'>
               ariaLabel="Patient list view"
+              size="sm"
               value={view}
               onChange={setView}
               options={[

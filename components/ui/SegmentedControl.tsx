@@ -90,7 +90,7 @@ export function SegmentedControl<T extends string>({
               fullWidth && 'flex-1',
               size === 'sm' ? 'min-h-9 px-3 py-1.5 text-xs' : 'min-h-10 px-4 py-2 text-sm',
               selected
-                ? 'bg-surface text-navy shadow-sm -translate-y-px'
+                ? 'bg-surface text-text-primary shadow-sm -translate-y-px'
                 : 'text-text-muted hover:bg-surface/70 hover:text-text-primary active:translate-y-px active:bg-surface',
             )}
           >
