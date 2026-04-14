@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { cn } from '@/lib/utils/cn';
 import { Badge } from './Badge';
 
 export interface StatusBadgeProps {
@@ -12,7 +13,7 @@ export interface StatusBadgeProps {
   className?: string;
 }
 
-export const StatusBadge: React.FC<StatusBadgeProps> = ({
+export const StatusBadge = React.memo<StatusBadgeProps>(({
   status,
   showIcon = true,
   className,
@@ -62,11 +63,15 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   const config = statusConfig[status];
 
   return (
-    <Badge variant={config.variant} className={className}>
+    <Badge
+      variant={config.variant}
+      size="sm"
+      className={cn('gap-1.5 font-semibold', className)}
+    >
       {showIcon && config.icon}
       {config.label}
     </Badge>
   );
-};
+});
 
 StatusBadge.displayName = 'StatusBadge';

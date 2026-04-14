@@ -82,7 +82,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
           {dismissible && onDismiss && (
             <button
               onClick={onDismiss}
-              className="shrink-0 ml-2 p-1 rounded-lg hover:bg-black/5 transition-colors focus:outline-none focus:ring-2 focus:ring-current"
+              className="shrink-0 ml-2 p-1 rounded-lg hover:bg-overlay-light transition-colors focus:outline-none focus:ring-2 focus:ring-current"
               aria-label="Dismiss alert"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">

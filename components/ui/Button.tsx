@@ -31,26 +31,27 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const baseStyles = 'inline-flex items-center justify-center gap-2 font-medium transition-all duration-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+    const baseStyles = 'ui-button-base disabled:opacity-50 disabled:cursor-not-allowed';
 
     const variants = {
-      primary: 'bg-sky text-navy hover:bg-sky-dark focus:ring-sky shadow-sm',
-      secondary: 'bg-navy text-white hover:bg-navy/90 focus:ring-navy shadow-sm',
-      outline: 'border-2 border-sky text-sky hover:bg-sky hover:text-navy focus:ring-sky',
-      ghost: 'text-navy hover:bg-sky-pale focus:ring-sky',
-      danger: 'bg-critical text-white hover:bg-critical/90 focus:ring-critical shadow-sm',
+      primary: 'ui-button-primary',
+      secondary: 'ui-button-secondary',
+      outline: 'ui-button-outline',
+      ghost: 'ui-button-ghost',
+      danger: 'ui-button-danger',
     };
 
     const sizes = {
-      sm: 'px-3 py-1.5 text-sm',
-      md: 'px-4 py-2 text-base',
-      lg: 'px-6 py-3 text-lg',
+      sm: 'min-h-9 px-3 text-sm rounded-md',
+      md: 'min-h-[var(--component-button-height)] px-4 text-sm',
+      lg: 'min-h-12 px-6 text-base rounded-xl',
     };
 
     return (
       <button
         ref={ref}
         disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         className={cn(
           baseStyles,
           variants[variant],
@@ -63,6 +64,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {isLoading ? (
           <>
             <svg
+              aria-hidden="true"
               className="animate-spin h-4 w-4"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"

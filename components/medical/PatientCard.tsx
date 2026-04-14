@@ -9,6 +9,7 @@ import React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { getInitials } from '@/lib/utils/getInitials';
 
 export interface PatientCardProps {
   patient: {
@@ -25,21 +26,12 @@ export interface PatientCardProps {
   className?: string;
 }
 
-export const PatientCard: React.FC<PatientCardProps> = ({
+export const PatientCard: React.FC<PatientCardProps> = React.memo(({
   patient,
   onClick,
   showDetails = true,
   className,
 }) => {
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   const statusConfig = {
     normal: {
       label: 'Stable',
@@ -74,12 +66,23 @@ export const PatientCard: React.FC<PatientCardProps> = ({
     return `Updated ${Math.floor(diffHours / 24)}d ago`;
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!onClick) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <Card
       onClick={onClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={onClick ? 0 : undefined}
+      role={onClick ? 'button' : undefined}
       className={cn(
-        'hover:shadow-md transition-shadow',
-        onClick && 'cursor-pointer',
+        'transition-[box-shadow,transform,border-color] duration-150',
+        onClick && 'cursor-pointer hover:-translate-y-px hover:shadow-md focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)] active:translate-y-0',
         className
       )}
     >
@@ -93,7 +96,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({
               className={cn('w-14 h-14 rounded-full object-cover ring-2', config.ringColor)}
             />
           ) : (
-            <div className={cn('w-14 h-14 rounded-full bg-linear-to-br from-navy to-sky flex items-center justify-center text-white font-semibold ring-2', config.ringColor)}>
+            <div className={cn('w-14 h-14 rounded-full bg-linear-to-br from-navy to-sky flex items-center justify-center text-on-brand font-semibold ring-2', config.ringColor)}>
               {getInitials(patient.name)}
             </div>
           )}
@@ -140,6 +143,6 @@ export const PatientCard: React.FC<PatientCardProps> = ({
       </div>
     </Card>
   );
-};
+});
 
 PatientCard.displayName = 'PatientCard';

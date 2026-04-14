@@ -8,6 +8,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { Switch } from '@/components/ui/Switch';
+import { playTestSound } from '@/lib/utils/sound';
 
 export interface SoundSettingsProps {
   enabled: boolean;
@@ -31,23 +32,11 @@ export const SoundSettings: React.FC<SoundSettingsProps> = ({
     onVolumeChange(newVolume);
   };
 
-  const playTestSound = () => {
+  const handleTest = () => {
     if (onTest) {
       onTest();
     } else {
-      // Default test sound using Web Audio API
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-
-      oscillator.frequency.value = 800; // 800Hz tone
-      gainNode.gain.value = (volume / 100) * 0.3; // 30% max volume to avoid being too loud
-
-      oscillator.start();
-      oscillator.stop(audioContext.currentTime + 0.2); // 200ms beep
+      playTestSound(volume);
     }
   };
 
@@ -112,7 +101,7 @@ export const SoundSettings: React.FC<SoundSettingsProps> = ({
                 '[&::-moz-range-thumb]:transition-colors'
               )}
               style={{
-                background: `linear-gradient(to right, #2A4A6B 0%, #2A4A6B ${volume}%, #F1F5F9 ${volume}%, #F1F5F9 100%)`,
+                background: `linear-gradient(to right, var(--color-navy) 0%, var(--color-navy) ${volume}%, var(--color-slate-bg) ${volume}%, var(--color-slate-bg) 100%)`,
               }}
             />
 
@@ -124,10 +113,10 @@ export const SoundSettings: React.FC<SoundSettingsProps> = ({
 
           {/* Test Button */}
           <button
-            onClick={playTestSound}
+            onClick={handleTest}
             className={cn(
               'w-full mt-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-              'bg-sky-pale text-navy hover:bg-sky hover:text-white',
+              'bg-sky-pale text-navy hover:bg-sky hover:text-on-brand',
               'focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2',
               'flex items-center justify-center gap-2'
             )}

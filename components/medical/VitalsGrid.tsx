@@ -9,6 +9,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { VitalCard } from '@/components/ui/VitalCard';
+import { getVitalStatus } from '@/lib/api/mock/mockData';
 
 export interface VitalData {
   pulse_rate: number | null;
@@ -23,26 +24,10 @@ export interface VitalsGridProps {
   className?: string;
 }
 
-// Helper function to determine vital status based on value ranges
-const getVitalStatus = (type: string, value: number | null): 'normal' | 'warning' | 'critical' => {
+// Helper function wraps getVitalStatus from data layer (uses VITAL_THRESHOLDS)
+const getStatus = (type: 'pulse_rate' | 'spo2' | 'temperature', value: number | null): 'normal' | 'warning' | 'critical' => {
   if (value === null) return 'warning';
-
-  switch (type) {
-    case 'pulse':
-      if (value < 60 || value > 100) return 'critical';
-      if (value < 70 || value > 90) return 'warning';
-      return 'normal';
-    case 'spo2':
-      if (value < 90) return 'critical';
-      if (value < 95) return 'warning';
-      return 'normal';
-    case 'temperature':
-      if (value < 35 || value > 38.5) return 'critical';
-      if (value < 36 || value > 37.5) return 'warning';
-      return 'normal';
-    default:
-      return 'normal';
-  }
+  return getVitalStatus(type, value);
 };
 
 // Parse motion_data JSON string into a readable label
@@ -64,13 +49,13 @@ const parseMotionData = (motion: string | null): string => {
   }
 };
 
-export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => {
+export const VitalsGrid: React.FC<VitalsGridProps> = React.memo(({ vitals, className }) => {
   const vitalsData = [
     {
       label: 'Heart Rate',
       value: vitals.pulse_rate !== null ? `${vitals.pulse_rate}` : '--',
       unit: 'bpm',
-      status: getVitalStatus('pulse', vitals.pulse_rate),
+      status: getStatus('pulse_rate', vitals.pulse_rate),
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -81,7 +66,7 @@ export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => 
       label: 'Blood Oxygen',
       value: vitals.spo2 !== null ? `${vitals.spo2}` : '--',
       unit: '%',
-      status: getVitalStatus('spo2', vitals.spo2),
+      status: getStatus('spo2', vitals.spo2),
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -92,7 +77,7 @@ export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => 
       label: 'Temperature',
       value: vitals.temperature !== null ? vitals.temperature.toFixed(1) : '--',
       unit: '°C',
-      status: getVitalStatus('temperature', vitals.temperature),
+      status: getStatus('temperature', vitals.temperature),
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19a3 3 0 006 0m-6 0H6a3 3 0 01-3-3V8a3 3 0 013-3h12a3 3 0 013 3v8a3 3 0 01-3 3h-3m-6 0v-4m0 0V9m0 6h6" />
@@ -113,7 +98,7 @@ export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => 
   ];
 
   return (
-    <div className={cn('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4', className)}>
+    <div className={cn('grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4', className)}>
       {vitalsData.map((vital) => (
         <VitalCard
           key={vital.label}
@@ -126,6 +111,6 @@ export const VitalsGrid: React.FC<VitalsGridProps> = ({ vitals, className }) => 
       ))}
     </div>
   );
-};
+});
 
 VitalsGrid.displayName = 'VitalsGrid';

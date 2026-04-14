@@ -38,7 +38,7 @@ export const formatVital = (value: number, type: 'pulse_rate' | 'spo2' | 'temper
     case 'spo2':
       return `${Math.round(value)}%`;
     case 'temperature':
-      return `${value.toFixed(1)}°C`;
+      return `${value.toFixed(1)}\u00B0C`;
     default:
       return String(value);
   }

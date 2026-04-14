@@ -13,7 +13,7 @@ export interface LiveIndicatorProps {
   className?: string;
 }
 
-export const LiveIndicator: React.FC<LiveIndicatorProps> = ({ isConnected, className }) => {
+export const LiveIndicator = React.memo<LiveIndicatorProps>(({ isConnected, className }) => {
   return (
     <div className={cn('flex items-center gap-2', className)} title={isConnected ? 'Connected' : 'Disconnected'}>
       {/* Pulsing Dot */}
@@ -40,6 +40,6 @@ export const LiveIndicator: React.FC<LiveIndicatorProps> = ({ isConnected, class
       </span>
     </div>
   );
-};
+});
 
 LiveIndicator.displayName = 'LiveIndicator';

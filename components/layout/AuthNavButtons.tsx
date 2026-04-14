@@ -8,22 +8,21 @@ function AuthNavButtonsInner() {
   const tab = searchParams.get('tab');
   const isSignUp = tab === 'signup';
 
-  const activeStyle = { backgroundColor: '#2a4a6b', color: '#fff' };
-  const ghostStyle = { color: '#5a7a96' };
-
   return (
     <div className="flex items-center gap-1">
       <a
         href="/login?tab=signin"
-        className="px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium transition-colors hover:opacity-90"
-        style={!isSignUp ? activeStyle : ghostStyle}
+        className={`ui-button-base min-h-9 px-4 text-sm ${
+          !isSignUp ? 'ui-button-primary' : 'ui-button-ghost'
+        }`}
       >
         Log In
       </a>
       <a
         href="/login?tab=signup"
-        className="px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium transition-colors hover:opacity-90"
-        style={isSignUp ? activeStyle : ghostStyle}
+        className={`ui-button-base min-h-9 px-4 text-sm ${
+          isSignUp ? 'ui-button-primary' : 'ui-button-ghost'
+        }`}
       >
         Sign Up
       </a>
@@ -38,15 +37,13 @@ export function AuthNavButtons() {
         <div className="flex items-center gap-1">
           <a
             href="/login?tab=signin"
-            className="px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium"
-            style={{ backgroundColor: '#2a4a6b', color: '#fff' }}
+            className="ui-button-base ui-button-primary min-h-9 px-4 text-sm"
           >
             Log In
           </a>
           <a
             href="/login?tab=signup"
-            className="px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium"
-            style={{ color: '#5a7a96' }}
+            className="ui-button-base ui-button-ghost min-h-9 px-4 text-sm"
           >
             Sign Up
           </a>

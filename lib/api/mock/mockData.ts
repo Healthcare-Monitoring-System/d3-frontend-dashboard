@@ -1,6 +1,7 @@
 import { D1VitalData, VITAL_THRESHOLDS } from '@/lib/types/vital';
 import { Patient } from '@/lib/types/patient';
 import { Device } from '@/lib/types/device';
+import { Doctor } from '@/lib/types/staff';
 
 /**
  * Generate realistic vital reading matching D1 device format
@@ -223,15 +224,9 @@ export const mockDevices: Device[] = [
 
 /**
  * Mock doctors data — single source of truth for all admin pages
+ * @deprecated Use the Doctor type from @/lib/types/staff instead of MockDoctor
  */
-export interface MockDoctor {
-  id: string;
-  name: string;
-  email: string;
-  role: 'doctor';
-  specialization: string;
-  created: string;
-}
+export type MockDoctor = Doctor;
 
 export const mockDoctors: MockDoctor[] = [
   {
@@ -272,3 +267,43 @@ export const generateHistoricalData = (
   
   return data;
 };
+
+/**
+ * Shared alert history — used by doctor history page and patient my-health page.
+ * Timestamps are relative to now so they stay fresh across sessions.
+ */
+export const mockAlertHistory = [
+  { id: 'a1', message: 'Heart rate exceeded 130 bpm',                     severity: 'critical' as const, timestamp: new Date(Date.now() - 2  * 24 * 60 * 60_000 - 14 * 60_000),       acknowledged: true },
+  { id: 'a2', message: 'SpO2 dropped to 91% — supplemental O2 applied',   severity: 'critical' as const, timestamp: new Date(Date.now() - 3  * 24 * 60 * 60_000 - 6  * 60 * 60_000), acknowledged: true },
+  { id: 'a3', message: 'Temperature 38.1 °C — possible early fever',       severity: 'warning'  as const, timestamp: new Date(Date.now() - 4  * 24 * 60 * 60_000 - 10 * 60 * 60_000), acknowledged: true },
+  { id: 'a4', message: 'Heart rate elevated: 112 bpm',                     severity: 'warning'  as const, timestamp: new Date(Date.now() - 5  * 24 * 60 * 60_000 - 2  * 60 * 60_000), acknowledged: true },
+  { id: 'a5', message: 'All vitals within normal range',                   severity: 'info'     as const, timestamp: new Date(Date.now() - 6  * 24 * 60 * 60_000 - 8  * 60 * 60_000), acknowledged: true },
+];
+
+/**
+ * Shared mock reports — used by doctor reports page and patient history page.
+ */
+export const mockReports = [
+  { id: 'r1', date: '2026-04-10', type: 'Weekly Summary',    generatedBy: 'Dr. Sarah Johnson', patientId: 'P001' },
+  { id: 'r2', date: '2026-04-03', type: 'Cardiac Assessment', generatedBy: 'Dr. Sarah Johnson', patientId: 'P001' },
+  { id: 'r3', date: '2026-03-27', type: 'Weekly Summary',    generatedBy: 'Dr. Sarah Johnson', patientId: 'P001' },
+  { id: 'r4', date: '2026-03-20', type: 'Monthly Review',    generatedBy: 'Dr. Sarah Johnson', patientId: 'P001' },
+];
+
+/**
+ * Shared audit log entries — used by admin audit-logs page.
+ */
+export const mockAuditLogs = [
+  { id:  1, time: '2026-04-11 14:32', user: 'Admin User',        action: 'Delete User',       detail: 'Removed inactive patient P005',                level: 'warning'  },
+  { id:  2, time: '2026-04-11 13:15', user: 'Dr. Sarah Johnson', action: 'View Patient',       detail: 'Accessed John Doe (P001) monitoring page',     level: 'info'     },
+  { id:  3, time: '2026-04-11 12:00', user: 'Admin User',        action: 'Assign Device',      detail: 'DEV007 assigned to Emily Davis (P004)',         level: 'info'     },
+  { id:  4, time: '2026-04-11 10:45', user: 'Dr. Michael Chen',  action: 'Generate Report',    detail: 'Weekly report for Robert Johnson (P003)',       level: 'info'     },
+  { id:  5, time: '2026-04-10 16:20', user: 'Admin User',        action: 'Create User',        detail: 'New doctor account: Dr. Michael Chen',         level: 'info'     },
+  { id:  6, time: '2026-04-10 09:10', user: 'Admin User',        action: 'Update Threshold',   detail: 'HR critical threshold changed to 130 bpm',     level: 'warning'  },
+  { id:  7, time: '2026-04-09 11:30', user: 'Dr. Sarah Johnson', action: 'Update Patient',     detail: 'Updated notes for John Doe (P001)',             level: 'info'     },
+  { id:  8, time: '2026-04-09 08:55', user: 'patient@test.com',  action: 'Login',              detail: 'Patient Mary Smith logged in',                  level: 'info'     },
+  { id:  9, time: '2026-04-08 17:00', user: 'Admin User',        action: 'Delete User',        detail: 'Removed test account',                          level: 'warning'  },
+  { id: 10, time: '2026-04-08 14:10', user: 'Dr. Michael Chen',  action: 'View Patient',       detail: 'Accessed Robert Johnson (P003) history page',   level: 'info'     },
+  { id: 11, time: '2026-04-07 16:45', user: 'Admin User',        action: 'Assign Device',      detail: 'DEV005 assigned to Mary Smith (P002)',          level: 'info'     },
+  { id: 12, time: '2026-04-07 10:00', user: 'Dr. Sarah Johnson', action: 'Generate Report',    detail: 'Monthly summary for Mary Smith (P002)',         level: 'info'     },
+];

@@ -1,17 +1,16 @@
 'use client';
 
 /**
- * DashboardShell — full-page layout: Sidebar (desktop sticky) + TopBar + content area.
+ * DashboardShell — full-page layout: Sidebar (desktop sticky) + TopBar (mobile dropdown) + content.
  * Shared across all role-based dashboards.
  */
 
-import { useState } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { useSocketStore } from '@/lib/stores/socketStore';
 import { mockLogout } from '@/lib/api/mock/mockApi';
-import { useRouter } from 'next/navigation';
 
 interface DashboardShellProps {
   children: React.ReactNode;
@@ -19,10 +18,8 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ children, title }: DashboardShellProps) {
-  const router = useRouter();
   const { user } = useAuthStore();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [showBanner, setShowBanner] = useState(false); // Connected by default
+  const { isConnected, isReconnecting } = useSocketStore();
 
   const handleLogout = async () => {
     await mockLogout();
@@ -33,32 +30,38 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
   if (!user) return null;
 
   return (
-    <div className="flex min-h-screen bg-slate-bg">
-      {/* Sidebar */}
+    <div
+      className="flex min-h-screen"
+      style={{
+        background: 'var(--background)',
+        backgroundAttachment: 'fixed',
+      }}
+    >
+      {/* Desktop sidebar — hidden on mobile, sticky in flex flow on lg+ */}
       <Sidebar
         role={user.role}
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
         onLogout={handleLogout}
         userName={user.name}
       />
 
-      {/* Main column */}
+      {/* Main content column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {showBanner && (
+        {!isConnected && (
           <ConnectionBanner
             isOnline={false}
-            isReconnecting={false}
-            onRetry={() => setShowBanner(false)}
+            isReconnecting={isReconnecting}
           />
         )}
 
+        {/* Mobile dropdown nav — hidden on lg+ */}
         <TopBar
           title={title}
-          onMenuClick={() => setSidebarOpen(true)}
+          role={user.role}
+          userName={user.name}
+          onLogout={handleLogout}
         />
 
-        <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8">
+        <main id="main-content" className="flex-1 p-4 md:p-6 lg:p-8">
           {children}
         </main>
       </div>

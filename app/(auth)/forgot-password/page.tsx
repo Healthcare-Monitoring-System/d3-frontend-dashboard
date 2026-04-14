@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { mockForgotPassword } from '@/lib/api/mock/mockApi';
@@ -31,36 +32,35 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="w-full max-w-[500px]">
-      <div className="bg-white rounded-[25px] overflow-hidden shadow-[0_8px_40px_#2a4a6b18]">
-        <div className="px-[50px] pt-8 pb-10">
-          {/* Icon */}
-          <div className="flex justify-center mb-3">
-            <div className="w-[50px] h-[50px] rounded-xl bg-linear-to-b from-navy to-sky-dark flex items-center justify-center shadow-md">
-              <svg className="w-[18px] h-[18px] text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-            </div>
+    <div className="ui-auth-shell">
+      <Card className="ui-auth-card" padding="lg">
+        <div className="ui-auth-header">
+          <div className="ui-auth-badge">
+            <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
           </div>
 
-          <h1 className="text-center text-[28px] font-bold text-gray-900 leading-tight">
-            Forgot Password?
-          </h1>
-          <p className="text-center text-base text-gray-500 mt-1 mb-6">
-            {submitted
-              ? "Check your inbox for a reset link."
-              : "Enter your email and we'll send you a reset link."}
-          </p>
+          <div className="space-y-2">
+            <h1 className="text-3xl font-heading font-bold tracking-tight text-text-primary sm:text-4xl">
+              Forgot Password?
+            </h1>
+            <p className="mx-auto max-w-md text-sm leading-6 text-text-secondary sm:text-base">
+              {submitted
+                ? 'Check your inbox for a reset link.'
+                : "Enter your email and we'll send you a reset link."}
+            </p>
+          </div>
+        </div>
 
+        <div className="mt-8">
           {submitted ? (
             <div className="space-y-4">
-              <div className="p-4 bg-normal-bg border border-normal/20 rounded-xl text-sm text-normal font-medium text-center">
-                If <strong>{email}</strong> is registered, you'll receive an email shortly.
+              <div className="ui-auth-success text-center text-sm font-medium">
+                If <strong>{email}</strong> is registered, you&apos;ll receive an email shortly.
               </div>
-              <Link href="/login">
-                <Button variant="secondary" size="lg" className="w-full">
-                  Back to Sign In
-                </Button>
+              <Link href="/login" className="ui-button-base ui-button-secondary flex w-full min-h-12 rounded-xl px-6 text-base">
+                Back to Sign In
               </Link>
             </div>
           ) : (
@@ -73,10 +73,11 @@ export default function ForgotPasswordPage() {
                 placeholder="you@example.com"
                 autoComplete="email"
                 disabled={isLoading}
+                helperText="We’ll email reset instructions if this address is registered."
               />
 
               {error && (
-                <p role="alert" className="text-sm text-critical font-medium">
+                <p role="alert" className="text-sm font-medium text-critical">
                   {error}
                 </p>
               )}
@@ -86,15 +87,15 @@ export default function ForgotPasswordPage() {
                 variant="primary"
                 size="lg"
                 isLoading={isLoading}
-                className="w-full"
+                fullWidth
               >
                 Send Reset Link
               </Button>
 
-              <div className="text-center pt-1">
+              <div className="pt-1 text-center">
                 <Link
                   href="/login"
-                  className="text-sm text-sky-dark hover:text-navy font-medium transition-colors"
+                  className="text-sm font-medium text-sky-dark transition-colors hover:text-navy"
                 >
                   ← Back to Sign In
                 </Link>
@@ -102,7 +103,7 @@ export default function ForgotPasswordPage() {
             </form>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils/cn';
+import { EmptyState } from '@/components/notifications/EmptyState';
 
 export interface Column<T> {
   key: string;
@@ -24,9 +25,15 @@ export interface TableProps<T> {
   hoverable?: boolean;
   striped?: boolean;
   className?: string;
+  caption?: string;
+  emptyStateTitle?: string;
+  emptyStateDescription?: string;
+  emptyStateActionLabel?: string;
+  onEmptyStateAction?: () => void;
+  emptyStateActionHref?: string;
 }
 
-export function Table<T extends Record<string, any>>({
+export function Table<T extends object>({
   data,
   columns,
   onRowClick,
@@ -34,6 +41,12 @@ export function Table<T extends Record<string, any>>({
   hoverable = true,
   striped = false,
   className,
+  caption,
+  emptyStateTitle,
+  emptyStateDescription,
+  emptyStateActionLabel,
+  onEmptyStateAction,
+  emptyStateActionHref,
 }: TableProps<T>) {
   const [sortBy, setSortBy] = React.useState<string | null>(null);
   const [sortOrder, setSortOrder] = React.useState<'asc' | 'desc'>('asc');
@@ -51,35 +64,58 @@ export function Table<T extends Record<string, any>>({
     if (!sortBy) return data;
 
     return [...data].sort((a, b) => {
-      const aVal = a[sortBy];
-      const bVal = b[sortBy];
+      const aVal = (a as Record<string, unknown>)[sortBy];
+      const bVal = (b as Record<string, unknown>)[sortBy];
 
       if (aVal === bVal) return 0;
-      
-      const comparison = aVal < bVal ? -1 : 1;
+
+      const normalizeValue = (value: unknown) => {
+        if (value instanceof Date) return value.getTime();
+        if (typeof value === 'number' || typeof value === 'string') return value;
+        return String(value ?? '');
+      };
+
+      const normalizedA = normalizeValue(aVal);
+      const normalizedB = normalizeValue(bVal);
+      const comparison = normalizedA < normalizedB ? -1 : 1;
+
       return sortOrder === 'asc' ? comparison : -comparison;
     });
   }, [data, sortBy, sortOrder]);
 
+  const handleRowKeyDown = (event: React.KeyboardEvent<HTMLTableRowElement>, row: T) => {
+    if (!onRowClick) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onRowClick(row);
+    }
+  };
+
   return (
-    <div className={cn('overflow-x-auto rounded-xl border border-card-border shadow-sm', className)}>
+    <div className={cn('ui-table-shell', className)}>
       <table className="w-full border-collapse bg-surface">
-        <thead className={cn('bg-sky-pale border-b border-card-border', stickyHeader && 'sticky top-0 z-10')}>
+        {caption && <caption className="sr-only">{caption}</caption>}
+        <thead className={cn('ui-table-head border-b border-card-border', stickyHeader && 'sticky top-0 z-10')}>
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
+                scope="col"
                 className={cn(
-                  'px-6 py-4 text-left text-xs font-semibold text-text-primary uppercase tracking-wider',
-                  column.sortable && 'cursor-pointer select-none hover:bg-sky-light transition-colors',
+                  'ui-table-cell text-left text-xs font-semibold text-text-secondary uppercase tracking-[0.12em]',
                   column.className
                 )}
-                onClick={() => column.sortable && handleSort(column.key)}
               >
-                <div className="flex items-center gap-2">
-                  {column.header}
-                  {column.sortable && (
-                    <span className="flex flex-col">
+                {column.sortable ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSort(column.key)}
+                    className="ui-button-ghost ui-focus-ring -mx-2 inline-flex min-h-0 items-center gap-2 rounded-md px-2 py-1 text-left text-inherit"
+                    aria-label={`Sort by ${column.header}`}
+                    aria-pressed={sortBy === column.key}
+                  >
+                    <span>{column.header}</span>
+                    <span className="flex flex-col" aria-hidden="true">
                       <svg
                         className={cn(
                           'w-3 h-3',
@@ -101,8 +137,10 @@ export function Table<T extends Record<string, any>>({
                         <path d="M14.707 10.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L10 13.586l3.293-3.293a1 1 0 011.414 0z" />
                       </svg>
                     </span>
-                  )}
-                </div>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2">{column.header}</div>
+                )}
               </th>
             ))}
           </tr>
@@ -110,8 +148,15 @@ export function Table<T extends Record<string, any>>({
         <tbody className="divide-y divide-card-border">
           {sortedData.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-6 py-12 text-center text-text-muted">
-                No data available
+              <td colSpan={columns.length} className="px-6 py-12">
+                <EmptyState
+                  title={emptyStateTitle ?? 'No data available'}
+                  description={emptyStateDescription ?? 'Try adjusting your filters or search terms.'}
+                  actionLabel={emptyStateActionLabel}
+                  onAction={onEmptyStateAction}
+                  actionHref={emptyStateActionHref}
+                  className="shadow-none"
+                />
               </td>
             </tr>
           ) : (
@@ -120,18 +165,21 @@ export function Table<T extends Record<string, any>>({
                 key={rowIndex}
                 className={cn(
                   'transition-colors',
-                  hoverable && 'hover:bg-sky-pale',
+                  hoverable && 'hover:bg-surface-alt',
                   striped && rowIndex % 2 === 1 && 'bg-surface-alt dark:bg-sky-pale/30',
-                  onRowClick && 'cursor-pointer'
+                  onRowClick && 'cursor-pointer focus-visible:bg-surface-alt focus-visible:outline-none'
                 )}
                 onClick={() => onRowClick?.(row)}
+                onKeyDown={(event) => handleRowKeyDown(event, row)}
+                tabIndex={onRowClick ? 0 : undefined}
+                role={onRowClick ? 'button' : undefined}
               >
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={cn('px-6 py-4 text-sm text-text-primary whitespace-nowrap', column.className)}
+                    className={cn('ui-table-cell text-sm text-text-primary whitespace-nowrap', column.className)}
                   >
-                    {column.render ? column.render(row) : row[column.key]}
+                    {column.render ? column.render(row) : (row as Record<string, unknown>)[column.key] as React.ReactNode}
                   </td>
                 ))}
               </tr>

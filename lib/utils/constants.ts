@@ -81,3 +81,13 @@ export const STORAGE_KEYS = {
   AUTH_TOKEN: "healthcare_auth_token",
   THEME: "healthcare_theme",
 } as const;
+
+/**
+ * Role → home page mapping — single source of truth.
+ * Used by RoleLayout, useAuth, login page, and app root.
+ */
+export const ROLE_HOME: Record<string, string> = {
+  doctor: '/doctor/dashboard',
+  patient: '/patient/dashboard',
+  admin: '/admin/dashboard',
+} as const;

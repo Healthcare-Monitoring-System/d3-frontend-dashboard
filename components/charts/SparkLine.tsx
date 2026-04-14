@@ -18,11 +18,11 @@ export interface SparkLineProps {
   className?: string;
 }
 
-export const SparkLine: React.FC<SparkLineProps> = ({
+export const SparkLine = React.memo<SparkLineProps>(({
   data,
   width = 120,
   height = 40,
-  color = '#2A4A6B',
+  color = 'var(--color-navy)',
   showDots = false,
   strokeWidth = 2,
   className,
@@ -58,8 +58,19 @@ export const SparkLine: React.FC<SparkLineProps> = ({
   const areaPathData = `${pathData} L ${width - padding},${height - padding} L ${padding},${height - padding} Z`;
 
   return (
-    <div className={cn('inline-block', className)}>
-      <svg width={width} height={height} className="overflow-visible">
+    <div
+      className={cn('inline-block max-w-full', className)}
+      style={{ width, height }}
+    >
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        className="h-full w-full overflow-visible"
+        aria-hidden="true"
+        focusable="false"
+      >
         {/* Area fill */}
         <path
           d={areaPathData}
@@ -91,6 +102,6 @@ export const SparkLine: React.FC<SparkLineProps> = ({
       </svg>
     </div>
   );
-};
+});
 
 SparkLine.displayName = 'SparkLine';

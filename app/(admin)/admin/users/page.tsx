@@ -1,129 +1,254 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Table, type Column } from '@/components/ui/Table';
 import { Modal } from '@/components/ui/Modal';
+import { useToast } from '@/components/notifications/ToastProvider';
 import { mockPatients, mockDoctors } from '@/lib/api/mock/mockData';
+import { useDebounce } from '@/hooks/useDebounce';
 
 type Tab = 'doctors' | 'patients';
 
+interface EditTarget {
+  id: string;
+  name: string;
+  email: string;
+  extra: string; // specialization or condition
+}
+
 export default function AdminUsersPage() {
-  const [tab, setTab] = useState<Tab>('doctors');
-  const [showModal, setShowModal] = useState(false);
+  const toast = useToast();
+  const [tab, setTab]             = useState<Tab>('doctors');
+  const [search, setSearch]       = useState('');
+  const debouncedSearch = useDebounce(search);
+  const [showCreate, setShowCreate] = useState(false);
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
-  const users = tab === 'doctors' ? mockDoctors : mockPatients.map((p) => ({
-    id: p.id,
-    name: p.name,
-    email: p.email,
-    role: 'patient',
-    specialization: p.condition,
-    created: p.admissionDate,
-  }));
+  // New-user form state
+  const [newName,  setNewName]  = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newRole,  setNewRole]  = useState<'doctor' | 'patient'>('doctor');
+  const [newExtra, setNewExtra] = useState('');
+
+  const baseRows = useMemo(
+    () =>
+      tab === 'doctors'
+        ? mockDoctors.map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization, created: d.created ?? '—' }))
+        : mockPatients.map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition,        created: p.admissionDate })),
+    [tab]
+  );
+
+  const filtered = useMemo(
+    () =>
+      baseRows.filter(
+        (r) =>
+          r.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+          r.email.toLowerCase().includes(debouncedSearch.toLowerCase())
+      ),
+    [baseRows, debouncedSearch]
+  );
+
+  const userColumns = useMemo<Column<(typeof filtered)[number]>[]>(
+    () => [
+      {
+        key: 'name',
+        header: 'Name',
+        sortable: true,
+        render: (user) => (
+          <div className="space-y-1">
+            <div className="font-semibold text-text-primary">{user.name}</div>
+            <div className="text-xs text-text-muted sm:hidden">{user.email}</div>
+          </div>
+        ),
+      },
+      {
+        key: 'email',
+        header: 'Email',
+        sortable: true,
+        className: 'hidden sm:table-cell',
+        render: (user) => <span className="text-text-secondary">{user.email}</span>,
+      },
+      {
+        key: 'extra',
+        header: tab === 'doctors' ? 'Specialization' : 'Condition',
+        sortable: true,
+        className: 'hidden md:table-cell',
+        render: (user) => <span className="text-text-secondary">{user.extra}</span>,
+      },
+      {
+        key: 'created',
+        header: tab === 'doctors' ? 'Created' : 'Admitted',
+        sortable: true,
+        className: 'hidden lg:table-cell',
+        render: (user) => <span className="text-text-muted">{user.created}</span>,
+      },
+      {
+        key: 'actions',
+        header: 'Actions',
+        className: 'text-right',
+        render: (user) => (
+          <div className="flex items-center justify-end gap-2">
+            <button
+              onClick={() => setEditTarget({ id: user.id, name: user.name, email: user.email, extra: user.extra })}
+              className="text-xs font-medium text-sky-dark transition-colors hover:text-navy"
+            >
+              Edit
+            </button>
+            <button
+              onClick={() => setDeleteConfirm(user.id)}
+              className="text-xs font-medium text-critical transition-colors hover:text-critical/80"
+            >
+              Delete
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [tab]
+  );
+
+  const handleCreate = () => {
+    try {
+      setShowCreate(false);
+      setNewName(''); setNewEmail(''); setNewExtra('');
+      toast.success('User created', `${newName || 'New user'} was created successfully.`);
+    } catch {
+      toast.error('User creation failed', 'The user could not be created. Try again.');
+    }
+  };
+
+  const handleEdit = () => {
+    try {
+      const editedName = editTarget?.name ?? 'User';
+      setEditTarget(null);
+      toast.success('User updated', `${editedName} was updated successfully.`);
+    } catch {
+      toast.error('Update failed', 'The user changes could not be saved. Try again.');
+    }
+  };
+
+  const handleDelete = () => {
+    try {
+      setDeleteConfirm(null);
+      toast.success('User removed', 'The selected user was removed successfully.');
+    } catch {
+      toast.error('Delete failed', 'The user could not be removed. Try again.');
+    }
+  };
 
   return (
     <RoleLayout allowedRole="admin">
       <DashboardShell title="User Management">
         <div className="space-y-5 max-w-7xl mx-auto">
-          {/* Tab bar + actions */}
+          {/* Tab bar + search + create */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex gap-1 bg-sky-pale rounded-xl p-1">
-              {(['doctors', 'patients'] as Tab[]).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTab(t)}
-                  className={`px-4 py-1.5 rounded-lg text-sm font-medium capitalize transition-colors ${tab === t ? 'bg-surface text-navy shadow-sm' : 'text-text-muted hover:text-text-primary'}`}
-                >
-                  {t}
-                </button>
-              ))}
+            <SegmentedControl<Tab>
+              ariaLabel="User type"
+              value={tab}
+              onChange={(nextTab) => {
+                setTab(nextTab);
+                setSearch('');
+              }}
+              options={[
+                { value: 'doctors', label: 'Doctors' },
+                { value: 'patients', label: 'Patients' },
+              ]}
+            />
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Input
+                type="search"
+                placeholder="Search by name or email…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                leftIcon={
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                }
+                className="h-10 sm:w-64"
+                fullWidth
+              />
+              <Button variant="primary" size="sm" onClick={() => setShowCreate(true)}>
+                + Create New
+              </Button>
             </div>
-            <Button variant="primary" size="sm" onClick={() => setShowModal(true)}>
-              + Create New
-            </Button>
           </div>
 
           <Card>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-card-border bg-sky-pale">
-                    <th className="px-4 py-3 text-left font-semibold text-text-primary">Name</th>
-                    <th className="px-4 py-3 text-left font-semibold text-text-primary hidden sm:table-cell">Email</th>
-                    <th className="px-4 py-3 text-left font-semibold text-text-primary hidden md:table-cell">{tab === 'doctors' ? 'Specialization' : 'Condition'}</th>
-                    <th className="px-4 py-3 text-left font-semibold text-text-primary hidden lg:table-cell">Created</th>
-                    <th className="px-4 py-3 text-right font-semibold text-text-primary">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-card-border">
-                  {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-sky-pale transition-colors">
-                      <td className="px-4 py-3 font-medium text-text-primary">{u.name}</td>
-                      <td className="px-4 py-3 text-text-muted hidden sm:table-cell">{u.email}</td>
-                      <td className="px-4 py-3 text-text-muted hidden md:table-cell">{u.specialization}</td>
-                      <td className="px-4 py-3 text-text-muted hidden lg:table-cell">{u.created}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-2">
-                          <button className="text-xs text-sky-dark hover:text-navy font-medium transition-colors">Edit</button>
-                          <button
-                            onClick={() => setDeleteConfirm(u.id)}
-                            className="text-xs text-critical hover:text-red-700 font-medium transition-colors"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table
+              data={filtered}
+              columns={userColumns}
+              caption={`${tab} management table showing name, email, metadata, and actions.`}
+            />
+            {filtered.length > 0 && (
+              <p className="px-4 pt-3 text-xs text-text-muted border-t border-card-border">
+                {filtered.length} {tab} shown
+              </p>
+            )}
           </Card>
 
           {/* Create user modal */}
-          <Modal
-            isOpen={showModal}
-            onClose={() => setShowModal(false)}
-            title="Create New User"
-            size="md"
-          >
+          <Modal isOpen={showCreate} onClose={() => setShowCreate(false)} title="Create New User" size="md">
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-text-primary mb-1.5">Full Name</label>
-                <input type="text" placeholder="John Smith" className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky" />
+              <div className="grid gap-4 md:grid-cols-2">
+                <Input id="cu-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Dr. John Smith" label="Full Name" helperText="Displayed in dashboards, assignments, and reports." fullWidth />
+                <Input id="cu-email" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="john@example.com" label="Email" helperText="Used for account access and notifications." fullWidth />
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-text-primary mb-1.5">Email</label>
-                <input type="email" placeholder="john@example.com" className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky" />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-text-primary mb-1.5">Role</label>
-                <select className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky">
+              <div className="space-y-1.5">
+                <label htmlFor="cu-role" className="ui-label">Role</label>
+                <select id="cu-role" value={newRole} onChange={(e) => setNewRole(e.target.value as 'doctor' | 'patient')} className="ui-input-base w-full px-4 text-sm">
                   <option value="doctor">Doctor</option>
                   <option value="patient">Patient</option>
                 </select>
+                <p className="text-sm text-text-muted">Role controls the extra profile field and dashboard access only.</p>
               </div>
-              <div className="flex justify-end gap-3 pt-2">
-                <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
-                <Button variant="primary" onClick={() => setShowModal(false)}>Create User</Button>
+              <Input
+                id="cu-extra"
+                type="text"
+                value={newExtra}
+                onChange={(e) => setNewExtra(e.target.value)}
+                placeholder={newRole === 'doctor' ? 'e.g. Cardiology' : 'e.g. Cardiac Monitoring'}
+                label={newRole === 'doctor' ? 'Specialization' : 'Condition'}
+                helperText={newRole === 'doctor' ? 'Shown alongside doctor identity in care views.' : 'Used in patient overview and monitoring cards.'}
+                fullWidth
+              />
+              <div className="flex justify-end gap-3 border-t border-card-border pt-4">
+                <Button variant="secondary" onClick={() => setShowCreate(false)}>Cancel</Button>
+                <Button variant="primary" disabled={!newName || !newEmail} onClick={handleCreate}>Create User</Button>
               </div>
             </div>
           </Modal>
 
+          {/* Edit user modal */}
+          <Modal isOpen={!!editTarget} onClose={() => setEditTarget(null)} title="Edit User" size="md">
+            {editTarget && (
+              <div className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Input id="eu-name" type="text" defaultValue={editTarget.name} onChange={(e) => setEditTarget({ ...editTarget, name: e.target.value })} label="Full Name" helperText="Visible anywhere this user is referenced." fullWidth />
+                  <Input id="eu-email" type="email" defaultValue={editTarget.email} onChange={(e) => setEditTarget({ ...editTarget, email: e.target.value })} label="Email" helperText="Leave access and notification behavior unchanged." fullWidth />
+                </div>
+                <Input id="eu-extra" type="text" defaultValue={editTarget.extra} onChange={(e) => setEditTarget({ ...editTarget, extra: e.target.value })} label={tab === 'doctors' ? 'Specialization' : 'Condition'} helperText={tab === 'doctors' ? 'Used on assignment and patient detail screens.' : 'Used on patient overview and reporting surfaces.'} fullWidth />
+                <div className="flex justify-end gap-3 border-t border-card-border pt-4">
+                  <Button variant="secondary" onClick={() => setEditTarget(null)}>Cancel</Button>
+                  <Button variant="primary" onClick={handleEdit}>Save Changes</Button>
+                </div>
+              </div>
+            )}
+          </Modal>
+
           {/* Delete confirmation modal */}
-          <Modal
-            isOpen={!!deleteConfirm}
-            onClose={() => setDeleteConfirm(null)}
-            title="Confirm Delete"
-            size="sm"
-          >
+          <Modal isOpen={!!deleteConfirm} onClose={() => setDeleteConfirm(null)} title="Confirm Delete" size="sm">
             <p className="text-text-muted mb-5">Are you sure you want to delete this user? This action cannot be undone.</p>
             <div className="flex justify-end gap-3">
               <Button variant="secondary" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
-              <Button variant="danger" onClick={() => setDeleteConfirm(null)}>Delete</Button>
+              <Button variant="danger" onClick={handleDelete}>Delete</Button>
             </div>
           </Modal>
         </div>

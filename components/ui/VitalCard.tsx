@@ -18,7 +18,7 @@ export interface VitalCardProps {
   className?: string;
 }
 
-export const VitalCard: React.FC<VitalCardProps> = ({
+export const VitalCard = React.memo<VitalCardProps>(({
   label,
   value,
   unit,
@@ -74,12 +74,12 @@ export const VitalCard: React.FC<VitalCardProps> = ({
     <Card
       variant="bordered"
       padding="md"
-      className={cn('border-2', statusColors[status], className)}
+      className={cn('border', statusColors[status], className)}
     >
       <CardContent>
-        <div className="flex items-start justify-between mb-3">
+        <div className="mb-3 flex items-start justify-between">
           <div className="flex items-center gap-2">
-            {icon && <div className="text-text-secondary">{icon}</div>}
+            {icon && <div className="text-text-muted">{icon}</div>}
             <span className="text-sm font-medium text-text-secondary">{label}</span>
           </div>
           <div className={cn('w-2 h-2 rounded-full', statusDotColors[status])} />
@@ -88,11 +88,11 @@ export const VitalCard: React.FC<VitalCardProps> = ({
         <div className="flex items-end justify-between">
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-heading font-bold text-text-primary">{value}</span>
-              <span className="text-lg text-text-muted">{unit}</span>
+              <span className="text-2xl font-heading font-bold text-text-primary sm:text-[2rem]">{value}</span>
+              <span className="text-sm sm:text-base text-text-muted">{unit}</span>
             </div>
             {lastUpdated && (
-              <p className="text-xs text-text-muted mt-1">Updated {lastUpdated}</p>
+              <p className="mt-1 text-xs text-text-muted">Updated {lastUpdated}</p>
             )}
           </div>
 
@@ -101,6 +101,6 @@ export const VitalCard: React.FC<VitalCardProps> = ({
       </CardContent>
     </Card>
   );
-};
+});
 
 VitalCard.displayName = 'VitalCard';

@@ -90,9 +90,10 @@ export const Toast: React.FC<ToastProps> = ({
       className={cn(
         'flex items-start gap-3 p-4 rounded-xl border-l-4 shadow-lg min-w-80 max-w-md',
         config.bg,
-        'animate-slide-in-right',
         className
       )}
+      role="status"
+      aria-live="polite"
     >
       {config.icon}
       
@@ -104,7 +105,7 @@ export const Toast: React.FC<ToastProps> = ({
       {onClose && (
         <button
           onClick={onClose}
-          className="shrink-0 p-1 rounded-md hover:bg-black/10 transition-colors"
+          className="shrink-0 p-1 rounded-md hover:bg-overlay-medium transition-colors"
           aria-label="Close notification"
         >
           <svg className="w-4 h-4 text-text-muted" fill="currentColor" viewBox="0 0 20 20">

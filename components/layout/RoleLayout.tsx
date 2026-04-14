@@ -9,12 +9,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
-
-const ROLE_HOME: Record<string, string> = {
-  doctor: '/doctor/dashboard',
-  patient: '/patient/dashboard',
-  admin: '/admin/dashboard',
-};
+import { ROLE_HOME } from '@/lib/utils/constants';
 
 interface RoleLayoutProps {
   allowedRole: 'doctor' | 'patient' | 'admin';

@@ -8,6 +8,7 @@
 import React from 'react';
 import { Dropdown, DropdownItem } from '@/components/ui/Dropdown';
 import { cn } from '@/lib/utils/cn';
+import { getInitials } from '@/lib/utils/getInitials';
 
 export interface UserMenuProps {
   user: {
@@ -31,7 +32,7 @@ const roleLabels = {
 const roleColors = {
   doctor: 'bg-sky text-text-primary',
   patient: 'bg-normal-bg text-normal',
-  admin: 'bg-navy text-white',
+  admin: 'bg-navy text-on-brand',
 };
 
 export const UserMenu: React.FC<UserMenuProps> = ({
@@ -75,16 +76,6 @@ export const UserMenu: React.FC<UserMenuProps> = ({
     },
   ];
 
-  // Get initials from name
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   const trigger = (
     <button className={cn('flex items-center gap-3 p-2 rounded-xl hover:bg-sky-pale transition-colors focus:outline-none focus:ring-2 focus:ring-sky', className)}>
       {/* Avatar */}
@@ -96,7 +87,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
             className="w-10 h-10 rounded-full object-cover border-2 border-sky"
           />
         ) : (
-          <div className="w-10 h-10 rounded-full bg-linear-to-br from-navy to-sky flex items-center justify-center text-white font-semibold text-sm border-2 border-sky">
+          <div className="w-10 h-10 rounded-full bg-linear-to-br from-navy to-sky flex items-center justify-center text-on-brand font-semibold text-sm border-2 border-sky">
             {getInitials(user.name)}
           </div>
         )}
