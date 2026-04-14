@@ -4,7 +4,7 @@ import { use, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
-import { Card } from '@/components/ui/Card';
+import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { VitalsGrid } from '@/components/medical/VitalsGrid';
@@ -12,6 +12,7 @@ import type { VitalData } from '@/components/medical/VitalsGrid';
 import { SparkLine } from '@/components/charts/SparkLine';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { AlertItem } from '@/components/medical/AlertItem';
+import { EmptyState } from '@/components/notifications/EmptyState';
 import {
   mockPatients,
   mockDevices,
@@ -125,7 +126,6 @@ export default function PatientOverviewPage({
     <RoleLayout allowedRole="doctor">
       <DashboardShell title={patient.name}>
         <div className="space-y-5 max-w-7xl mx-auto">
-          {/* Back navigation */}
           <Link
             href="/doctor/patients"
             className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary transition-colors"
@@ -146,15 +146,12 @@ export default function PatientOverviewPage({
             Back to Patients
           </Link>
 
-          {/* Patient Header Card */}
           <Card variant="elevated" padding="lg">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-              {/* Avatar */}
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand text-xl font-bold font-heading flex-shrink-0 shadow-md">
                 {getInitials(patient.name)}
               </div>
 
-              {/* Patient metadata */}
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <h1 className="text-2xl font-heading font-bold text-text-primary">
@@ -205,8 +202,7 @@ export default function PatientOverviewPage({
                 </div>
               </div>
 
-              {/* CTA buttons */}
-              <div className="flex gap-2 flex-shrink-0 flex-wrap">
+              <div className="flex flex-wrap gap-2 rounded-xl border border-card-border bg-surface-muted/40 p-2 lg:ml-auto">
                 <Link href={`/doctor/patients/${id}/monitoring`}>
                   <Button variant="secondary" size="sm">
                     Live Monitoring
@@ -221,25 +217,29 @@ export default function PatientOverviewPage({
             </div>
           </Card>
 
-          {/* Vitals Grid — live updates every 2 s */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-heading font-semibold text-text-primary">
-                Current Vitals
-              </h2>
-              <span className="inline-flex items-center gap-1.5 text-xs text-normal font-medium">
-                <span className="w-2 h-2 rounded-full bg-status-normal animate-pulse" />
+          <div className="space-y-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-lg font-heading font-semibold text-text-primary">
+                  Current Vitals
+                </h2>
+                <p className="text-sm text-text-muted">
+                  Live readings update automatically and use the same status treatment as the dashboard cards.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-normal/20 bg-normal-bg px-3 py-1 text-xs font-medium text-normal">
+                <span className="h-2 w-2 rounded-full bg-status-normal animate-pulse" />
                 Live
               </span>
             </div>
             <VitalsGrid vitals={vitals} />
           </div>
 
-          {/* 24 hr Sparklines */}
           <Card padding="md">
-            <h2 className="text-lg font-heading font-semibold text-text-primary mb-4">
-              24-Hour Trends
-            </h2>
+            <CardHeader
+              title="24-Hour Trends"
+              description="Trend cards balance live values with short historical context for fast triage."
+            />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
                 {
@@ -264,7 +264,7 @@ export default function PatientOverviewPage({
               ].map(({ label, data, color, unit, decimals = 0 }) => (
                 <div
                   key={label}
-                  className="flex flex-col items-center gap-2 p-4 rounded-xl bg-sky-pale"
+                  className="flex flex-col items-center gap-2 rounded-xl bg-sky-pale p-4 text-center"
                 >
                   <p className="text-xs font-semibold text-text-muted uppercase tracking-wide">
                     {label}
@@ -292,21 +292,21 @@ export default function PatientOverviewPage({
             </div>
           </Card>
 
-          {/* Device Status + Alerts side-by-side */}
           <div className="grid lg:grid-cols-2 gap-5 items-start">
-            {/* Connected Devices */}
             <div>
-              <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">
-                Connected Devices{' '}
-                <span className="text-sm font-normal text-text-muted">
-                  ({devices.length})
-                </span>
-              </h2>
               <Card padding="md">
+                <CardHeader
+                  title={`Connected Devices (${devices.length})`}
+                  description="Assigned devices and connection health for this patient."
+                />
                 {devices.length === 0 ? (
-                  <p className="text-text-muted text-sm text-center py-6">
-                    No devices assigned to this patient.
-                  </p>
+                  <EmptyState
+                    title="No devices assigned"
+                    description="Assign a monitoring device to start collecting live vitals for this patient."
+                    actionLabel="View assignments"
+                    actionHref="/admin/assignments"
+                    className="shadow-none"
+                  />
                 ) : (
                   <div className="space-y-3">
                     {devices.map((device) => (
@@ -327,12 +327,12 @@ export default function PatientOverviewPage({
               </Card>
             </div>
 
-            {/* Recent Alerts */}
             <div>
-              <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">
-                Recent Alerts
-              </h2>
               <Card padding="md">
+                <CardHeader
+                  title="Recent Alerts"
+                  description="The latest alert stream, grouped with the same surface and spacing rules as other detail sections."
+                />
                 <div className="space-y-2">
                   {patientAlerts.map((alert) => (
                     <AlertItem

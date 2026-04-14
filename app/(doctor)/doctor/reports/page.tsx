@@ -6,6 +6,15 @@ import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Table, type Column } from '@/components/ui/Table';
+import { useToast } from '@/components/notifications/ToastProvider';
+import {
+  Skeleton,
+  SkeletonChart,
+  SkeletonTable,
+} from '@/components/notifications/Skeleton';
+import { EmptyState } from '@/components/notifications/EmptyState';
 import {
   mockPatients,
   mockAlertHistory,
@@ -28,8 +37,8 @@ const PDFDownloadButton = dynamic(
   {
     ssr: false,
     loading: () => (
-      <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-sky-pale text-text-muted cursor-wait">
-        Loading PDF engine...
+      <span className="inline-flex min-w-[10rem] items-center rounded-xl border border-card-border bg-surface px-4 py-2.5">
+        <Skeleton className="h-4 w-full max-w-[7rem]" />
       </span>
     ),
   },
@@ -43,6 +52,9 @@ const RECENT_REPORTS = [
   { id: 'RPT004', patientId: 'P003', patient: 'Robert Johnson', type: 'Cardiac Assessment',   date: '2026-03-27', size: '2.0 MB' },
 ];
 
+const DEFAULT_REPORT_TODAY = new Date().toISOString().slice(0, 10);
+const DEFAULT_REPORT_FROM = new Date(new Date().getTime() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10);
+
 // == Helpers ==================================================================
 
 function formatDate(iso: string) {
@@ -51,28 +63,6 @@ function formatDate(iso: string) {
     month: 'short',
     day: 'numeric',
   });
-}
-
-function CheckboxField({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <label className="flex items-center gap-2 cursor-pointer select-none">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 accent-navy rounded"
-      />
-      <span className="text-sm text-text-primary">{label}</span>
-    </label>
-  );
 }
 
 // == Preview Modal ============================================================
@@ -186,7 +176,13 @@ function ReportPreview({
                 </span>
               </h3>
               {alerts.length === 0 ? (
-                <p className="text-sm text-text-muted italic">No alerts in this period.</p>
+                <EmptyState
+                  title="No alerts in this period"
+                  description="This report range has no alert activity to include."
+                  actionLabel="Close preview"
+                  onAction={onClose}
+                  className="shadow-none"
+                />
               ) : (
                 <div className="space-y-2">
                   {alerts.map((alert) => (
@@ -227,6 +223,7 @@ function ReportPreview({
 // == Main Page ================================================================
 
 export default function DoctorReportsPage() {
+  const toast = useToast();
   const [selectedPatient, setSelectedPatient] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -239,11 +236,17 @@ export default function DoctorReportsPage() {
   const [reportData, setReportData] = useState<ReportData | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [activeRecentReportId, setActiveRecentReportId] = useState<string | null>(null);
 
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const sevenDaysAgo = useMemo(
-    () => new Date(Date.now() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10),
-    [],
+  const reportFilters = useMemo(
+    () => [
+      ...(includeHR ? ['heart-rate'] : []),
+      ...(includeSpo2 ? ['spo2'] : []),
+      ...(includeTemp ? ['temperature'] : []),
+      ...(includeCharts ? ['trend-charts'] : []),
+      ...(includeAlerts ? ['alerts'] : []),
+    ],
+    [includeAlerts, includeCharts, includeHR, includeSpo2, includeTemp],
   );
 
   const selectedPatientObj = useMemo(
@@ -254,41 +257,111 @@ export default function DoctorReportsPage() {
   const isReady = !!selectedPatient && (includeHR || includeSpo2 || includeTemp);
 
   const handleGenerate = async () => {
-    if (!selectedPatientObj) return;
-    setIsGenerating(true);
-    setReportData(null);
-    await new Promise((r) => setTimeout(r, 700));
+    if (!selectedPatientObj) {
+      toast.error('Patient required', 'Select a patient before generating a report.');
+      return;
+    }
 
-    const historicalData = generateHistoricalData(selectedPatient, 24);
-    const alerts: AlertEntry[] = mockAlertHistory.map((a) => ({
-      ...a,
-      timestamp: a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp),
-    }));
-    const options: ReportOptions = { includeHR, includeSpo2, includeTemp, includeAlerts, includeCharts };
-    const data = computeReportData(
-      selectedPatientObj, historicalData, alerts,
-      dateFrom || sevenDaysAgo, dateTo || today, options,
-    );
+    try {
+      setIsGenerating(true);
+      setReportData(null);
+      await new Promise((r) => setTimeout(r, 700));
 
-    setReportData(data);
-    setIsGenerating(false);
+      const historicalData = generateHistoricalData(selectedPatient, 24);
+      const alerts: AlertEntry[] = mockAlertHistory.map((a) => ({
+        ...a,
+        timestamp: a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp),
+      }));
+      const options: ReportOptions = { includeHR, includeSpo2, includeTemp, includeAlerts, includeCharts };
+      const data = computeReportData(
+        selectedPatientObj, historicalData, alerts,
+        dateFrom || DEFAULT_REPORT_FROM, dateTo || DEFAULT_REPORT_TODAY, options,
+      );
+
+      setReportData(data);
+      toast.success('Report generated', `${data.patient.name}'s report is ready to preview or download.`);
+    } catch {
+      toast.error('Report generation failed', 'The report could not be generated. Try again.');
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleRecentDownload = async (patientId: string) => {
     const patient = mockPatients.find((p) => p.id === patientId);
-    if (!patient) return;
-    const hist = generateHistoricalData(patientId, 24);
-    const alerts: AlertEntry[] = mockAlertHistory.map((a) => ({
-      ...a,
-      timestamp: a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp),
-    }));
-    const data = computeReportData(
-      patient, hist, alerts, '', '',
-      { includeHR: true, includeSpo2: true, includeTemp: true, includeAlerts: true, includeCharts: true },
-    );
-    setReportData(data);
-    setShowPreview(true);
+    if (!patient) {
+      toast.error('Report unavailable', 'The selected report could not be opened.');
+      return;
+    }
+    try {
+      setActiveRecentReportId(patientId);
+      await new Promise((r) => setTimeout(r, 250));
+      const hist = generateHistoricalData(patientId, 24);
+      const alerts: AlertEntry[] = mockAlertHistory.map((a) => ({
+        ...a,
+        timestamp: a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp),
+      }));
+      const data = computeReportData(
+        patient, hist, alerts, '', '',
+        { includeHR: true, includeSpo2: true, includeTemp: true, includeAlerts: true, includeCharts: true },
+      );
+      setReportData(data);
+      setShowPreview(true);
+      toast.info('Report opened', `${patient.name}'s recent report is ready to review.`);
+    } catch {
+      toast.error('Report unavailable', 'The selected report could not be opened.');
+    } finally {
+      setActiveRecentReportId(null);
+    }
   };
+
+  const recentReportColumns: Column<(typeof RECENT_REPORTS)[number]>[] = [
+    {
+      key: 'patient',
+      header: 'Patient',
+      sortable: true,
+      render: (report) => (
+        <div className="space-y-1">
+          <p className="font-medium text-text-primary">{report.patient}</p>
+          <p className="font-mono text-xs text-text-muted">{report.patientId}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'type',
+      header: 'Report Type',
+      sortable: true,
+      render: (report) => <span className="text-text-secondary">{report.type}</span>,
+    },
+    {
+      key: 'date',
+      header: 'Date',
+      sortable: true,
+      render: (report) => <span className="text-text-secondary">{formatDate(report.date)}</span>,
+    },
+    {
+      key: 'size',
+      header: 'Size',
+      sortable: true,
+      render: (report) => <span className="text-text-secondary">{report.size}</span>,
+    },
+    {
+      key: 'action',
+      header: 'Action',
+      className: 'text-right',
+      render: (report) => (
+        <button
+          onClick={() => handleRecentDownload(report.patientId)}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy transition-colors hover:text-sky-dark"
+        >
+          <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download
+        </button>
+      ),
+    },
+  ];
 
   return (
     <RoleLayout allowedRole="doctor">
@@ -330,9 +403,9 @@ export default function DoctorReportsPage() {
                 <label className="block text-sm font-semibold text-text-primary mb-1.5">From</label>
                 <input
                   type="date"
-                  value={dateFrom || sevenDaysAgo}
+                  value={dateFrom || DEFAULT_REPORT_FROM}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  max={today}
+                  max={DEFAULT_REPORT_TODAY}
                   className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
                 />
               </div>
@@ -340,9 +413,9 @@ export default function DoctorReportsPage() {
                 <label className="block text-sm font-semibold text-text-primary mb-1.5">To</label>
                 <input
                   type="date"
-                  value={dateTo || today}
+                  value={dateTo || DEFAULT_REPORT_TODAY}
                   onChange={(e) => setDateTo(e.target.value)}
-                  max={today}
+                  max={DEFAULT_REPORT_TODAY}
                   className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
                 />
               </div>
@@ -351,14 +424,26 @@ export default function DoctorReportsPage() {
             {/* Include options */}
             <div className="mb-5">
               <p className="text-sm font-semibold text-text-primary mb-3">Include in Report</p>
-              <div className="flex flex-wrap gap-x-6 gap-y-3 p-4 rounded-xl bg-sky-pale border border-card-border">
-                <CheckboxField label="Heart Rate"    checked={includeHR}     onChange={setIncludeHR} />
-                <CheckboxField label="SpO2"          checked={includeSpo2}   onChange={setIncludeSpo2} />
-                <CheckboxField label="Temperature"   checked={includeTemp}   onChange={setIncludeTemp} />
-                <span className="w-px bg-card-border mx-1 self-stretch hidden sm:block" />
-                <CheckboxField label="Trend Charts"  checked={includeCharts} onChange={setIncludeCharts} />
-                <CheckboxField label="Alerts"        checked={includeAlerts} onChange={setIncludeAlerts} />
-              </div>
+              <SegmentedControl
+                multiple
+                ariaLabel="Report sections"
+                value={reportFilters}
+                onChange={(nextFilters) => {
+                  setIncludeHR(nextFilters.includes('heart-rate'));
+                  setIncludeSpo2(nextFilters.includes('spo2'));
+                  setIncludeTemp(nextFilters.includes('temperature'));
+                  setIncludeCharts(nextFilters.includes('trend-charts'));
+                  setIncludeAlerts(nextFilters.includes('alerts'));
+                }}
+                options={[
+                  { value: 'heart-rate', label: 'Heart Rate' },
+                  { value: 'spo2', label: 'SpO2' },
+                  { value: 'temperature', label: 'Temperature' },
+                  { value: 'trend-charts', label: 'Trend Charts' },
+                  { value: 'alerts', label: 'Alerts' },
+                ]}
+                className="w-full"
+              />
             </div>
 
             {/* Actions */}
@@ -383,10 +468,35 @@ export default function DoctorReportsPage() {
                 onClick={handleGenerate}
                 isLoading={isGenerating}
                 disabled={!isReady || isGenerating}
+                aria-busy={isGenerating}
               >
                 {isGenerating ? 'Generating...' : reportData ? 'Regenerate' : 'Generate Report'}
               </Button>
             </div>
+            {isGenerating && (
+              <div
+                className="mt-5 rounded-2xl border border-card-border bg-surface p-4 sm:p-5"
+                role="status"
+                aria-live="polite"
+                aria-label="Generating report preview"
+              >
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div className="space-y-2">
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-4 w-64 max-w-full" />
+                  </div>
+                  <Skeleton className="h-9 w-28 rounded-xl" />
+                </div>
+                <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
+                  <SkeletonChart className="min-h-[14rem]" />
+                  <div className="space-y-3">
+                    <Skeleton className="h-12 w-full rounded-xl" />
+                    <Skeleton className="h-12 w-full rounded-xl" />
+                    <Skeleton className="h-12 w-full rounded-xl" />
+                  </div>
+                </div>
+              </div>
+            )}
           </Card>
 
           {/* Report ready strip */}
@@ -420,42 +530,18 @@ export default function DoctorReportsPage() {
             </div>
 
             {/* Desktop */}
-            <div className="overflow-x-auto hidden sm:block">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-card-border bg-sky-pale">
-                    <th className="px-5 py-3 text-left font-semibold text-text-primary">Patient</th>
-                    <th className="px-5 py-3 text-left font-semibold text-text-primary">Report Type</th>
-                    <th className="px-5 py-3 text-left font-semibold text-text-primary">Date</th>
-                    <th className="px-5 py-3 text-left font-semibold text-text-primary">Size</th>
-                    <th className="px-5 py-3 text-right font-semibold text-text-primary">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-card-border">
-                  {RECENT_REPORTS.map((r) => (
-                    <tr key={r.id} className="hover:bg-sky-pale/50 transition-colors">
-                      <td className="px-5 py-3">
-                        <p className="font-medium text-text-primary">{r.patient}</p>
-                        <p className="text-xs text-text-muted font-mono">{r.patientId}</p>
-                      </td>
-                      <td className="px-5 py-3 text-text-muted">{r.type}</td>
-                      <td className="px-5 py-3 text-text-muted">{formatDate(r.date)}</td>
-                      <td className="px-5 py-3 text-text-muted">{r.size}</td>
-                      <td className="px-5 py-3 text-right">
-                        <button
-                          onClick={() => handleRecentDownload(r.patientId)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy hover:text-sky-dark transition-colors"
-                        >
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                          </svg>
-                          Download
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="hidden sm:block">
+              {isGenerating ? (
+                <div className="p-5">
+                  <SkeletonTable rows={4} columns={5} />
+                </div>
+              ) : (
+                <Table
+                  data={RECENT_REPORTS}
+                  columns={recentReportColumns}
+                  caption="Recent reports table showing patient, report type, date, size, and action."
+                />
+              )}
             </div>
 
             {/* Mobile */}
@@ -468,12 +554,14 @@ export default function DoctorReportsPage() {
                   </div>
                   <button
                     onClick={() => handleRecentDownload(r.patientId)}
-                    className="flex-shrink-0 text-xs font-semibold text-navy flex items-center gap-1"
+                    disabled={activeRecentReportId === r.patientId}
+                    aria-busy={activeRecentReportId === r.patientId}
+                    className="flex-shrink-0 text-xs font-semibold text-navy flex items-center gap-1 disabled:opacity-60"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
-                    Download
+                    {activeRecentReportId === r.patientId ? 'Loading...' : 'Download'}
                   </button>
                 </div>
               ))}

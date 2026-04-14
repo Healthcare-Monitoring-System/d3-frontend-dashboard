@@ -24,10 +24,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       />
 
       {/* Frosted nav */}
-      <nav className="relative z-10 h-[62px] flex items-center justify-between px-8 border-b border-sky/40 bg-surface/75 backdrop-blur-[9px] shadow-[0_2px_16px_rgba(42,74,107,0.07)]">
+      <nav className="ui-shell-topbar relative z-10 flex min-h-[62px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
           <div className="w-[10px] h-[10px] rounded-full bg-normal" />
-          <span className="font-heading text-[21.6px] tracking-[-0.22px] text-navy">
+          <span className="font-heading text-lg tracking-tight text-navy sm:text-[21.6px]">
             D3 Healthcare
           </span>
         </div>
@@ -35,7 +35,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </nav>
 
       {/* Page body */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-10">
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 sm:py-10">
         {children}
       </main>
     </div>

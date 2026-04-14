@@ -159,14 +159,15 @@ export const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> =
   ],
 };
 
-export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, onLogout, userName }) => {
+export const Sidebar: React.FC<SidebarProps> = (props) => {
+  const { role, onClose, onLogout, userName } = props;
   const pathname = usePathname();
   const navItems = roleNavigation[role];
   const { isConnected } = useSocketStore();
 
   return (
       <aside
-        className="hidden lg:flex flex-col sticky top-0 h-screen w-64 shrink-0 bg-surface border-r border-card-border shadow-lg relative overflow-hidden"
+        className="hidden lg:flex flex-col sticky top-0 h-screen w-64 shrink-0 ui-shell-sidebar relative overflow-hidden"
       >
         {/* Decorative healthcare background pattern */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -256,20 +257,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
         {/* Header */}
         <div className="relative z-10 flex items-center justify-between px-4 py-4 border-b border-card-border">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-linear-to-br from-navy to-sky flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-navy to-sky flex items-center justify-center shrink-0 shadow-xs">
               <svg className="w-5 h-5 text-on-brand" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M20 6h-2.18c.07-.44.18-.88.18-1.25C18 3.12 16.88 2 15.5 2c-.74 0-1.39.28-1.84.7L12 4.34 10.34 2.7C9.89 2.28 9.24 2 8.5 2 7.12 2 6 3.12 6 4.5c0 .37.11.81.18 1.25H4c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V8c0-1.1-.9-2-2-2z"/>
                 <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
               </svg>
             </div>
-            <span className="font-heading font-semibold text-navy dark:text-sky text-lg">D3 Healthcare</span>
+            <span className="font-heading font-semibold text-text-primary text-lg">D3 Healthcare</span>
           </div>
 
 
         </div>
 
         {/* Navigation */}
-        <nav className="relative z-10 flex-1 overflow-y-auto p-4 space-y-1">
+        <nav className="relative z-10 flex-1 overflow-y-auto p-4 space-y-1.5">
           {navItems.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
 
@@ -280,18 +281,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
                 onClick={onClose}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
-                  'hover:bg-sky-pale dark:hover:bg-surface-hover group relative',
-                  isActive && 'bg-sky dark:bg-sky/20 text-navy dark:text-sky font-medium shadow-sm',
-                  !isActive && 'text-text-secondary dark:text-slate-300'
+                  'ui-nav-item ui-focus-ring group relative',
+                  isActive && 'ui-nav-item-active font-medium',
+                  !isActive && 'text-text-secondary'
                 )}
               >
-                <span className={cn('shrink-0', isActive && 'text-navy dark:text-sky')}>
+                <span className={cn('shrink-0', isActive && 'text-navy')}>
                   {item.icon}
                 </span>
                 <span className="flex-1">{item.label}</span>
                 {item.badge && (
-                  <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-critical text-on-critical">
+                  <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-critical text-on-critical shadow-xs">
                     {item.badge}
                   </span>
                 )}
@@ -304,13 +304,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
         <div className="relative z-10 p-3 border-t border-card-border space-y-2">
           {/* User info card */}
           {userName && (
-            <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-card-border dark:border-slate/40 bg-transparent">
-              <div className="w-9 h-9 rounded-full bg-sky flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3 px-3 py-3 rounded-xl border border-card-border bg-surface/70 backdrop-blur-sm shadow-xs">
+              <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center shrink-0">
                 <span className="text-navy font-bold text-sm">{userName.charAt(0).toUpperCase()}</span>
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-text-primary dark:text-slate-100 truncate">{userName}</p>
-                <p className="text-xs text-text-muted dark:text-slate-400 capitalize">{role}</p>
+                <p className="text-sm font-semibold text-text-primary truncate">{userName}</p>
+                <p className="text-xs text-text-muted capitalize">{role}</p>
               </div>
             </div>
           )}
@@ -321,7 +321,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
             <ThemeToggle variant="card" />
 
             {/* Live indicator card */}
-            <div className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-card-border dark:border-slate/40 bg-transparent">
+            <div className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-card-border bg-surface/70 backdrop-blur-sm shadow-xs">
               <LiveIndicator isConnected={isConnected} />
             </div>
           </div>
@@ -330,7 +330,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, isOpen = true, onClose, 
           {onLogout && (
             <button
               onClick={onLogout}
-              className="w-full flex items-center justify-center gap-2.5 px-3 py-2.5 rounded-xl border border-card-border dark:border-slate/40 bg-transparent text-critical hover:bg-critical/10 hover:border-critical/30 transition-colors text-sm font-medium"
+              className="ui-button-base ui-button-outline ui-focus-ring w-full justify-center gap-2.5 text-critical hover:text-critical hover:bg-critical/10"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

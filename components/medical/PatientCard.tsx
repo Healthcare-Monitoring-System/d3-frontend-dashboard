@@ -66,12 +66,23 @@ export const PatientCard: React.FC<PatientCardProps> = React.memo(({
     return `Updated ${Math.floor(diffHours / 24)}d ago`;
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!onClick) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <Card
       onClick={onClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={onClick ? 0 : undefined}
+      role={onClick ? 'button' : undefined}
       className={cn(
-        'hover:shadow-md transition-shadow',
-        onClick && 'cursor-pointer',
+        'transition-[box-shadow,transform,border-color] duration-150',
+        onClick && 'cursor-pointer hover:-translate-y-px hover:shadow-md focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)] active:translate-y-0',
         className
       )}
     >

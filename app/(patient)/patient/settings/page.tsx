@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
-import { Card } from '@/components/ui/Card';
+import { Card, CardFooter, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { Switch } from '@/components/ui/Switch';
+import { useToast } from '@/components/notifications/ToastProvider';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useThemeStore } from '@/lib/stores/themeStore';
 import { playTestSound } from '@/lib/utils/sound';
@@ -13,6 +15,7 @@ import { playTestSound } from '@/lib/utils/sound';
 export default function PatientSettingsPage() {
   const { user } = useAuthStore();
   const { theme, setTheme } = useThemeStore();
+  const toast = useToast();
 
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
@@ -20,74 +23,76 @@ export default function PatientSettingsPage() {
   const [emailNotifs, setEmailNotifs] = useState(true);
   const [soundAlerts, setSoundAlerts] = useState(true);
   const [volume, setVolume] = useState(75);
-  const [saved, setSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setIsSaving(true);
+    setTimeout(() => {
+      setIsSaving(false);
+      toast.success('Settings saved', 'Your patient profile changes were saved successfully.');
+    }, 400);
   };
 
   return (
     <RoleLayout allowedRole="patient">
       <DashboardShell title="Settings">
-        <div className="space-y-6 max-w-2xl mx-auto">
+        <div className="mx-auto max-w-3xl space-y-6">
 
-          {/* Personal information */}
           <Card>
-            <h3 className="text-xl font-heading font-semibold text-text-primary mb-5">Personal Information</h3>
-            <form onSubmit={handleSave} className="space-y-4">
-              <div>
-                <label htmlFor="settings-name" className="block text-sm font-semibold text-text-primary mb-1.5">Full Name</label>
-                <input
+            <CardHeader
+              title="Personal Information"
+              description="Keep your contact details current so updates and care notifications reach you reliably."
+            />
+            <form onSubmit={handleSave} className="space-y-5">
+              <div className="grid gap-4 md:grid-cols-2">
+                <Input
                   id="settings-name"
-                  type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                  label="Full Name"
+                  helperText="This name appears on your patient profile."
+                  fullWidth
                 />
-              </div>
-              <div>
-                <label htmlFor="settings-email" className="block text-sm font-semibold text-text-primary mb-1.5">Email</label>
-                <input
+                <Input
                   id="settings-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                  label="Email Address"
+                  helperText="Used for account notices and daily summaries."
+                  fullWidth
                 />
               </div>
-              <div>
-                <label htmlFor="settings-phone" className="block text-sm font-semibold text-text-primary mb-1.5">Contact Number</label>
-                <input
-                  id="settings-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
-                />
-              </div>
-              <div className="flex items-center gap-3 pt-1">
-                <Button type="submit" variant="primary">Save Changes</Button>
-                {saved && (
-                  <span className="inline-flex items-center gap-1.5 text-sm text-normal font-medium">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    Saved
-                  </span>
-                )}
-              </div>
+              <Input
+                id="settings-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                label="Contact Number"
+                helperText="Your care team can use this for follow-up when needed."
+                fullWidth
+              />
+              <CardFooter className="flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="text-sm text-text-muted">
+                  Profile updates apply immediately to your account.
+                </div>
+                <div className="flex items-center gap-3">
+                  <Button type="submit" variant="primary" isLoading={isSaving} aria-busy={isSaving}>
+                    Save Changes
+                  </Button>
+                </div>
+              </CardFooter>
             </form>
           </Card>
 
-          {/* Notification preferences */}
           <Card>
-            <h3 className="text-xl font-heading font-semibold text-text-primary mb-5">Notification Preferences</h3>
+            <CardHeader
+              title="Notification Preferences"
+              description="Choose how urgent updates are delivered across sound and email channels."
+            />
             <div className="space-y-5">
-
-              {/* Sound alerts row */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-start justify-between gap-4 rounded-xl border border-card-border bg-surface-muted/40 p-4">
                 <div>
                   <p className="font-medium text-text-primary">Sound Alerts</p>
                   <p className="text-sm text-text-muted">Play audio for critical alerts</p>
@@ -95,9 +100,8 @@ export default function PatientSettingsPage() {
                 <Switch checked={soundAlerts} onChange={setSoundAlerts} />
               </div>
 
-              {/* Volume slider — only visible when sound is on */}
               {soundAlerts && (
-                <div className="pl-0 space-y-3">
+                <div className="space-y-3 rounded-xl border border-card-border bg-surface p-4">
                   <div className="flex items-center justify-between">
                     <label htmlFor="volume-slider" className="text-sm font-medium text-text-primary">
                       Alert Volume
@@ -123,45 +127,50 @@ export default function PatientSettingsPage() {
                     </svg>
                   </div>
                   <div className="flex justify-end">
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={playTestSound.bind(null, volume)}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-card-border bg-surface text-sm font-medium text-text-primary hover:bg-sky-pale hover:border-sky transition-colors"
-                    >
-                      <svg className="w-4 h-4 text-sky-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      leftIcon={
+                        <svg className="w-4 h-4 text-sky-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
+                      }
+                    >
                       Test Sound
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
 
               <div className="border-t border-card-border" />
 
-              {/* Email notifications row */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-start justify-between gap-4 rounded-xl border border-card-border bg-surface-muted/40 p-4">
                 <div>
                   <p className="font-medium text-text-primary">Email Notifications</p>
                   <p className="text-sm text-text-muted">Receive daily health summaries via email</p>
                 </div>
                 <Switch checked={emailNotifs} onChange={setEmailNotifs} />
               </div>
-
             </div>
           </Card>
 
-          {/* Appearance */}
           <Card>
-            <h3 className="text-xl font-heading font-semibold text-text-primary mb-5">Appearance</h3>
-            <div className="flex items-center justify-between">
+            <CardHeader
+              title="Appearance"
+              description="Use the same theme across your dashboard, reports, and monitoring screens."
+            />
+            <div className="flex flex-col gap-4 rounded-xl border border-card-border bg-surface-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-medium text-text-primary">Theme</p>
                 <p className="text-sm text-text-muted">Choose between light and dark appearance</p>
               </div>
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-sky-pale border border-card-border">
+              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-card-border bg-sky-pale p-1">
                 <button
+                  type="button"
+                  aria-pressed={theme === 'light'}
                   onClick={() => setTheme('light')}
                   className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                     theme === 'light'
@@ -175,6 +184,8 @@ export default function PatientSettingsPage() {
                   Light
                 </button>
                 <button
+                  type="button"
+                  aria-pressed={theme === 'dark'}
                   onClick={() => setTheme('dark')}
                   className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                     theme === 'dark'

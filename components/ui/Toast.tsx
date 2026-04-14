@@ -90,9 +90,10 @@ export const Toast: React.FC<ToastProps> = ({
       className={cn(
         'flex items-start gap-3 p-4 rounded-xl border-l-4 shadow-lg min-w-80 max-w-md',
         config.bg,
-        'animate-slide-in-right',
         className
       )}
+      role="status"
+      aria-live="polite"
     >
       {config.icon}
       

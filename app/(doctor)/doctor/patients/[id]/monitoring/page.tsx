@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useCallback, useMemo } from 'react';
+import { use, useState, useCallback, useMemo, useTransition } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -11,6 +11,8 @@ import { LineChart } from '@/components/charts/LineChart';
 import type { DataPoint } from '@/components/charts/LineChart';
 import type { TimeRange } from '@/components/charts/TimeRangeSelector';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
+import { EmptyState } from '@/components/notifications/EmptyState';
+import { SkeletonChart } from '@/components/notifications/Skeleton';
 import {
   mockPatients,
   mockDevices,
@@ -85,6 +87,7 @@ export default function PatientMonitoringPage({
 }) {
   const { id } = use(params);
   const [timeRange, setTimeRange] = useState<TimeRange>('1h');
+  const [isRefreshing, startRefreshing] = useTransition();
 
   const patient = mockPatients.find((p) => p.id === id);
   const devices = mockDevices.filter((d) => d.assignedPatient === id);
@@ -108,7 +111,7 @@ export default function PatientMonitoringPage({
   const isLive = timeRange === '5m' && vitalHistory.length > 0;
 
   const handleTimeRange = useCallback((range: TimeRange) => {
-    setTimeRange(range);
+    startRefreshing(() => setTimeRange(range));
   }, []);
 
   if (!patient) {
@@ -224,6 +227,8 @@ export default function PatientMonitoringPage({
                           <button
                             key={r}
                             onClick={() => handleTimeRange(r)}
+                            aria-pressed={timeRange === r}
+                            aria-busy={isRefreshing && timeRange !== r}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
                               timeRange === r
                                 ? 'bg-navy text-on-brand shadow-sm'
@@ -239,14 +244,18 @@ export default function PatientMonitoringPage({
 
                   {/* Chart */}
                   <div className="px-1 sm:px-2 pb-2">
-                    <LineChart
-                      data={chartData[key]}
-                      color={color}
-                      showArea
-                      height={190}
-                      normalRange={normalRange}
-                      showDots={false}
-                    />
+                    {isRefreshing ? (
+                      <SkeletonChart height={190} />
+                    ) : (
+                      <LineChart
+                        data={chartData[key]}
+                        color={color}
+                        showArea
+                        height={190}
+                        normalRange={normalRange}
+                        showDots={false}
+                      />
+                    )}
                   </div>
 
                   {/* Normal range footer */}
@@ -272,9 +281,13 @@ export default function PatientMonitoringPage({
               </span>
             </h3>
             {devices.length === 0 ? (
-              <p className="text-text-muted text-sm text-center py-4">
-                No devices assigned to this patient.
-              </p>
+              <EmptyState
+                title="No devices assigned"
+                description="Assign a monitoring device to unlock live charts and device health updates."
+                actionLabel="View history"
+                actionHref={`/doctor/patients/${id}/history`}
+                className="shadow-none"
+              />
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {devices.map((device) => (

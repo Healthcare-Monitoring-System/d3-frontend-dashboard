@@ -5,7 +5,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { Toast, ToastProps } from '@/components/ui/Toast';
 import { cn } from '@/lib/utils/cn';
 
@@ -35,6 +35,22 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
   position = 'top-right',
   className,
 }) => {
+  const [closingIds, setClosingIds] = useState<string[]>([]);
+
+  const handleRemove = useCallback((id: string) => {
+    setClosingIds((current) => {
+      if (current.includes(id)) {
+        return current;
+      }
+      return [...current, id];
+    });
+
+    window.setTimeout(() => {
+      setClosingIds((current) => current.filter((item) => item !== id));
+      onRemove(id);
+    }, 180);
+  }, [onRemove]);
+
   if (toasts.length === 0) return null;
 
   return (
@@ -48,10 +64,16 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
       aria-label="Notifications"
     >
       {toasts.map((toast) => (
-        <div key={toast.id} className="pointer-events-auto animate-slide-in-right">
+        <div
+          key={toast.id}
+          className={cn(
+            'pointer-events-auto ui-toast-motion',
+            closingIds.includes(toast.id) ? 'ui-toast-exit' : 'ui-toast-enter',
+          )}
+        >
           <Toast
             {...toast}
-            onClose={() => onRemove(toast.id)}
+            onClose={() => handleRemove(toast.id)}
           />
         </div>
       ))}

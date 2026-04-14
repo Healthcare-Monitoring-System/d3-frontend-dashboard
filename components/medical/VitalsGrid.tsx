@@ -98,7 +98,7 @@ export const VitalsGrid: React.FC<VitalsGridProps> = React.memo(({ vitals, class
   ];
 
   return (
-    <div className={cn('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4', className)}>
+    <div className={cn('grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4', className)}>
       {vitalsData.map((vital) => (
         <VitalCard
           key={vital.label}

@@ -42,6 +42,48 @@ export interface LineChartProps {
   className?: string;
 }
 
+interface ChartPoint extends DataPoint {
+  formattedTime: string;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload: ChartPoint }>;
+  valueKey: string;
+  yAxisLabel?: string;
+  normalRange?: { min: number; max: number };
+}
+
+function CustomTooltip({
+  active,
+  payload,
+  valueKey,
+  yAxisLabel,
+  normalRange,
+}: CustomTooltipProps) {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    const point = data as ChartPoint & Record<string, string | number | Date | undefined>;
+    const value = point[valueKey];
+    const numericValue = typeof value === 'number' ? value : Number(value);
+    const isNormal = normalRange
+      ? numericValue >= normalRange.min && numericValue <= normalRange.max
+      : true;
+
+    return (
+      <div className="rounded-lg border border-card-border bg-surface p-3 shadow-lg">
+        <p className="mb-1 text-xs text-text-muted">{data.formattedTime}</p>
+        <p className={cn('text-sm font-semibold', isNormal ? 'text-normal' : 'text-warning')}>
+          {yAxisLabel ? `${yAxisLabel}: ` : ''}{String(value)}
+        </p>
+        {data.label && <p className="mt-1 text-xs text-text-secondary">{data.label}</p>}
+      </div>
+    );
+  }
+
+  return null;
+}
+
 export const LineChart: React.FC<LineChartProps> = ({
   data,
   title,
@@ -58,38 +100,23 @@ export const LineChart: React.FC<LineChartProps> = ({
   className,
 }) => {
   // Format timestamp for display
-  const formatTimestamp = (timestamp: string | Date) => {
-    const date = typeof timestamp === 'string' ? new Date(timestamp) : timestamp;
+  const formatTimestamp = (timestamp: string | number | Date) => {
+    const date =
+      typeof timestamp === 'string' || typeof timestamp === 'number'
+        ? new Date(timestamp)
+        : timestamp;
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   };
 
   // Transform data to include formatted labels
-  const chartData = data.map((point) => ({
-    ...point,
-    formattedTime: formatTimestamp((point as Record<string, any>)[timestampKey]),
-  }));
+  const chartData = data.map((point) => {
+    const pointRecord = point as unknown as Record<string, string | number | Date | undefined>;
 
-  // Custom tooltip
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      const value = data[valueKey];
-      const isNormal = normalRange
-        ? value >= normalRange.min && value <= normalRange.max
-        : true;
-
-      return (
-        <div className="bg-surface border border-card-border rounded-lg shadow-lg p-3">
-          <p className="text-xs text-text-muted mb-1">{data.formattedTime}</p>
-          <p className={cn('text-sm font-semibold', isNormal ? 'text-normal' : 'text-warning')}>
-            {yAxisLabel ? `${yAxisLabel}: ` : ''}{value}
-          </p>
-          {data.label && <p className="text-xs text-text-secondary mt-1">{data.label}</p>}
-        </div>
-      );
-    }
-    return null;
-  };
+    return {
+      ...point,
+      formattedTime: formatTimestamp(pointRecord[timestampKey] ?? point.timestamp),
+    };
+  });
 
   return (
     <div className={cn('bg-surface rounded-xl border border-card-border p-4', className)}>
@@ -113,8 +140,21 @@ export const LineChart: React.FC<LineChartProps> = ({
             axisLine={false}
             label={yAxisLabel ? { value: yAxisLabel, angle: -90, position: 'insideLeft', style: { fontSize: '12px', fill: 'var(--color-chart-axis)' } } : undefined}
           />
-          <Tooltip content={<CustomTooltip />} />
-          {showLegend && <Legend />}
+          <Tooltip
+            content={
+              <CustomTooltip
+                valueKey={valueKey}
+                yAxisLabel={yAxisLabel}
+                normalRange={normalRange}
+              />
+            }
+          />
+          {showLegend && (
+            <Legend
+              wrapperStyle={{ fontSize: '12px', color: 'var(--color-text-secondary)', paddingTop: 8 }}
+              iconType="circle"
+            />
+          )}
           
           {/* Normal range reference area */}
           {normalRange && (

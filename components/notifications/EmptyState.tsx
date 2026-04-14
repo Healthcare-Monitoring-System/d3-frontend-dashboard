@@ -6,8 +6,10 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils/cn';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 
 export interface EmptyStateProps {
   title?: string;
@@ -15,6 +17,7 @@ export interface EmptyStateProps {
   icon?: React.ReactNode;
   actionLabel?: string;
   onAction?: () => void;
+  actionHref?: string;
   className?: string;
 }
 
@@ -24,6 +27,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   icon,
   actionLabel,
   onAction,
+  actionHref,
   className,
 }) => {
   const defaultIcon = (
@@ -33,25 +37,23 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   );
 
   return (
-    <div className={cn('flex flex-col items-center justify-center py-12 px-4 text-center', className)}>
-      {/* Icon */}
-      <div className="mb-4">{icon || defaultIcon}</div>
-
-      {/* Title */}
-      <h3 className="text-lg font-heading font-semibold text-text-primary mb-2">{title}</h3>
-
-      {/* Description */}
+    <Card className={cn('flex flex-col items-center justify-center px-5 py-10 text-center sm:px-6 sm:py-12', className)}>
+      <div className="mb-4 rounded-2xl bg-surface-muted/70 p-3">{icon || defaultIcon}</div>
+      <h3 className="mb-2 text-lg font-heading font-semibold text-text-primary">{title}</h3>
       {description && (
-        <p className="text-sm text-text-muted max-w-md mb-6">{description}</p>
+        <p className="mb-6 max-w-md text-sm leading-6 text-text-secondary">{description}</p>
       )}
-
-      {/* Action Button */}
-      {actionLabel && onAction && (
+      {actionLabel && actionHref && (
+        <Link href={actionHref}>
+          <Button variant="primary">{actionLabel}</Button>
+        </Link>
+      )}
+      {actionLabel && onAction && !actionHref && (
         <Button onClick={onAction} variant="primary">
           {actionLabel}
         </Button>
       )}
-    </div>
+    </Card>
   );
 };
 

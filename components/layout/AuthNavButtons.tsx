@@ -12,16 +12,16 @@ function AuthNavButtonsInner() {
     <div className="flex items-center gap-1">
       <a
         href="/login?tab=signin"
-        className={`px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium transition-colors hover:opacity-90 ${
-          !isSignUp ? 'bg-navy text-on-brand' : 'text-slate-light'
+        className={`ui-button-base min-h-9 px-4 text-sm ${
+          !isSignUp ? 'ui-button-primary' : 'ui-button-ghost'
         }`}
       >
         Log In
       </a>
       <a
         href="/login?tab=signup"
-        className={`px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium transition-colors hover:opacity-90 ${
-          isSignUp ? 'bg-navy text-on-brand' : 'text-slate-light'
+        className={`ui-button-base min-h-9 px-4 text-sm ${
+          isSignUp ? 'ui-button-primary' : 'ui-button-ghost'
         }`}
       >
         Sign Up
@@ -37,13 +37,13 @@ export function AuthNavButtons() {
         <div className="flex items-center gap-1">
           <a
             href="/login?tab=signin"
-            className="px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium bg-navy text-on-brand"
+            className="ui-button-base ui-button-primary min-h-9 px-4 text-sm"
           >
             Log In
           </a>
           <a
             href="/login?tab=signup"
-            className="px-[17.6px] py-[7.2px] rounded-lg text-sm font-medium text-slate-light"
+            className="ui-button-base ui-button-ghost min-h-9 px-4 text-sm"
           >
             Sign Up
           </a>

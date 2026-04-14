@@ -58,8 +58,19 @@ export const SparkLine = React.memo<SparkLineProps>(({
   const areaPathData = `${pathData} L ${width - padding},${height - padding} L ${padding},${height - padding} Z`;
 
   return (
-    <div className={cn('inline-block', className)}>
-      <svg width={width} height={height} className="overflow-visible">
+    <div
+      className={cn('inline-block max-w-full', className)}
+      style={{ width, height }}
+    >
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        className="h-full w-full overflow-visible"
+        aria-hidden="true"
+        focusable="false"
+      >
         {/* Area fill */}
         <path
           d={areaPathData}

@@ -11,22 +11,26 @@ export interface StatCardProps {
   value: number | string;
   /** Short subtitle shown below the value (e.g. "3 critical") */
   sub?: string;
-  /** Emoji or string icon shown on the right */
-  icon?: string;
+  /** Icon shown on the right */
+  icon?: React.ReactNode;
   /** Tailwind text-color class for the value (e.g. "text-critical") */
   color?: string;
   className?: string;
 }
 
 export const StatCard: React.FC<StatCardProps> = ({ label, value, sub, icon, color = 'text-text-primary', className }) => (
-  <div className={cn('p-5 bg-surface rounded-2xl border border-card-border shadow-sm', className)}>
-    <div className="flex items-start justify-between">
-      <div className="min-w-0">
-        <p className="text-sm text-text-muted font-medium">{label}</p>
-        <p className={cn('text-3xl font-bold mt-1 truncate', color)}>{value}</p>
-        {sub && <p className="text-xs text-text-muted mt-0.5">{sub}</p>}
+  <div className={cn('h-full rounded-xl lg:rounded-2xl border border-card-border bg-card-bg shadow-sm backdrop-blur-sm p-4 sm:p-5 lg:p-6', className)}>
+    <div className="flex items-start justify-between gap-3 sm:gap-4">
+      <div className="min-w-0 space-y-1.5">
+        <p className="text-xs sm:text-sm font-medium leading-5 text-text-secondary">{label}</p>
+        <p className={cn('text-[1.5rem] sm:text-[1.75rem] lg:text-3xl font-heading font-bold leading-none tracking-tight truncate', color)}>{value}</p>
+        {sub && <p className="text-[11px] sm:text-xs leading-5 text-text-muted">{sub}</p>}
       </div>
-      {icon && <span className="text-3xl shrink-0 ml-2">{icon}</span>}
+      {icon && (
+        <span aria-hidden="true" className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-surface-muted text-text-secondary">
+          {icon}
+        </span>
+      )}
     </div>
   </div>
 );

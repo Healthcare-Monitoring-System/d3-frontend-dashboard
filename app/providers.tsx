@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect } from 'react';
 import { useThemeStore } from '@/lib/stores/themeStore';
+import { ToastProvider } from '@/components/notifications/ToastProvider';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -21,5 +22,5 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     }
   }, [theme]);
 
-  return <>{children}</>;
+  return <ToastProvider>{children}</ToastProvider>;
 }

@@ -40,11 +40,11 @@ export const TopBar: React.FC<TopBarProps> = ({ title, role, userName, onLogout,
 
       <div className={cn('lg:hidden sticky top-0 z-30', className)}>
         {/* Top bar row */}
-        <div className="flex items-center justify-between px-4 h-14 bg-surface border-b border-card-border shadow-sm">
+        <div className="ui-shell-topbar flex items-center justify-between px-4 h-14">
           {/* Hamburger / Close toggle */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="p-2 -ml-2 hover:bg-sky-pale dark:hover:bg-surface-hover rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-sky"
+            className="ui-button-ghost ui-focus-ring p-2 -ml-2 rounded-lg"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           >
             {menuOpen ? (
@@ -60,13 +60,13 @@ export const TopBar: React.FC<TopBarProps> = ({ title, role, userName, onLogout,
 
           {/* Logo & Title */}
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-linear-to-br from-navy to-sky flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-linear-to-br from-navy to-sky flex items-center justify-center shadow-xs">
               <svg className="w-5 h-5 text-on-brand" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M20 6h-2.18c.07-.44.18-.88.18-1.25C18 3.12 16.88 2 15.5 2c-.74 0-1.39.28-1.84.7L12 4.34 10.34 2.7C9.89 2.28 9.24 2 8.5 2 7.12 2 6 3.12 6 4.5c0 .37.11.81.18 1.25H4c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V8c0-1.1-.9-2-2-2z"/>
                 <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
               </svg>
             </div>
-            {title && <span className="font-heading font-semibold text-text-primary text-sm">{title}</span>}
+            {title && <span className="font-heading font-semibold text-text-primary text-sm tracking-tight">{title}</span>}
           </div>
 
           {/* Spacer */}
@@ -75,9 +75,9 @@ export const TopBar: React.FC<TopBarProps> = ({ title, role, userName, onLogout,
 
         {/* Dropdown navigation menu */}
         {menuOpen && (
-          <div className="bg-surface border-b border-card-border shadow-lg">
+          <div className="ui-shell-topbar border-b shadow-md">
             {/* Nav links */}
-            <nav className="p-3 space-y-1">
+            <nav className="p-3 space-y-1.5">
               {navItems.map((item) => {
                 const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
                 return (
@@ -87,18 +87,17 @@ export const TopBar: React.FC<TopBarProps> = ({ title, role, userName, onLogout,
                     onClick={() => setMenuOpen(false)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
-                      'hover:bg-sky-pale dark:hover:bg-surface-hover',
-                      isActive && 'bg-sky dark:bg-sky/20 text-navy dark:text-sky font-medium shadow-sm',
-                      !isActive && 'text-text-secondary dark:text-slate-300'
+                      'ui-nav-item ui-focus-ring',
+                      isActive && 'ui-nav-item-active font-medium',
+                      !isActive && 'text-text-secondary'
                     )}
                   >
-                    <span className={cn('shrink-0', isActive && 'text-navy dark:text-sky')}>
+                    <span className={cn('shrink-0', isActive && 'text-navy')}>
                       {item.icon}
                     </span>
                     <span>{item.label}</span>
                     {item.badge && (
-                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-critical text-on-critical">
+                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-critical text-on-critical shadow-xs">
                         {item.badge}
                       </span>
                     )}
@@ -112,12 +111,12 @@ export const TopBar: React.FC<TopBarProps> = ({ title, role, userName, onLogout,
               <div className="flex items-center justify-between">
                 {userName && (
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-sky flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-surface-muted flex items-center justify-center shrink-0">
                       <span className="text-navy font-bold text-xs">{userName.charAt(0).toUpperCase()}</span>
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-text-primary dark:text-slate-100">{userName}</p>
-                      <p className="text-xs text-text-muted dark:text-slate-400 capitalize">{role}</p>
+                      <p className="text-sm font-semibold text-text-primary">{userName}</p>
+                      <p className="text-xs text-text-muted capitalize">{role}</p>
                     </div>
                   </div>
                 )}
@@ -130,7 +129,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, role, userName, onLogout,
               {onLogout && (
                 <button
                   onClick={() => { setMenuOpen(false); onLogout(); }}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-card-border dark:border-slate/40 text-critical hover:bg-critical/10 transition-colors text-sm font-medium"
+                  className="ui-button-base ui-button-outline ui-focus-ring w-full justify-center gap-2 text-critical hover:text-critical hover:bg-critical/10"
                 >
                   <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
