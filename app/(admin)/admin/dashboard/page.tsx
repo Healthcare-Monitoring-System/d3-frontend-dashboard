@@ -139,25 +139,25 @@ export default function AdminDashboardPage() {
                 aria-describedby="activity-chart-summary"
                 className="rounded-xl sm:rounded-2xl border border-card-border bg-surface px-2 py-3 sm:px-4 sm:py-4"
               >
-              <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={activityData} barCategoryGap="30%" accessibilityLayer>
-                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    contentStyle={{ background: 'var(--color-chart-background)', border: '1px solid var(--color-card-border)', borderRadius: 16, fontSize: 12, boxShadow: 'var(--shadow-md)' }}
-                    cursor={{ fill: 'var(--color-surface-hover)' }}
-                  />
-                  <Bar dataKey="logins" name="Logins" fill="var(--color-sky)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="alerts" name="Alerts" radius={[4, 4, 0, 0]}>
-                    {activityData.map((entry) => (
-                      <Cell
-                        key={entry.day}
-                        fill={entry.alerts >= 7 ? 'var(--color-critical)' : entry.alerts >= 4 ? 'var(--color-warning)' : 'var(--color-normal)'}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+                <ResponsiveContainer width="100%" height={220} minWidth={0} minHeight={0}>
+                  <BarChart data={activityData} barCategoryGap="30%" accessibilityLayer>
+                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
+                    <Tooltip
+                      contentStyle={{ background: 'var(--color-chart-background)', border: '1px solid var(--color-card-border)', borderRadius: 16, fontSize: 12, boxShadow: 'var(--shadow-md)' }}
+                      cursor={{ fill: 'var(--color-surface-hover)' }}
+                    />
+                    <Bar dataKey="logins" name="Logins" fill="var(--color-sky)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="alerts" name="Alerts" radius={[4, 4, 0, 0]}>
+                      {activityData.map((entry) => (
+                        <Cell
+                          key={entry.day}
+                          fill={entry.alerts >= 7 ? 'var(--color-critical)' : entry.alerts >= 4 ? 'var(--color-warning)' : 'var(--color-normal)'}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                 <span className="inline-flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1.5 text-xs font-medium text-text-secondary"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-sky inline-block" /> Logins</span>
