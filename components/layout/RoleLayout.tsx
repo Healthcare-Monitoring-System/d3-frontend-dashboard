@@ -6,7 +6,7 @@
  * Redirects to /login if not authenticated, or to own dashboard if wrong role.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
@@ -19,8 +19,14 @@ interface RoleLayoutProps {
 export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     if (!isAuthenticated || !user) {
       router.replace('/login');
       return;
@@ -28,9 +34,9 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
     if (user.role !== allowedRole) {
       router.replace(ROLE_HOME[user.role] ?? '/login');
     }
-  }, [isAuthenticated, user, allowedRole, router]);
+  }, [mounted, isAuthenticated, user, allowedRole, router]);
 
-  if (!isAuthenticated || !user || user.role !== allowedRole) {
+  if (!mounted || !isAuthenticated || !user || user.role !== allowedRole) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-bg">
         <div className="flex items-center gap-2">

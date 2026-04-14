@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Healthcare Monitoring System - Frontend Dashboard
+
+The dedicated frontend service for the Healthcare Monitoring System. Built leveraging the Next.js App Router, it provides highly responsive, role-based interfaces with a strictly managed internal design system, ensuring reliable data visualization and robust state management.
+
+## System Architecture
+
+The application adopts a modular route-group architecture using the Next.js App Router for optimal layout sharing and access control:
+
+- **`(auth)`**: Standardized login and registration flows.
+- **`(admin)`**: Administrative dashboard for high-level system oversight and global configurations.
+- **`(doctor)`**: Dedicated views for doctors to manage patients, view medical histories, and process active monitoring alerts.
+- **`(patient)`**: Accessible interfaces for patients to view personal health statuses, historical data, and direct communications.
+
+## Tech Stack & Core Libraries
+
+- **Framework**: [Next.js 16](https://nextjs.org) (App Router) & React 19
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com) with utility class merging via `tailwind-merge` & `clsx`
+- **Component Primitives**: [Headless UI](https://headlessui.com/)
+- **State Management**: [Zustand](https://zustand-demo.pmnd.rs/) for global state and configurations
+- **Data Visualization**: [Recharts](https://recharts.org/) for rendering health metrics and historical data tables
+- **Real-time Connectivity**: `socket.io-client` for live monitoring and alert sync
+- **Audio/PDF Handlers**: `howler` for notification sounds & `@react-pdf/renderer` for generating reports
+- **Testing**: Vitest & React Testing Library integration
+
+## UI & Design System
+
+Recent refactoring introduced a structured UI component approach, effectively separating layout logic from standard view models:
+
+- **Standardized Components**: Reusable `Table`, `SegmentedControl`, Buttons, and Cards built with CSS custom properties.
+- **System States**: Globally implemented `Skeleton` loading layouts, structured `EmptyState` fallbacks, and a `ToastProvider` for uniform notification feedback.
+- **Micro-Interactions**: Predictable keyboard navigation, active press animations, and optimized transition lifecycles for modals.
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+Node.js (v20+ recommended) and `npm`, `yarn`, `pnpm`, or `bun`.
+
+### Installation
+
+Install all project dependencies:
+
+```bash
+npm install
+```
+
+### Development Server
+
+Start the application on localhost:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The system will be accessible at [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testing
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The project implements a Vitest test suite combined with the React Testing Library for standardizing component outputs.
 
-## Learn More
+Run the test suite:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Watch mode:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run test:watch
+```
 
-## Deploy on Vercel
+Generate coverage:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run test:coverage
+```

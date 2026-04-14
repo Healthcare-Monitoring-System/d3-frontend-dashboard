@@ -121,8 +121,8 @@ export const LineChart: React.FC<LineChartProps> = ({
   return (
     <div className={cn('bg-surface rounded-xl border border-card-border p-4', className)}>
       {title && <h3 className="text-lg font-heading font-semibold text-text-primary mb-4">{title}</h3>}
-      
-      <ResponsiveContainer width="100%" height={height}>
+
+      <ResponsiveContainer width="100%" height={height} minWidth={0} minHeight={0}>
         <RechartsLineChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
           {showGrid && (
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" vertical={false} />
@@ -155,7 +155,7 @@ export const LineChart: React.FC<LineChartProps> = ({
               iconType="circle"
             />
           )}
-          
+
           {/* Normal range reference area */}
           {normalRange && (
             <>
@@ -168,7 +168,7 @@ export const LineChart: React.FC<LineChartProps> = ({
               {/* This would typically be a ReferenceArea but simplified for clarity */}
             </>
           )}
-          
+
           {showArea && (
             <defs>
               <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
@@ -177,7 +177,7 @@ export const LineChart: React.FC<LineChartProps> = ({
               </linearGradient>
             </defs>
           )}
-          
+
           {showArea && (
             <Area
               type="monotone"
@@ -188,7 +188,7 @@ export const LineChart: React.FC<LineChartProps> = ({
               animationDuration={500}
             />
           )}
-          
+
           <Line
             type="monotone"
             dataKey={valueKey}
