@@ -200,6 +200,20 @@
   --shadow-sm: 0 6px 14px rgba(0, 0, 0, 0.22);
   --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.28);
   --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.34);
+
+  --color-navy: #E2E8F0;        
+  --color-navy-light: #CBD5F5; 
+  --color-surface: #1E293B;   /* slightly brighter */
+}
+
+.dark span, .dark p {
+    --color-navy: white;
+}
+
+.dark button, .dark a, .dark div {
+    --color-navy: #183B63;
+    --color-navy-light: #2F5A89;
+    --color-surface: #1E293B; 
 }
 
 /* Tailwind Theme Configuration */
