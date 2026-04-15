@@ -631,7 +631,7 @@ textarea:focus-visible,
   border-radius: calc(var(--radius-xl) - 0.25rem);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
+  color: var(--color-navy);
   transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -641,7 +641,7 @@ textarea:focus-visible,
 
 .ui-auth-tab-active {
   background: var(--color-surface);
-  color: var(--color-navy);
+  color: var(--color-text-secondary);
   box-shadow: var(--shadow-xs);
 }
 
