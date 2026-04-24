@@ -29,9 +29,9 @@ export const VitalCard = React.memo<VitalCardProps>(({
   className,
 }) => {
   const statusColors = {
-    normal: 'border-normal/20 bg-normal-bg',
-    warning: 'border-warning/20 bg-warning-bg',
-    critical: 'border-critical/20 bg-critical-bg',
+    normal: 'border-normal/20 bg-surface',
+    warning: 'border-warning/20 bg-surface',
+    critical: 'border-critical/20 bg-surface',
   };
 
   const statusDotColors = {

@@ -75,11 +75,6 @@ export default function DoctorDashboardPage() {
   // Live alerts from the alertStore (seeded + updated by mockSocketIO / real socket)
   const liveAlerts = useAlertStore((state) => state.alerts);
   const acknowledge = useAlertStore((state) => state.acknowledge);
-  const latestAlert = useMemo(() => {
-    const firstAlert = liveAlerts[0];
-    if (!firstAlert) return 'No active incidents';
-    return `${firstAlert.severity} alert on ${firstAlert.patientName}`;
-  }, [liveAlerts]);
 
   const patientColumns = useMemo<Column<(typeof mockPatients)[number]>[]>(
     () => [
@@ -123,35 +118,12 @@ export default function DoctorDashboardPage() {
       <DashboardShell title="Doctor Dashboard">
         <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section aria-labelledby="doctor-overview-title" className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
-            <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-2xl space-y-2">
-                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Care overview</p>
-                <div className="space-y-2">
-                  <h1 id="doctor-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">Doctor command center</h1>
-                  <p className="max-w-xl text-sm leading-6 text-text-secondary lg:text-base">
-                    Prioritize urgent patients, review live alerts, and keep the entire ward visible from one clinical workspace.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4 lg:min-w-[26rem]">
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Patients</p>
-                  <p className="mt-1 text-lg font-heading font-semibold text-text-primary">{mockPatients.length}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Critical</p>
-                  <p className="mt-1 text-lg font-heading font-semibold text-critical">{critical.length}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Warnings</p>
-                  <p className="mt-1 text-lg font-heading font-semibold text-warning">{warning.length}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Latest alert</p>
-                  <p className="mt-1 text-sm font-semibold leading-5 text-text-primary">{latestAlert}</p>
-                </div>
-              </div>
+            <div className="max-w-2xl space-y-2">
+              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Care overview</p>
+              <h1 id="doctor-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">Doctor command center</h1>
+              <p className="text-sm leading-6 text-text-secondary lg:text-base">
+                Prioritize urgent patients, review live alerts, and keep the entire ward visible from one clinical workspace.
+              </p>
             </div>
           </section>
 
