@@ -37,35 +37,12 @@ export default function AdminDashboardPage() {
       <DashboardShell title="Admin Dashboard">
         <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section aria-labelledby="admin-overview-title" className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
-            <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-2xl space-y-2">
-                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Operations overview</p>
-                <div className="space-y-2">
-                  <h1 id="admin-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">Admin command center</h1>
-                  <p className="max-w-xl text-sm leading-6 text-text-secondary lg:text-base">
-                    Monitor platform activity, patient risk distribution, and device health from a single operational view.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4 lg:min-w-[26rem]">
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Patients</p>
-                  <p className="mt-1 text-lg font-heading font-semibold text-text-primary">{mockPatients.length}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Doctors</p>
-                  <p className="mt-1 text-lg font-heading font-semibold text-text-primary">{mockDoctors.length}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Devices</p>
-                  <p className="mt-1 text-lg font-heading font-semibold text-text-primary">{mockDevices.length}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Uptime</p>
-                  <p className="mt-1 text-lg font-heading font-semibold text-normal">99.8%</p>
-                </div>
-              </div>
+            <div className="max-w-2xl space-y-2">
+              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Operations overview</p>
+              <h1 id="admin-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">Admin command center</h1>
+              <p className="text-sm leading-6 text-text-secondary lg:text-base">
+                Monitor platform activity, patient risk distribution, and device health from a single operational view.
+              </p>
             </div>
           </section>
 
