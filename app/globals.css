@@ -202,8 +202,14 @@
   --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.34);
 
   --color-navy: #E2E8F0;        
-  --color-navy-light: #CBD5F5; 
+  --color-navy-light: #070707; 
   --color-surface: #1E293B;   /* slightly brighter */
+
+  /* Auth page background — dark equivalents */
+  --color-auth-gradient-1: #0D1520;
+  --color-auth-gradient-2: #0F1B2D;
+  --color-auth-gradient-3: #111E2F;
+  --color-auth-gradient-4: #131D2A;
 }
 
 .dark span, .dark p {
