@@ -6,7 +6,6 @@ import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { StatCard } from '@/components/ui/StatCard';
 import { VitalsGrid } from '@/components/medical/VitalsGrid';
 import type { VitalData } from '@/components/medical/VitalsGrid';
 import { SparkLine } from '@/components/charts/SparkLine';
@@ -103,33 +102,8 @@ export default function PatientDashboardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4 lg:min-w-[26rem]">
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Status</p>
-                  <p className={`mt-1 text-sm font-heading font-semibold ${status.text}`}>{status.label}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Condition</p>
-                  <p className="mt-1 text-sm font-heading font-semibold text-text-primary">{patient.condition}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Room</p>
-                  <p className="mt-1 text-sm font-heading font-semibold text-text-primary">{patient.roomNumber}</p>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 shadow-xs">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Devices</p>
-                  <p className="mt-1 text-sm font-heading font-semibold text-text-primary">{devices.length} connected tools</p>
-                </div>
-              </div>
             </div>
           </section>
-
-          <div aria-label="Key health metrics" className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Heart Rate" value={`${latestHeartRate} bpm`} sub="latest live reading" color={latestHeartRate > 100 || latestHeartRate < 60 ? 'text-warning' : 'text-text-primary'} />
-            <StatCard label="SpO2" value={`${latestSpO2}%`} sub="current oxygen saturation" color={latestSpO2 < 94 ? 'text-warning' : 'text-normal'} />
-            <StatCard label="Temperature" value={`${latestTemperature.toFixed(1)}°C`} sub="latest body temperature" color="text-text-primary" />
-            <StatCard label="Today Status" value={status.label} sub="based on current monitoring" color={status.text} />
-          </div>
 
           <Card aria-labelledby="patient-vitals-title">
             <div className="mb-4 sm:mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
