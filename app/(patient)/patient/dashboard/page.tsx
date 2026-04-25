@@ -142,7 +142,7 @@ export default function PatientDashboardPage() {
                       </p>
                     </div>
                     <div className="flex justify-center rounded-lg bg-surface-muted/70 px-2 py-3">
-                      <SparkLine data={data} color={color} width={180} height={60} strokeWidth={2} />
+                      <SparkLine data={data} color={color} width={290} height={80} strokeWidth={1} />
                     </div>
                   </div>
                 ))}
