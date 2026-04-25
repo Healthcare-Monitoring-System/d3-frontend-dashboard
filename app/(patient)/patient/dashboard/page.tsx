@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { VitalsGrid } from '@/components/medical/VitalsGrid';
 import type { VitalData } from '@/components/medical/VitalsGrid';
-import { SparkLine } from '@/components/charts/SparkLine';
+import { VitalSparkCard } from '@/components/charts/VitalSparkCard';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
@@ -133,18 +133,7 @@ export default function PatientDashboardPage() {
                   { label: 'SpO2', data: spo2SparkData, color: 'var(--color-chart-secondary)', unit: '%', decimals: 0 },
                   { label: 'Temperature', data: tempSparkData, color: 'var(--color-chart-tertiary)', unit: '°C', decimals: 1 },
                 ].map(({ label, data, color, unit, decimals }) => (
-                  <div key={label} className="rounded-xl border border-card-border bg-surface px-4 py-4 shadow-xs">
-                    <div className="mb-3 space-y-1">
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary">{label}</p>
-                      <p className="text-xs text-text-muted">
-                        Min <span className="font-semibold text-text-primary">{Math.min(...data).toFixed(decimals)}</span>
-                        {' '}/ Max <span className="font-semibold text-text-primary">{Math.max(...data).toFixed(decimals)}</span> {unit}
-                      </p>
-                    </div>
-                    <div className="flex justify-center rounded-lg bg-surface-muted/70 px-2 py-3">
-                      <SparkLine data={data} color={color} width={290} height={80} strokeWidth={1} />
-                    </div>
-                  </div>
+                  <VitalSparkCard key={label} label={label} data={data} color={color} unit={unit} decimals={decimals} />
                 ))}
               </div>
           </Card>

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { VitalsGrid } from '@/components/medical/VitalsGrid';
 import type { VitalData } from '@/components/medical/VitalsGrid';
-import { SparkLine } from '@/components/charts/SparkLine';
+import { VitalSparkCard } from '@/components/charts/VitalSparkCard';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { AlertItem } from '@/components/medical/AlertItem';
 import { EmptyState } from '@/components/notifications/EmptyState';
@@ -240,54 +240,13 @@ export default function PatientOverviewPage({
               title="24-Hour Trends"
               description="Trend cards balance live values with short historical context for fast triage."
             />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
               {[
-                {
-                  label: 'Heart Rate',
-                  data: hrSparkData,
-                  color: 'var(--color-chart-primary)',
-                  unit: 'bpm',
-                },
-                {
-                  label: 'SpO2',
-                  data: spo2SparkData,
-                  color: 'var(--color-chart-secondary)',
-                  unit: '%',
-                },
-                {
-                  label: 'Temperature',
-                  data: tempSparkData,
-                  color: 'var(--color-chart-tertiary)',
-                  unit: '°C',
-                  decimals: 1,
-                },
-              ].map(({ label, data, color, unit, decimals = 0 }) => (
-                <div
-                  key={label}
-                  className="flex flex-col items-center gap-2 rounded-xl bg-sky-pale p-4 text-center"
-                >
-                  <p className="text-xs font-semibold text-text-muted uppercase tracking-wide">
-                    {label}
-                  </p>
-                  <SparkLine
-                    data={data}
-                    color={color}
-                    width={220}
-                    height={72}
-                    strokeWidth={2}
-                  />
-                  <p className="text-xs text-text-muted">
-                    Min{' '}
-                    <span className="font-medium text-text-primary">
-                      {Math.min(...data).toFixed(decimals)}
-                    </span>{' '}
-                    / Max{' '}
-                    <span className="font-medium text-text-primary">
-                      {Math.max(...data).toFixed(decimals)}
-                    </span>{' '}
-                    {unit}
-                  </p>
-                </div>
+                { label: 'Heart Rate', data: hrSparkData, color: 'var(--color-chart-primary)', unit: 'bpm', decimals: 0 },
+                { label: 'SpO2', data: spo2SparkData, color: 'var(--color-chart-secondary)', unit: '%', decimals: 0 },
+                { label: 'Temperature', data: tempSparkData, color: 'var(--color-chart-tertiary)', unit: '°C', decimals: 1 },
+              ].map(({ label, data, color, unit, decimals }) => (
+                <VitalSparkCard key={label} label={label} data={data} color={color} unit={unit} decimals={decimals} />
               ))}
             </div>
           </Card>
