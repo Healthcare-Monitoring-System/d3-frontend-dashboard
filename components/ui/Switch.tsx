@@ -1,5 +1,5 @@
 /**
- * Switch Component - D3 Healthcare Design System
+ * Switch Component - MediCare Design System
  * Toggle switch for boolean settings
  */
 

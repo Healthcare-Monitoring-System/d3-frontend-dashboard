@@ -1,5 +1,5 @@
 /**
- * VitalCard Component - D3 Healthcare Design System
+ * VitalCard Component - MediCare Design System
  * Displays patient vital signs with status indicators
  */
 

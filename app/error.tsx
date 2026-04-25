@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Global Error Page - D3 Healthcare
+ * Global Error Page - MediCare
  * Catches unhandled errors at the app level
  */
 

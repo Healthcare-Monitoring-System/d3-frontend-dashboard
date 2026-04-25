@@ -1,5 +1,5 @@
 /**
- * Dropdown Component - D3 Healthcare Design System
+ * Dropdown Component - MediCare Design System
  * Accessible dropdown menu with keyboard navigation
  */
 

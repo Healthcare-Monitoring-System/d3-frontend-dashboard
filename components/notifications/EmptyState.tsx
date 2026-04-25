@@ -1,5 +1,5 @@
 /**
- * EmptyState Component - D3 Healthcare Design System
+ * EmptyState Component - MediCare Design System
  * Displays "No Data Found" message with optional icon and action button
  */
 

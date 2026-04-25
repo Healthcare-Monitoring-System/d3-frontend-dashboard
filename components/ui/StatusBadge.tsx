@@ -1,5 +1,5 @@
 /**
- * StatusBadge Component - D3 Healthcare Design System
+ * StatusBadge Component - MediCare Design System
  * Patient status indicators with colors and icons
  */
 

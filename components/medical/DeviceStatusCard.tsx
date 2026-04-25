@@ -1,5 +1,5 @@
 /**
- * DeviceStatusCard Component - D3 Healthcare Design System
+ * DeviceStatusCard Component - MediCare Design System
  * Shows device name, type, connection status, and last sync time
  */
 

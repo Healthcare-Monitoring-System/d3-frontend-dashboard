@@ -1,5 +1,5 @@
 /**
- * Button Component - D3 Healthcare Design System
+ * Button Component - MediCare Design System
  * Accessible, responsive button with multiple variants
  */
 

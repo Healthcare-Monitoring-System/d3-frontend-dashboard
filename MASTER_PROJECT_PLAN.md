@@ -22,7 +22,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // D3 Healthcare Palette
+        // MediCare Palette
         sky: { DEFAULT: '#B9D4EE', dark: '#8FBCE6', light: '#D8EAF7', pale: '#EEF6FC' },
         navy: { DEFAULT: '#2A4A6B', light: '#3D6391' },
         slate: { DEFAULT: '#4E6E8E', light: '#7A9AB5' },

@@ -1,5 +1,5 @@
 /**
- * Report Generator — D3 Healthcare
+ * Report Generator — MediCare
  * Computes vitals statistics from historical data and returns a typed ReportData
  * object consumed by PDFTemplate and the HTML preview.
  */

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AuthNavButtons } from '@/components/layout/AuthNavButtons';
 
 export const metadata: Metadata = {
-  title: 'Sign In — D3 Healthcare',
+  title: 'Sign In — MediCare',
 };
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="flex items-center gap-2">
           <div className="w-[10px] h-[10px] rounded-full bg-normal" />
           <span className="font-heading text-lg tracking-tight text-navy sm:text-[21.6px]">
-            D3 Healthcare
+            MediCare
           </span>
         </div>
         <AuthNavButtons />

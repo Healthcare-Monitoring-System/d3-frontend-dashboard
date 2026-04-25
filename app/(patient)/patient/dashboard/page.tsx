@@ -122,8 +122,7 @@ export default function PatientDashboardPage() {
             <VitalsGrid vitals={vitals} />
           </Card>
 
-          <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.95fr)]">
-            <Card aria-labelledby="patient-trends-title">
+          <Card aria-labelledby="patient-trends-title">
               <div className="mb-4 sm:mb-5 space-y-1">
                 <h2 id="patient-trends-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">24-Hour Trends</h2>
                 <p className="text-sm leading-6 text-text-secondary">See the range of each vital sign across the last day of readings.</p>
@@ -148,8 +147,9 @@ export default function PatientDashboardPage() {
                   </div>
                 ))}
               </div>
-            </Card>
+          </Card>
 
+          <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
             <Card aria-labelledby="patient-summary-title">
               <div className="mb-4 sm:mb-5 space-y-1">
                 <h2 id="patient-summary-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">Today&apos;s Summary</h2>
@@ -207,34 +207,34 @@ export default function PatientDashboardPage() {
                 ))}
               </div>
             </Card>
-          </div>
 
-          {devices.length > 0 && (
-            <Card aria-labelledby="patient-devices-title">
-              <div className="mb-4 sm:mb-5 flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <h2 id="patient-devices-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">My Devices</h2>
-                  <p className="text-sm leading-6 text-text-secondary">Connection health and last sync details for each assigned device.</p>
+            {devices.length > 0 && (
+              <Card aria-labelledby="patient-devices-title">
+                <div className="mb-4 sm:mb-5 flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <h2 id="patient-devices-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">My Devices</h2>
+                    <p className="text-sm leading-6 text-text-secondary">Connection health and last sync details for each assigned device.</p>
+                  </div>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-card-border bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary shadow-xs">
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-normal" />
+                    {devices.length} assigned
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-card-border bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary shadow-xs">
-                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-normal" />
-                  {devices.length} assigned
-                </span>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {devices.map((device) => (
-                  <DeviceStatusCard
-                    key={device.id}
-                    deviceName={device.name}
-                    deviceType={device.type}
-                    status={device.status === 'connected' ? 'online' : 'offline'}
-                    lastSync={device.lastSync ?? new Date().toISOString()}
-                    batteryLevel={device.batteryLevel}
-                  />
-                ))}
-              </div>
-            </Card>
-          )}
+                <div className="flex flex-col gap-3">
+                  {devices.map((device) => (
+                    <DeviceStatusCard
+                      key={device.id}
+                      deviceName={device.name}
+                      deviceType={device.type}
+                      status={device.status === 'connected' ? 'online' : 'offline'}
+                      lastSync={device.lastSync ?? new Date().toISOString()}
+                      batteryLevel={device.batteryLevel}
+                    />
+                  ))}
+                </div>
+              </Card>
+            )}
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
             <Card aria-labelledby="care-team-title" padding="md">

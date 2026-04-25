@@ -90,7 +90,7 @@ interface ReportData {
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  HEALTH MONITORING REPORT          D3 Healthcare │
+│  HEALTH MONITORING REPORT          MediCare │
 │  Period: Apr 5 – Apr 12, 2026                   │
 │  Total readings: 100                             │
 ├─────────────────────────────────────────────────┤

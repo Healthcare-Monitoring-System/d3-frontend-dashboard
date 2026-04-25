@@ -1,5 +1,5 @@
 /**
- * Input Component - D3 Healthcare Design System
+ * Input Component - MediCare Design System
  * Accessible text input with labels, errors, and icons
  */
 

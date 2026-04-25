@@ -212,7 +212,7 @@ function ReportPreview({
           {/* Footer info */}
           <div className="pt-3 border-t border-card-border flex items-center justify-between text-xs text-text-muted">
             <span>Generated: {data.generatedAt}</span>
-            <span className="font-medium text-navy">D3 Healthcare - Confidential</span>
+            <span className="font-medium text-navy">MediCare - Confidential</span>
           </div>
         </div>
       </div>

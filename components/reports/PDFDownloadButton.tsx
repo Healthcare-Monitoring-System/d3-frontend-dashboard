@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * PDFDownloadButton — D3 Healthcare
+ * PDFDownloadButton — MediCare
  * Wraps @react-pdf/renderer's PDFDownloadLink.
  * This component is loaded with `next/dynamic({ ssr: false })` in the page
  * to prevent @react-pdf/renderer from executing during SSR.

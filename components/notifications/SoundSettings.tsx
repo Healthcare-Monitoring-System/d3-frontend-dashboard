@@ -1,5 +1,5 @@
 /**
- * SoundSettings Component - D3 Healthcare Design System
+ * SoundSettings Component - MediCare Design System
  * Sound toggle, volume slider, and test button for notifications
  */
 

@@ -1,5 +1,5 @@
 /**
- * LineChart Component - D3 Healthcare Design System
+ * LineChart Component - MediCare Design System
  * Recharts line chart with area fill for vital trends
  * Supports 5m/1h/24h time ranges
  */

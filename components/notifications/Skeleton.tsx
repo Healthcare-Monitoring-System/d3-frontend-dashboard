@@ -1,5 +1,5 @@
 /**
- * Skeleton Component - D3 Healthcare Design System
+ * Skeleton Component - MediCare Design System
  * Loading placeholders with shimmer animation
  */
 

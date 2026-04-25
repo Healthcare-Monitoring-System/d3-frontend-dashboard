@@ -1,5 +1,5 @@
 /**
- * Badge Component - D3 Healthcare Design System
+ * Badge Component - MediCare Design System
  * Status indicators and labels
  */
 
