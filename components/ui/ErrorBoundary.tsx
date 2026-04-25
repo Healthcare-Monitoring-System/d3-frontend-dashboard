@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ErrorBoundary Component - D3 Healthcare Design System
+ * ErrorBoundary Component - MediCare Design System
  * Catches JavaScript errors in child components and renders fallback UI
  */
 

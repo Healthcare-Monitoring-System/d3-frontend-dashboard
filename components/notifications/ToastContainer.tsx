@@ -1,5 +1,5 @@
 /**
- * ToastContainer Component - D3 Healthcare Design System
+ * ToastContainer Component - MediCare Design System
  * Manages toast notification stack (uses existing Toast component)
  */
 

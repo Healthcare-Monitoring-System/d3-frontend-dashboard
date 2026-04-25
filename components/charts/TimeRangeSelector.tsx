@@ -1,5 +1,5 @@
 /**
- * TimeRangeSelector Component - D3 Healthcare Design System
+ * TimeRangeSelector Component - MediCare Design System
  * 5m/1h/24h time range buttons (desktop) / dropdown (mobile)
  */
 

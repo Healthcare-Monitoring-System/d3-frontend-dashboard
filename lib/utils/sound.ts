@@ -1,5 +1,5 @@
 /**
- * Sound utilities for D3 Healthcare alert system.
+ * Sound utilities for MediCare alert system.
  * Uses the Web Audio API — no external dependencies, SSR-safe.
  */
 

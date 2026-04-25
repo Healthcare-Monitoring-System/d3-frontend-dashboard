@@ -1,5 +1,5 @@
 /**
- * Validation Utilities for D3 Healthcare Monitoring System
+ * Validation Utilities for MediCare Monitoring System
  */
 
 /**

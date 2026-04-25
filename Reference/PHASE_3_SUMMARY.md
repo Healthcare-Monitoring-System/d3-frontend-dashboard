@@ -46,7 +46,7 @@ Phase 3 delivered a complete authentication infrastructure and role-based routin
 | `AuthNavButtons.tsx` | **New:** Client component for auth nav — reads `?tab` from URL and applies active/ghost style to Log In / Sign Up buttons |
 | `DashboardShell.tsx` | **Updated:** Full-page shell: Sidebar (sticky left) + ConnectionBanner + TopBar + scrollable content; `handleLogout` uses `window.location.href` (hard redirect) to fully clear state |
 | `RoleLayout.tsx` | Client-side auth guard: redirects if not authenticated or wrong role; shows spinner while loading |
-| `Sidebar.tsx` | **Updated:** Branding corrected to "D3 Healthcare"; footer has user avatar + name, theme toggle (Zustand-connected), logout button |
+| `Sidebar.tsx` | **Updated:** Branding corrected to "MediCare"; footer has user avatar + name, theme toggle (Zustand-connected), logout button |
 | `ThemeToggle.tsx` | **Updated:** Replaced private localStorage state with `useThemeStore()` — now in sync with sidebar toggle |
 
 ### Route Group Layouts
@@ -241,7 +241,7 @@ export default function LoginPage() {
 | `useAuth.ts` called `store.login()` AND `mockLogin()` — double delay | Removed `store.login()` call; `mockLogin` is called once |
 | `mockDoctors` duplicated inline in 3 admin pages | Moved to `mockData.ts` as `mockDoctors` export; all admin pages import from there |
 | Admin dashboard used hardcoded patient counts | Replaced with `mockPatients.filter(p => p.assignedDoctor === d.id).length` |
-| Sidebar branding said "MediCore" | Changed to "D3 Healthcare" to match rest of app |
+| Sidebar branding said "MediCore" | Changed to "MediCare" to match rest of app |
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * LiveIndicator Component - D3 Healthcare Design System
+ * LiveIndicator Component - MediCare Design System
  * Shows Socket.IO connection status with pulsing animation
  */
 

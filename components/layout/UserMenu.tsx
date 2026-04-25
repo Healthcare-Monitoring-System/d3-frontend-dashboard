@@ -1,5 +1,5 @@
 /**
- * UserMenu Component - D3 Healthcare Design System
+ * UserMenu Component - MediCare Design System
  * User profile dropdown menu
  */
 

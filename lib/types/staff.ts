@@ -1,5 +1,5 @@
 /**
- * Staff / user types for D3 Healthcare system.
+ * Staff / user types for MediCare system.
  */
 
 export interface Doctor {

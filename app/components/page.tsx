@@ -2,7 +2,7 @@
 
 /**
  * Component Showcase Page
- * Demonstrates all Phase 2 D3 Healthcare components
+ * Demonstrates all Phase 2 MediCare components
  */
 
 import React, { useState } from 'react';

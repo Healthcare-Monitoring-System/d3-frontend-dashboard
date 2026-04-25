@@ -1,5 +1,5 @@
 /**
- * SparkLine Component - D3 Healthcare Design System
+ * SparkLine Component - MediCare Design System
  * Mini line chart for 24-hour trends (compact visualization)
  */
 

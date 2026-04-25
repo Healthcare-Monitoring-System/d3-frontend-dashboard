@@ -1,5 +1,5 @@
 /**
- * Spinner Component - D3 Healthcare Design System
+ * Spinner Component - MediCare Design System
  * Loading indicators
  */
 

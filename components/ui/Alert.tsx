@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Alert Component - D3 Healthcare Design System
+ * Alert Component - MediCare Design System
  * Displays contextual feedback messages
  */
 

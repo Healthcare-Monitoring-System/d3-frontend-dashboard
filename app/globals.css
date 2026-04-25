@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════
-   D3 Healthcare Monitoring System - Color Palette & Theme
+   MediCare Monitoring System - Color Palette & Theme
    ══════════════════════════════════════════════════════════ */
 
 :root {
-  /* D3 Healthcare Color Palette */
+  /* MediCare Color Palette */
   --color-sky: #8FBCE6;
   --color-sky-dark: #5F98D0;
   --color-sky-light: #D8EAF7;

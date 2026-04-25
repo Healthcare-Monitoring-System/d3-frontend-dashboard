@@ -1,5 +1,5 @@
 /**
- * ThemeToggle Component - D3 Healthcare Design System
+ * ThemeToggle Component - MediCare Design System
  * Dark/Light mode toggle — uses shared Zustand themeStore so Sidebar and Settings stay in sync.
  * variant="icon" (default) — icon-only button for TopBar / settings
  * variant="card" — bordered pill with icon + label for Sidebar footer

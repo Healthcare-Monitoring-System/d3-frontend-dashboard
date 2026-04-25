@@ -1,5 +1,5 @@
 /**
- * Component Showcase - D3 Healthcare Design System
+ * Component Showcase - MediCare Design System
  * Demo page for testing all reusable components
  */
 
@@ -128,7 +128,7 @@ export default function ComponentShowcase() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-heading font-bold text-text-primary">D3 Healthcare Components</h1>
+            <h1 className="text-3xl font-heading font-bold text-text-primary">MediCare Components</h1>
             <p className="text-text-muted mt-2">Testing all reusable components</p>
           </div>
           <div className="flex items-center gap-4">

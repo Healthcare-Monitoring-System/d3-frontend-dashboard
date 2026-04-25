@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Table Component - D3 Healthcare Design System
+ * Table Component - MediCare Design System
  * Responsive table with sorting, hover effects, and mobile optimization
  */
 

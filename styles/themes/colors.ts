@@ -1,5 +1,5 @@
 /**
- * D3 Healthcare Color Palette Constants
+ * MediCare Color Palette Constants
  * Based on the provided color palette specification
  */
 

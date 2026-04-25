@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Modal Component - D3 Healthcare Design System
+ * Modal Component - MediCare Design System
  * Accessible dialog/modal overlays with focus trapping
  */
 

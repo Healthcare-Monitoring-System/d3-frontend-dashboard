@@ -1,5 +1,5 @@
 /**
- * Sidebar Component - D3 Healthcare Design System
+ * Sidebar Component - MediCare Design System
  * Role-based navigation sidebar with responsive behavior
  * Desktop: Collapsible | Mobile: Hamburger slide-in
  */
@@ -263,7 +263,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                 <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
               </svg>
             </div>
-            <span className="font-heading font-semibold text-text-primary text-lg">D3 Healthcare</span>
+            <span className="font-heading font-semibold text-text-primary text-lg">MediCare</span>
           </div>
 
 

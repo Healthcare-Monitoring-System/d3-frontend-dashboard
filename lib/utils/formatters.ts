@@ -1,5 +1,5 @@
 /**
- * Formatting Utilities for D3 Healthcare Monitoring System
+ * Formatting Utilities for MediCare Monitoring System
  */
 
 import { format, formatDistanceToNow } from 'date-fns';

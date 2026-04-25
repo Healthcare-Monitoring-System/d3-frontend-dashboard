@@ -1,5 +1,5 @@
 /**
- * Mock API - D3 Healthcare
+ * Mock API - MediCare
  * Simulates server responses for auth and data operations.
  * Cookies are set so middleware can read role/token.
  */

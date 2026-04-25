@@ -1,5 +1,5 @@
 /**
- * AlertItem Component - D3 Healthcare Design System
+ * AlertItem Component - MediCare Design System
  * Displays alert/notification with icon, message, timestamp, and severity
  */
 

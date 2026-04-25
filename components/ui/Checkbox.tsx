@@ -1,5 +1,5 @@
 /**
- * Checkbox Component - D3 Healthcare Design System
+ * Checkbox Component - MediCare Design System
  * Accessible checkbox with label support
  */
 

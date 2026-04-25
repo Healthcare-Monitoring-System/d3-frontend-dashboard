@@ -1,5 +1,5 @@
 /**
- * VitalsGrid Component - D3 Healthcare Design System
+ * VitalsGrid Component - MediCare Design System
  * 4-column responsive grid for displaying vital signs
  * Uses D1 vitals data format: {pulse_rate, spo2, temperature, motion_data, timestamp}
  */

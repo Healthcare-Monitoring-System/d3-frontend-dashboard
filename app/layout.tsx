@@ -18,7 +18,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "D3 Healthcare Monitoring System",
+  title: "MediCare Monitoring System",
   description: "Real-time patient monitoring and healthcare management system",
 };
 

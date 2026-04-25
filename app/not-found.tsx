@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 /**
- * Global 404 Page - D3 Healthcare
+ * Global 404 Page - MediCare
  */
 
 export default function NotFound() {

@@ -1,5 +1,5 @@
 /**
- * PatientCard Component - D3 Healthcare Design System
+ * PatientCard Component - MediCare Design System
  * Displays patient avatar, name, ID, and health status badge
  */
 

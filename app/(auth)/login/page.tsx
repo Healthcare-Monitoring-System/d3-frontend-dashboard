@@ -149,7 +149,7 @@ function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <p className="font-heading text-xl tracking-tight text-navy">D3 Healthcare</p>
+            <p className="font-heading text-xl tracking-tight text-navy">MediCare</p>
             <div className="space-y-1">
               <h1 className="text-3xl font-heading font-bold tracking-tight text-text-primary sm:text-4xl">
                 {mode === 'signin' ? 'Welcome Back' : 'Create Account'}

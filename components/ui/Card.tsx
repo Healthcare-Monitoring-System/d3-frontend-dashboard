@@ -1,5 +1,5 @@
 /**
- * Card Component - D3 Healthcare Design System
+ * Card Component - MediCare Design System
  * Glassmorphism card with optional header and footer
  */
 

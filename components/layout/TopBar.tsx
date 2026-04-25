@@ -1,5 +1,5 @@
 /**
- * TopBar Component - D3 Healthcare Design System
+ * TopBar Component - MediCare Design System
  * Mobile-only top bar with dropdown navigation menu
  */
 

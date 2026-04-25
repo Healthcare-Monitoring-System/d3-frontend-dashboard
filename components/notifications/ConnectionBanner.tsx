@@ -1,5 +1,5 @@
 /**
- * ConnectionBanner Component - D3 Healthcare Design System
+ * ConnectionBanner Component - MediCare Design System
  * Displays banner when offline or connection is lost
  */
 
