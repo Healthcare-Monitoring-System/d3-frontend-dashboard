@@ -229,6 +229,7 @@
 
 .dark button, .dark a, .dark div {
     --color-navy: #d48001;
+    --color-sky:#15ff00;
     --color-navy-light: #bbff00;
     --color-surface: #1E293B; 
 }
