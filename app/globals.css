@@ -90,8 +90,8 @@
   /* Sidebar Mesh Animation — light mode */
   --color-mesh-node: 170, 0, 128;        /* rgb channels — darker of #da00a3 */
   --color-mesh-line: 170, 0, 128;
-  --mesh-node-alpha: 0.38;
-  --mesh-line-alpha: 0.22;
+  --mesh-node-alpha: 0.8;
+  --mesh-line-alpha: 0.02;
   --mesh-glow-alpha: 0.24;
   --mesh-gradient-alpha: 0.06;
   
@@ -223,10 +223,10 @@
   /* Sidebar Mesh Animation — dark mode */
   --color-mesh-node: 22, 1, 212;          /* rgb channels — #1601d4 */
   --color-mesh-line: 22, 1, 212;
-  --mesh-node-alpha: 0.32;
-  --mesh-line-alpha: 0.13;
-  --mesh-glow-alpha: 0.20;
-  --mesh-gradient-alpha: 0.055;
+  --mesh-node-alpha: 0.9;
+  --mesh-line-alpha: 0.2;
+  --mesh-glow-alpha: 0.8;
+  --mesh-gradient-alpha: 0.06;
   
   /* Chart Colors (consistent across themes for data integrity) */
   --color-chart-background: #1A2535;
