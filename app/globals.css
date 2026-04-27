@@ -15,7 +15,7 @@
   --color-sky-pale: #EEF6FC;
   
   --color-navy: #da00a3;
-  --color-navy-light: #da00a3;
+  --color-navy-light: #970071;
   
   --color-slate: #5E728C;
   --color-slate-light: #90A2B8;
@@ -230,7 +230,7 @@
 .dark button, .dark a, .dark div {
     --color-navy: #d48001;
     --color-sky:#15ff00;
-    --color-navy-light: #bbff00;
+    --color-navy-light: #a34900;
     --color-surface: #1E293B; 
 }
 
