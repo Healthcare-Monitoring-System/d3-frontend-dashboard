@@ -84,24 +84,14 @@ export default function PatientDashboardPage() {
       <DashboardShell title="My Dashboard">
         <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section aria-labelledby="patient-overview-title" className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
-            <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="flex items-start gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-navy to-sky-dark text-lg font-bold font-heading text-on-brand shadow-md">
-                  {getInitials(patient.name)}
-                </div>
-                <div className="max-w-2xl space-y-2">
-                  <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Personal overview</p>
-                  <div className="space-y-2">
-                    <h1 id="patient-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">
-                      Hello, {patient.name.split(' ')[0]}
-                    </h1>
-                    <p className="max-w-xl text-sm leading-6 text-text-secondary lg:text-base">
-                      Track your live vitals, review your daily summary, and keep your care team and devices in view.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
+            <div className="max-w-2xl space-y-2">
+              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Personal overview</p>
+              <h1 id="patient-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">
+                Hello, {patient.name.split(' ')[0]}
+              </h1>
+              <p className="max-w-xl text-sm leading-6 text-text-secondary lg:text-base">
+                Track your live vitals, review your daily summary, and keep your care team and devices in view.
+              </p>
             </div>
           </section>
 

@@ -192,7 +192,7 @@ export default function AdminDevicesPage() {
                 className="h-10"
                 fullWidth
               />
-              <Button variant="primary" size="sm" onClick={() => setShowRegister(true)}>+ Register Device</Button>
+              <Button variant="primary" size="sm"onClick={() => setShowRegister(true)}>+ Register Device</Button>
             </div>
             {/* Status filter */}
             <div className="flex flex-wrap gap-2 overflow-x-auto -mx-1 px-1">

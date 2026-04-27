@@ -175,7 +175,7 @@ export default function AdminUsersPage() {
                 className="h-10 sm:w-64"
                 fullWidth
               />
-              <Button variant="primary" size="sm" onClick={() => setShowCreate(true)}>
+              <Button variant="primary" size="sm" className="w-full" onClick={() => setShowCreate(true)}>
                 + Create New
               </Button>
             </div>
