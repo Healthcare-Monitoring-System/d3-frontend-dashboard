@@ -135,7 +135,7 @@ export default function DoctorDashboardPage() {
         ),
       },
       {
-        key: 'id' as never,
+        key: 'actions' as never,
         header: 'Actions',
         className: 'text-right',
         render: (patient) => (
@@ -355,7 +355,7 @@ export default function DoctorDashboardPage() {
                   render: (r) => <span className="text-text-secondary">{r.size}</span>,
                 },
                 {
-                  key: 'id',
+                  key: 'download',
                   header: 'Action',
                   className: 'text-right',
                   render: (r) => (

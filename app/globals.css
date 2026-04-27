@@ -90,7 +90,7 @@
   /* Sidebar Mesh Animation — light mode */
   --color-mesh-node: 170, 0, 128;        /* rgb channels — darker of #da00a3 */
   --color-mesh-line: 170, 0, 128;
-  --mesh-node-alpha: 0.8;
+  --mesh-node-alpha: 0.3;
   --mesh-line-alpha: 0.02;
   --mesh-glow-alpha: 0.24;
   --mesh-gradient-alpha: 0.06;
