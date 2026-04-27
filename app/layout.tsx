@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
+import { ScrollToTop } from "@/components/ui/ScrollToTop";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -50,6 +51,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <Providers>{children}</Providers>
+        <ScrollToTop />
       </body>
     </html>
   );
