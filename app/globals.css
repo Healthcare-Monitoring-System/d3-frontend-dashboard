@@ -86,6 +86,14 @@
   --color-bubble: #da00a3;
   --bubble-opacity-min: 0.10;
   --bubble-opacity-max: 0.22;
+
+  /* Sidebar Mesh Animation — light mode */
+  --color-mesh-node: 170, 0, 128;        /* rgb channels — darker of #da00a3 */
+  --color-mesh-line: 170, 0, 128;
+  --mesh-node-alpha: 0.38;
+  --mesh-line-alpha: 0.22;
+  --mesh-glow-alpha: 0.24;
+  --mesh-gradient-alpha: 0.06;
   
   /* Auth Gradient Colors */
   --color-auth-gradient-1: rgba(185, 212, 238, 1);
@@ -211,6 +219,14 @@
   --color-bubble: #1601d4;
   --bubble-opacity-min: 0.25;
   --bubble-opacity-max: 0.30;
+
+  /* Sidebar Mesh Animation — dark mode */
+  --color-mesh-node: 22, 1, 212;          /* rgb channels — #1601d4 */
+  --color-mesh-line: 22, 1, 212;
+  --mesh-node-alpha: 0.32;
+  --mesh-line-alpha: 0.13;
+  --mesh-glow-alpha: 0.20;
+  --mesh-gradient-alpha: 0.055;
   
   /* Chart Colors (consistent across themes for data integrity) */
   --color-chart-background: #1A2535;

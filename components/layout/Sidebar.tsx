@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils/cn';
 import { LiveIndicator } from '@/components/layout/LiveIndicator';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { useSocketStore } from '@/lib/stores/socketStore';
+import { SidebarHexCanvas } from '@/components/layout/SidebarHexCanvas';
 
 
 export interface NavItem {
@@ -123,8 +124,10 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
       <aside
         className="hidden lg:flex flex-col sticky top-0 h-screen w-64 shrink-0 ui-shell-sidebar relative overflow-hidden"
       >
-        {/* Decorative healthcare background pattern */}
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {/* Polygonal mesh animation — behind all content */}
+        <SidebarHexCanvas />
+        {/* Decorative healthcare background pattern (hidden) */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden hidden" aria-hidden="true">
           <svg
             className="absolute inset-0 w-full h-full hidden"
             viewBox="0 0 256 700"
