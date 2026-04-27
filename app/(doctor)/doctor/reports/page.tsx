@@ -523,14 +523,17 @@ export default function DoctorReportsPage() {
           )}
 
           {/* Recent Reports */}
-          <Card variant="bordered" padding="none">
-            <div className="px-5 py-4 border-b border-card-border flex items-center justify-between">
-              <h2 className="font-heading font-semibold text-text-primary">Recent Reports</h2>
-              <span className="text-xs text-text-muted">{RECENT_REPORTS.length} reports</span>
+          <Card padding="none">
+            <div className="px-5 py-4 sm:px-7 border-b border-card-border flex items-center justify-between">
+              <div className="space-y-1">
+                <h2 className="text-lg sm:text-xl font-heading font-semibold text-text-primary">Recent Reports</h2>
+                <p className="text-sm leading-6 text-text-secondary">Previously generated patient health reports.</p>
+              </div>
+              <span className="text-xs text-text-muted font-medium">{RECENT_REPORTS.length} reports</span>
             </div>
 
             {/* Desktop */}
-            <div className="hidden sm:block">
+            <div className="hidden sm:block px-1">
               {isGenerating ? (
                 <div className="p-5">
                   <SkeletonTable rows={4} columns={5} />

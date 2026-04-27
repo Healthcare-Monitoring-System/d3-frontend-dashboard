@@ -14,6 +14,13 @@ import { EmptyState } from '@/components/notifications/EmptyState';
 import { mockPatients } from '@/lib/api/mock/mockData';
 import { useAlertStore } from '@/lib/stores/alertStore';
 
+const RECENT_REPORTS = [
+  { id: 'RPT001', patientId: 'P001', patient: 'John Doe',       patientCode: 'P001', type: 'Weekly Summary',       date: '2026-04-07', size: '2.4 MB' },
+  { id: 'RPT002', patientId: 'P002', patient: 'Mary Smith',     patientCode: 'P002', type: 'Post-Surgery Review',  date: '2026-04-09', size: '1.8 MB' },
+  { id: 'RPT003', patientId: 'P004', patient: 'Emily Davis',    patientCode: 'P004', type: 'Monthly Report',       date: '2026-04-01', size: '3.1 MB' },
+  { id: 'RPT004', patientId: 'P003', patient: 'Robert Johnson', patientCode: 'P003', type: 'Cardiac Assessment',   date: '2026-03-27', size: '2.0 MB' },
+];
+
 const STATUS_COLORS = {
   stable: 'var(--color-status-online)',
   warning: 'var(--color-status-warning)',
@@ -83,10 +90,15 @@ export default function DoctorDashboardPage() {
         header: 'Patient',
         sortable: true,
         render: (patient) => (
-          <div className="space-y-1">
-            <div className="font-semibold text-text-primary">{patient.name}</div>
-            <div className="text-xs text-text-muted md:hidden">{patient.condition}</div>
-          </div>
+          <div className="font-semibold text-text-primary">{patient.name}</div>
+        ),
+      },
+      {
+        key: 'id',
+        header: 'ID',
+        sortable: true,
+        render: (patient) => (
+          <span className="font-mono text-xs text-text-muted">{patient.id}</span>
         ),
       },
       {
@@ -108,6 +120,33 @@ export default function DoctorDashboardPage() {
         header: 'Status',
         sortable: true,
         render: (patient) => <StatusBadge status={patient.status} />,
+      },
+      {
+        key: 'lastUpdated',
+        header: 'Last Updated',
+        sortable: false,
+        className: 'hidden sm:table-cell',
+        render: (patient) => (
+          <span className="text-text-muted text-sm">
+            {new Date(patient.lastUpdated).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+          </span>
+        ),
+      },
+      {
+        key: 'id' as never,
+        header: 'Actions',
+        className: 'text-right',
+        render: (patient) => (
+          <Link
+            href={`/doctor/patients/${patient.id}`}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-navy hover:text-navy-light transition-colors whitespace-nowrap"
+          >
+            View
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
+        ),
       },
     ],
     []
@@ -247,7 +286,7 @@ export default function DoctorDashboardPage() {
           <Card aria-labelledby="all-patients-title" className="overflow-hidden">
             <div className="mb-4 sm:mb-5 flex items-start justify-between gap-3">
               <div className="space-y-1">
-                <h2 id="all-patients-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">All Patients</h2>
+                <h2 id="all-patients-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">Patient List</h2>
                 <p className="text-sm leading-6 text-text-secondary">Quick scan of patient condition, room assignment, and overall status.</p>
               </div>
               <Link href="/doctor/patients" className="ui-button-base ui-button-outline min-h-9 px-3 text-sm">
@@ -257,10 +296,75 @@ export default function DoctorDashboardPage() {
             <Table
               data={mockPatients}
               columns={patientColumns}
-              caption="All patients quick view showing patient name, condition, room, and status."
-              onRowClick={(patient) => {
-                window.location.href = `/doctor/patients/${patient.id}`;
-              }}
+              caption="All patients showing name, ID, condition, room, status, last updated, and actions."
+            />
+          </Card>
+
+          <Card aria-labelledby="recent-reports-title" className="overflow-hidden">
+            <div className="mb-4 sm:mb-5 flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h2 id="recent-reports-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">Recent Reports</h2>
+                <p className="text-sm leading-6 text-text-secondary">{RECENT_REPORTS.length} reports generated recently.</p>
+              </div>
+              <Link href="/doctor/reports" className="ui-button-base ui-button-outline min-h-9 px-3 text-sm">
+                All Reports
+              </Link>
+            </div>
+            <Table
+              data={RECENT_REPORTS}
+              columns={[
+                {
+                  key: 'patient',
+                  header: 'Patient',
+                  sortable: true,
+                  render: (r) => (
+                    <div className="space-y-0.5">
+                      <p className="font-medium text-text-primary">{r.patient}</p>
+                      <p className="font-mono text-xs text-text-muted">{r.patientCode}</p>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'type',
+                  header: 'Report Type',
+                  sortable: true,
+                  render: (r) => <span className="text-text-secondary">{r.type}</span>,
+                },
+                {
+                  key: 'date',
+                  header: 'Date',
+                  sortable: true,
+                  render: (r) => (
+                    <span className="text-text-secondary">
+                      {new Date(r.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'size',
+                  header: 'Size',
+                  sortable: true,
+                  className: 'hidden sm:table-cell',
+                  render: (r) => <span className="text-text-secondary">{r.size}</span>,
+                },
+                {
+                  key: 'id',
+                  header: 'Action',
+                  className: 'text-right',
+                  render: (r) => (
+                    <Link
+                      href="/doctor/reports"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy hover:text-navy-light transition-colors"
+                    >
+                      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                      </svg>
+                      Download
+                    </Link>
+                  ),
+                },
+              ]}
+              caption="Recent reports showing patient, report type, date, size, and download action."
             />
           </Card>
         </div>
