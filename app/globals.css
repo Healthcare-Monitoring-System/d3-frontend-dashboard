@@ -7,7 +7,7 @@
 :root {
   /* MediCare Color Palette */
   --color-sky: #8FBCE6;
-  --color-sky-dark: #5F98D0;
+  --color-sky-dark: #5F98D0; /* alert volume slider */
   --color-sky-light: #D8EAF7;
   --color-sky-pale: #EEF6FC;
   
@@ -147,6 +147,10 @@
 
 /* Dark Theme — controlled only by .dark class on <html>, not by system preference */
 .dark {
+
+  --color-sky-dark: #d48001; /* alert volume slider */
+
+
   --color-card-bg: rgba(21, 32, 56, 0.82);
   --color-card-border: rgba(148, 163, 184, 0.18);
   --background: linear-gradient(180deg, #0F1724 0%, #131D2A 100%);
@@ -222,7 +226,7 @@
 
 .dark button, .dark a, .dark div {
     --color-navy: #d48001;
-    --color-navy-light: #2F5A89;
+    --color-navy-light: #bbff00;
     --color-surface: #1E293B; 
 }
 
