@@ -14,6 +14,8 @@ import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { StatCard } from '@/components/ui/StatCard';
 import { mockPatients, mockDevices, mockDoctors } from '@/lib/api/mock/mockData';
+import { useAuthStore } from '@/lib/stores/authStore';
+import { getInitials } from '@/lib/utils/getInitials';
 
 // Mock 7-day alert activity (counts per day)
 const activityData = [
@@ -31,18 +33,24 @@ export default function AdminDashboardPage() {
   const critical = mockPatients.filter((p) => p.status === 'critical').length;
   const totalUsers = mockDoctors.length + mockPatients.length;
   const disconnected = mockDevices.length - connected;
+  const { user } = useAuthStore();
 
   return (
     <RoleLayout allowedRole="admin">
       <DashboardShell title="Admin Dashboard">
         <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section aria-labelledby="admin-overview-title" className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Operations overview</p>
-              <h1 id="admin-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">Admin command center</h1>
-              <p className="text-sm leading-6 text-text-secondary lg:text-base">
-                Monitor platform activity, patient risk distribution, and device health from a single operational view.
-              </p>
+            <div className="flex items-center justify-between gap-4">
+              <div className="max-w-2xl space-y-2">
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Operations overview</p>
+                <h1 id="admin-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">Admin command center</h1>
+                <p className="text-sm leading-6 text-text-secondary lg:text-base">
+                  Monitor platform activity, patient risk distribution, and device health from a single operational view.
+                </p>
+              </div>
+              <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md">
+                {getInitials(user?.name ?? 'Ad')}
+              </div>
             </div>
           </section>
 

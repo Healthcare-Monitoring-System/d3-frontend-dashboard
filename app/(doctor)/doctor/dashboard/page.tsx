@@ -13,6 +13,8 @@ import { Table, type Column } from '@/components/ui/Table';
 import { EmptyState } from '@/components/notifications/EmptyState';
 import { mockPatients } from '@/lib/api/mock/mockData';
 import { useAlertStore } from '@/lib/stores/alertStore';
+import { useAuthStore } from '@/lib/stores/authStore';
+import { getInitials } from '@/lib/utils/getInitials';
 
 const RECENT_REPORTS = [
   { id: 'RPT001', patientId: 'P001', patient: 'John Doe',       patientCode: 'P001', type: 'Weekly Summary',       date: '2026-04-07', size: '2.4 MB' },
@@ -79,9 +81,9 @@ export default function DoctorDashboardPage() {
   const warning = useMemo(() => mockPatients.filter((p) => p.status === 'warning'), []);
   const normal = useMemo(() => mockPatients.filter((p) => p.status === 'normal'), []);
 
-  // Live alerts from the alertStore (seeded + updated by mockSocketIO / real socket)
   const liveAlerts = useAlertStore((state) => state.alerts);
   const acknowledge = useAlertStore((state) => state.acknowledge);
+  const { user } = useAuthStore();
 
   const patientColumns = useMemo<Column<(typeof mockPatients)[number]>[]>(
     () => [
@@ -157,12 +159,17 @@ export default function DoctorDashboardPage() {
       <DashboardShell title="Doctor Dashboard">
         <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section aria-labelledby="doctor-overview-title" className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Care overview</p>
-              <h1 id="doctor-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">Doctor command center</h1>
-              <p className="text-sm leading-6 text-text-secondary lg:text-base">
-                Prioritize urgent patients, review live alerts, and keep the entire ward visible from one clinical workspace.
-              </p>
+            <div className="flex items-center justify-between gap-4">
+              <div className="max-w-2xl space-y-2">
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Care overview</p>
+                <h1 id="doctor-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">Doctor command center</h1>
+                <p className="text-sm leading-6 text-text-secondary lg:text-base">
+                  Prioritize urgent patients, review live alerts, and keep the entire ward visible from one clinical workspace.
+                </p>
+              </div>
+              <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md">
+                {getInitials(user?.name ?? 'Dr')}
+              </div>
             </div>
           </section>
 
