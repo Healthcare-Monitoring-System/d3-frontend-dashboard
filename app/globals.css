@@ -81,6 +81,11 @@
   --color-ring-subtle: rgba(24, 99, 34, 0.08);
   --color-focus-ring: rgba(95, 152, 208, 0.35);
   --color-divider: rgba(24, 59, 99, 0.10);
+
+  /* Background Bubble */
+  --color-bubble: #da00a3;
+  --bubble-opacity-min: 0.10;
+  --bubble-opacity-max: 0.22;
   
   /* Auth Gradient Colors */
   --color-auth-gradient-1: rgba(185, 212, 238, 1);
@@ -201,6 +206,11 @@
   --color-overlay-medium: rgba(0, 0, 0, 0.15);
   --color-focus-ring: rgba(143, 188, 230, 0.22);
   --color-divider: rgba(148, 163, 184, 0.16);
+
+  /* Background Bubble — dark override */
+  --color-bubble: #1601d4;
+  --bubble-opacity-min: 0.25;
+  --bubble-opacity-max: 0.30;
   
   /* Chart Colors (consistent across themes for data integrity) */
   --color-chart-background: #1A2535;
@@ -706,6 +716,53 @@ textarea:focus-visible,
 .ui-modal-panel,
 .ui-modal-backdrop {
   will-change: opacity, transform;
+}
+
+@keyframes bubble-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: var(--bubble-opacity-min);
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: var(--bubble-opacity-max);
+  }
+}
+
+.ui-bg-bubble {
+  position: fixed;
+  border-radius: 9999px;
+  background: var(--color-bubble);
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+.ui-bg-bubble-1 {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  left: -120px;
+  animation: bubble-pulse 9s ease-in-out infinite;
+}
+
+.ui-bg-bubble-2 {
+  width: 440px;
+  height: 440px;
+  top: 40%;
+  right: -130px;
+  animation: bubble-pulse 12s ease-in-out infinite;
+  animation-delay: -4s;
+}
+
+.ui-bg-bubble-3 {
+  width: 480px;
+  height: 480px;
+  bottom: -150px;
+  left: 30%;
+  animation: bubble-pulse 10s ease-in-out infinite;
+  animation-delay: -7s;
 }
 
 /* ══════════════════════════════════════════════════════════
