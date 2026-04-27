@@ -173,7 +173,7 @@
   --color-sky-dark: #c2bbff; /* alert volume slider */
   --color-active-button: #1601d4; /* used for active nav item and auth tab */
 
-  --color-card-bg: rgba(21, 32, 56, 0.82);
+  --color-card-bg: #03001f;
   --color-card-border: rgba(148, 163, 184, 0.18);
   --background: linear-gradient(180deg, #0F1724 0%, #131D2A 100%);
   --foreground: #E8ECF4;
