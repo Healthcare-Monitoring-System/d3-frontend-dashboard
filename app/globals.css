@@ -75,7 +75,7 @@
   
   /* UI Utility Colors */
   --color-border-checkbox: #FFFFFF;
-  --color-ring-subtle: rgba(24, 59, 99, 0.08);
+  --color-ring-subtle: rgba(24, 99, 34, 0.08);
   --color-focus-ring: rgba(95, 152, 208, 0.35);
   --color-divider: rgba(24, 59, 99, 0.10);
   
@@ -149,7 +149,7 @@
 .dark {
 
   --color-sky-dark: #d48001; /* alert volume slider */
-
+  
 
   --color-card-bg: rgba(21, 32, 56, 0.82);
   --color-card-border: rgba(148, 163, 184, 0.18);
@@ -160,7 +160,7 @@
   --color-surface: #1A2535;
   --color-surface-alt: #141D2B;
   --color-surface-muted: #1E2A3C;
-  --color-surface-hover: rgba(255, 255, 255, 0.05);
+  --color-surface-hover: rgba(255, 187, 0, 0.12);
 
   /* Sky/Pale backgrounds */
   --color-sky-pale: #1E2D3D;
@@ -572,7 +572,7 @@ textarea:focus-visible,
 }
 
 .ui-nav-item-active {
-  background: color-mix(in srgb, var(--color-sky) 24%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-sky) 24%, #d48001);
   color: var(--color-text-primary);
   box-shadow: var(--shadow-xs);
 }
