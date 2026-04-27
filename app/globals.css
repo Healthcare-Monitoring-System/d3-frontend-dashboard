@@ -147,7 +147,7 @@
 
 /* Dark Theme — controlled only by .dark class on <html>, not by system preference */
 .dark {
-  --color-card-bg: rgba(22, 27, 39, 0.82);
+  --color-card-bg: rgba(21, 32, 56, 0.82);
   --color-card-border: rgba(148, 163, 184, 0.18);
   --background: linear-gradient(180deg, #0F1724 0%, #131D2A 100%);
   --foreground: #E8ECF4;
@@ -173,6 +173,10 @@
   --color-normal-bg: rgba(63, 185, 80, 0.15);
   --color-warning-bg: rgba(245, 158, 11, 0.15);
   --color-critical-bg: rgba(239, 68, 68, 0.15);
+
+  /*SVG Colors*/
+  --color-decorative-sky: #ffd000;
+  --color-decorative-navy: #000000;
   
   /* Inverse/On-Color Text (same as light mode) */
   --color-text-inverse: #FFFFFF;
@@ -217,7 +221,7 @@
 }
 
 .dark button, .dark a, .dark div {
-    --color-navy: #183B63;
+    --color-navy: #d48001;
     --color-navy-light: #2F5A89;
     --color-surface: #1E293B; 
 }
