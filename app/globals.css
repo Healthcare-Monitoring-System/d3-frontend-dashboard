@@ -6,13 +6,16 @@
 
 :root {
   /* MediCare Color Palette */
+
+  --color-active-button: #85c0ff; /* used for active nav item and auth tab */
+  
   --color-sky: #8FBCE6;
-  --color-sky-dark: #5F98D0; /* alert volume slider */
+  --color-sky-dark: #da00a3; /* alert volume slider */
   --color-sky-light: #D8EAF7;
   --color-sky-pale: #EEF6FC;
   
-  --color-navy: #183B63;
-  --color-navy-light: #2F5A89;
+  --color-navy: #da00a3;
+  --color-navy-light: #da00a3;
   
   --color-slate: #5E728C;
   --color-slate-light: #90A2B8;
@@ -149,7 +152,7 @@
 .dark {
 
   --color-sky-dark: #d48001; /* alert volume slider */
-  
+  --color-active-button: #d48001; /* used for active nav item and auth tab */
 
   --color-card-bg: rgba(21, 32, 56, 0.82);
   --color-card-border: rgba(148, 163, 184, 0.18);
@@ -160,7 +163,7 @@
   --color-surface: #1A2535;
   --color-surface-alt: #141D2B;
   --color-surface-muted: #1E2A3C;
-  --color-surface-hover: rgba(255, 187, 0, 0.12);
+  --color-surface-hover: rgba(0, 255, 34, 0.12);
 
   /* Sky/Pale backgrounds */
   --color-sky-pale: #1E2D3D;
@@ -572,7 +575,7 @@ textarea:focus-visible,
 }
 
 .ui-nav-item-active {
-  background: color-mix(in srgb, var(--color-sky) 24%, #d48001);
+  background: color-mix(in srgb, var(--color-sky) 24%,var(--color-active-button));
   color: var(--color-text-primary);
   box-shadow: var(--shadow-xs);
 }
