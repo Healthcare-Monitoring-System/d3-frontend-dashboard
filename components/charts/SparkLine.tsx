@@ -20,11 +20,11 @@ export interface SparkLineProps {
 
 export const SparkLine = React.memo<SparkLineProps>(({
   data,
-  width = 120,
-  height = 40,
+  width = 290,
+  height = 80,
   color = 'var(--color-navy)',
   showDots = false,
-  strokeWidth = 2,
+  strokeWidth = 1,
   className,
 }) => {
   if (!data || data.length === 0) {

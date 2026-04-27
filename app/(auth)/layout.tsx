@@ -13,15 +13,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         background: 'linear-gradient(151deg, var(--color-auth-gradient-1) 0%, var(--color-auth-gradient-2) 35%, var(--color-auth-gradient-3) 65%, var(--color-auth-gradient-4) 100%)',
       }}
     >
-      {/* Radial gradient overlay */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0"
-        aria-hidden
-        style={{
-          background:
-            'radial-gradient(50% 50% at 34% 37%, rgba(var(--color-sky-dark-rgb, 143, 184, 217), 0.3) 0%, transparent 55%), radial-gradient(50% 50% at 66% 63%, rgba(var(--color-sky-rgb, 185, 212, 238), 0.45) 0%, transparent 60%)',
-        }}
-      />
+      {/* Ambient background bubbles */}
+      <div className="ui-bg-bubble ui-bg-bubble-1" aria-hidden="true" />
+      <div className="ui-bg-bubble ui-bg-bubble-2" aria-hidden="true" />
+      <div className="ui-bg-bubble ui-bg-bubble-3" aria-hidden="true" />
 
       {/* Frosted nav */}
       <nav className="ui-shell-topbar relative z-10 flex min-h-[62px] items-center justify-between px-4 sm:px-6 lg:px-8">

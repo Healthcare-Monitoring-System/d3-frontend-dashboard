@@ -42,6 +42,10 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
+        {/* Ambient background bubbles */}
+        <div className="ui-bg-bubble ui-bg-bubble-1" aria-hidden="true" />
+        <div className="ui-bg-bubble ui-bg-bubble-2" aria-hidden="true" />
+        <div className="ui-bg-bubble ui-bg-bubble-3" aria-hidden="true" />
         <a href="#main-content" className="skip-nav">
           Skip to main content
         </a>

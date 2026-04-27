@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { VitalsGrid } from '@/components/medical/VitalsGrid';
 import type { VitalData } from '@/components/medical/VitalsGrid';
-import { SparkLine } from '@/components/charts/SparkLine';
+import { VitalSparkCard } from '@/components/charts/VitalSparkCard';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
@@ -84,24 +84,19 @@ export default function PatientDashboardPage() {
       <DashboardShell title="My Dashboard">
         <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section aria-labelledby="patient-overview-title" className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
-            <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="flex items-start gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-navy to-sky-dark text-lg font-bold font-heading text-on-brand shadow-md">
-                  {getInitials(patient.name)}
-                </div>
-                <div className="max-w-2xl space-y-2">
-                  <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Personal overview</p>
-                  <div className="space-y-2">
-                    <h1 id="patient-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">
-                      Hello, {patient.name.split(' ')[0]}
-                    </h1>
-                    <p className="max-w-xl text-sm leading-6 text-text-secondary lg:text-base">
-                      Track your live vitals, review your daily summary, and keep your care team and devices in view.
-                    </p>
-                  </div>
-                </div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="max-w-2xl space-y-2">
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-text-secondary">Personal overview</p>
+                <h1 id="patient-overview-title" className="text-[1.75rem] sm:text-3xl font-heading font-bold tracking-tight text-text-primary lg:text-4xl">
+                  Hello, {patient.name.split(' ')[0]}
+                </h1>
+                <p className="max-w-xl text-sm leading-6 text-text-secondary lg:text-base">
+                  Track your live vitals, review your daily summary, and keep your care team and devices in view.
+                </p>
               </div>
-
+              <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md">
+                {getInitials(patient.name)}
+              </div>
             </div>
           </section>
 
@@ -133,18 +128,7 @@ export default function PatientDashboardPage() {
                   { label: 'SpO2', data: spo2SparkData, color: 'var(--color-chart-secondary)', unit: '%', decimals: 0 },
                   { label: 'Temperature', data: tempSparkData, color: 'var(--color-chart-tertiary)', unit: '°C', decimals: 1 },
                 ].map(({ label, data, color, unit, decimals }) => (
-                  <div key={label} className="rounded-xl border border-card-border bg-surface px-4 py-4 shadow-xs">
-                    <div className="mb-3 space-y-1">
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary">{label}</p>
-                      <p className="text-xs text-text-muted">
-                        Min <span className="font-semibold text-text-primary">{Math.min(...data).toFixed(decimals)}</span>
-                        {' '}/ Max <span className="font-semibold text-text-primary">{Math.max(...data).toFixed(decimals)}</span> {unit}
-                      </p>
-                    </div>
-                    <div className="flex justify-center rounded-lg bg-surface-muted/70 px-2 py-3">
-                      <SparkLine data={data} color={color} width={180} height={60} strokeWidth={2} />
-                    </div>
-                  </div>
+                  <VitalSparkCard key={label} label={label} data={data} color={color} unit={unit} decimals={decimals} />
                 ))}
               </div>
           </Card>
