@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
@@ -53,63 +53,108 @@ function AnimatedNumber({
   );
 }
 
-/* ─── Alert bubble types ─── */
+/* ─── Alert pill types ─── */
 type AlertType = 'critical' | 'warning';
 interface AlertDef {
   label: string;
   sub: string;
   type: AlertType;
-  /* Tailwind position classes – spread all around the card */
+  /** Tailwind absolute position classes relative to the card wrapper */
   pos: string;
-  cycle: number;   // ms between appearances
-  delay: number;   // initial delay ms
+  cycle: number;
+  delay: number;
+  /** Direction vector for drift animation  (random feel per slot) */
+  drift: { ax: string; ay: string; ar: string };
 }
 
 const ALERTS: AlertDef[] = [
-  // top-left
-  { label: 'Critical Alert', sub: 'HR 131 bpm',   type: 'critical', pos: '-top-12 -left-56', cycle: 5000, delay: 500 },
-  // top-right
-  { label: 'Critical Alert', sub: 'Temp 38.9 °C', type: 'critical', pos: '-top-12 -right-56', cycle: 6200, delay: 2200 },
-  // mid-left
-  { label: 'Warning',        sub: 'SpO₂ 93 %',    type: 'warning',  pos: 'top-1/3 -left-60',  cycle: 7000, delay: 3800 },
-  // mid-right
-  { label: 'Warning',        sub: 'Irregular HR',  type: 'warning',  pos: 'top-1/3 -right-60', cycle: 5500, delay: 1500 },
-  // bottom-left
-  { label: 'Warning',        sub: 'BP 145/92',     type: 'warning',  pos: 'bottom-4 -left-56', cycle: 8000, delay: 4500 },
-  // bottom-right
-  { label: 'Critical Alert', sub: 'RR 28 /min',    type: 'critical', pos: 'bottom-4 -right-56', cycle: 6800, delay: 6000 },
+  {
+    label: 'Critical Alert', sub: 'HR 131 bpm', type: 'critical',
+    pos: '-top-14 -left-4 lg:-left-52',
+    cycle: 5000, delay: 400,
+    drift: { ax: '-14px', ay: '16px', ar: '-4deg' },
+  },
+  {
+    label: 'Critical Alert', sub: 'Temp 38.9 °C', type: 'critical',
+    pos: '-top-14 -right-4 lg:-right-52',
+    cycle: 6200, delay: 2000,
+    drift: { ax: '14px', ay: '16px', ar: '4deg' },
+  },
+  {
+    label: 'Warning', sub: 'SpO₂ 93 %', type: 'warning',
+    pos: 'top-1/3 -left-4 lg:-left-60',
+    cycle: 7200, delay: 3600,
+    drift: { ax: '-20px', ay: '8px', ar: '3deg' },
+  },
+  {
+    label: 'Warning', sub: 'Irregular HR', type: 'warning',
+    pos: 'top-1/3 -right-4 lg:-right-60',
+    cycle: 5800, delay: 1400,
+    drift: { ax: '20px', ay: '8px', ar: '-3deg' },
+  },
+  {
+    label: 'Warning', sub: 'BP 145/92', type: 'warning',
+    pos: 'bottom-8 -left-4 lg:-left-56',
+    cycle: 8200, delay: 5200,
+    drift: { ax: '-12px', ay: '-16px', ar: '5deg' },
+  },
+  {
+    label: 'Critical Alert', sub: 'RR 28 /min', type: 'critical',
+    pos: 'bottom-8 -right-4 lg:-right-56',
+    cycle: 6800, delay: 6600,
+    drift: { ax: '12px', ay: '-16px', ar: '-5deg' },
+  },
 ];
 
-function AlertPill({ label, sub, type, pos, cycle, delay }: AlertDef) {
-  const [visible, setVisible] = useState(false);
-  const SHOW_MS = 2600;
+type PillState = 'hidden' | 'entering' | 'visible' | 'leaving';
+
+function AlertPill({ label, sub, type, pos, cycle, delay, drift }: AlertDef) {
+  const [state, setState] = useState<PillState>('hidden');
+  const SHOW_MS = 2800;
+  const ENTER_MS = 550;
+  const LEAVE_MS = 450;
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
-    const show = () => {
-      setVisible(true);
-      setTimeout(() => setVisible(false), SHOW_MS);
+
+    const run = () => {
+      setState('entering');
+      setTimeout(() => setState('visible'), ENTER_MS);
+      setTimeout(() => {
+        setState('leaving');
+        setTimeout(() => setState('hidden'), LEAVE_MS);
+      }, ENTER_MS + SHOW_MS);
     };
+
     const t = setTimeout(() => {
-      show();
-      interval = setInterval(show, cycle);
+      run();
+      interval = setInterval(run, cycle);
     }, delay);
-    return () => {
-      clearTimeout(t);
-      clearInterval(interval);
-    };
+
+    return () => { clearTimeout(t); clearInterval(interval); };
   }, [cycle, delay]);
 
   const isCrit = type === 'critical';
 
+  /* CSS vars power the keyframe drift direction */
+  const cssVars: CSSProperties = {
+    '--ax': drift.ax,
+    '--ay': drift.ay,
+    '--ar': drift.ar,
+  } as CSSProperties;
+
+  const animClass =
+    state === 'entering' ? 'lp-alert-entering' :
+    state === 'leaving'  ? 'lp-alert-leaving'  : '';
+
+  if (state === 'hidden') return null;
+
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute ${pos} z-20 hidden lg:flex transition-all duration-500 ease-out ${
-        visible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-4 scale-95'
-      }`}
+      style={cssVars}
+      className={`pointer-events-none absolute ${pos} z-20 ${animClass}`}
     >
-      {/* pill */}
       <div
         className={`flex items-center gap-2.5 rounded-2xl shadow-xl backdrop-blur-md border px-3.5 py-2.5 whitespace-nowrap ${
           isCrit
@@ -118,15 +163,10 @@ function AlertPill({ label, sub, type, pos, cycle, delay }: AlertDef) {
         }`}
       >
         {/* coloured left accent bar */}
-        <span
-          className={`block h-8 w-1 rounded-full shrink-0 ${isCrit ? 'bg-critical' : 'bg-warning'}`}
-        />
+        <span className={`block h-8 w-1 rounded-full shrink-0 ${isCrit ? 'bg-critical' : 'bg-warning'}`} />
+
         {/* icon */}
-        <div
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
-            isCrit ? 'bg-critical/15' : 'bg-warning/15'
-          }`}
-        >
+        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${isCrit ? 'bg-critical/15' : 'bg-warning/15'}`}>
           {isCrit ? (
             <svg className="h-4 w-4 text-critical" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -139,6 +179,7 @@ function AlertPill({ label, sub, type, pos, cycle, delay }: AlertDef) {
             </svg>
           )}
         </div>
+
         {/* text */}
         <div>
           <p className={`text-xs font-bold leading-none mb-0.5 ${isCrit ? 'text-critical' : 'text-warning'}`}>
@@ -164,17 +205,21 @@ function LiveVitalsCard() {
   }, []);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-card-border bg-card-bg p-5 shadow-xl backdrop-blur-sm lp-float" style={{ minWidth: 280 }}>
+    <div
+      className="relative overflow-hidden rounded-2xl border border-card-border bg-card-bg p-5 shadow-xl backdrop-blur-sm lp-float"
+      style={{ minWidth: 280 }}
+    >
       {/* header */}
       <div className="mb-4 flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-widest text-text-muted">
           Patient P001 — Live
         </span>
         <span className="flex items-center gap-1.5 rounded-full bg-normal-bg px-2.5 py-1 text-xs font-semibold text-normal">
-          <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-normal" />
+          <span className="lp-heartbeat inline-block h-2 w-2 rounded-full bg-normal" />
           Live
         </span>
       </div>
+
       {/* ECG */}
       <div className="mb-4 overflow-hidden rounded-xl" style={{ background: 'var(--color-surface-muted)' }}>
         <svg viewBox="0 0 400 60" className="h-14 w-full" fill="none" aria-hidden="true">
@@ -188,6 +233,7 @@ function LiveVitalsCard() {
           />
         </svg>
       </div>
+
       {/* readings */}
       <div className="grid grid-cols-3 gap-3">
         {[
@@ -207,14 +253,13 @@ function LiveVitalsCard() {
 }
 
 /* ══════════════════════════════════════════════════
-   MAIN PAGE  — hero only, full viewport, no scroll
+   MAIN PAGE — hero only, full viewport, no scroll
 ══════════════════════════════════════════════════ */
 export default function LandingPage() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
   const [navScrolled, setNavScrolled] = useState(false);
 
-  /* authenticated users skip landing and go straight to their dashboard */
   useEffect(() => {
     if (isAuthenticated && user) {
       router.replace(ROLE_HOME[user.role] ?? '/login');
@@ -234,7 +279,7 @@ export default function LandingPage() {
       className="relative flex h-screen max-h-screen flex-col overflow-hidden"
       style={{ background: 'var(--background)', color: 'var(--foreground)' }}
     >
-      {/* ── ambient bubbles ── */}
+      {/* ambient bubbles */}
       <div className="ui-bg-bubble ui-bg-bubble-1" aria-hidden="true" />
       <div className="ui-bg-bubble ui-bg-bubble-2" aria-hidden="true" />
       <div className="ui-bg-bubble ui-bg-bubble-3" aria-hidden="true" />
@@ -246,7 +291,7 @@ export default function LandingPage() {
       >
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
           {/* logo */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 lp-eyebrow">
             <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-navy shadow-md">
               <svg className="h-5 w-5 text-on-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -259,8 +304,11 @@ export default function LandingPage() {
             </span>
           </div>
 
-          {/* right actions */}
-          <div className="flex items-center gap-3">
+          {/* right actions — slide in from right */}
+          <div
+            className="flex items-center gap-3"
+            style={{ animation: 'lp-fade-up 0.55s ease 0.15s both' }}
+          >
             <ThemeToggle />
             <Link
               href="/login"
@@ -278,32 +326,42 @@ export default function LandingPage() {
         </nav>
       </header>
 
-      {/* ══════════ HERO (fills remaining height) ══════════ */}
+      {/* ══════════ HERO ══════════ */}
       <section className="relative z-10 flex flex-1 items-center px-6 lg:px-10">
         <div className="mx-auto w-full max-w-7xl">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
 
             {/* LEFT — copy */}
-            <div className="space-y-7">
-              {/* eyebrow */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-card-border bg-card-bg px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-text-secondary shadow-xs backdrop-blur-sm">
-                <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-normal" />
+            <div className="space-y-6">
+
+              {/* eyebrow badge — slides in from left */}
+              <div className="lp-eyebrow inline-flex items-center gap-2 rounded-full border border-card-border bg-card-bg px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-text-secondary shadow-xs backdrop-blur-sm">
+                <span className="lp-heartbeat inline-block h-2 w-2 rounded-full bg-normal" />
                 Healthcare Monitoring Platform
               </div>
 
-              {/* headline */}
-              <h1 className="text-4xl font-bold leading-tight tracking-tight text-text-primary sm:text-5xl lg:text-[3.4rem]">
-                Real-time care.<br />
-                <span className="lp-shimmer-text">One unified view.</span>
+              {/* headline — each word animates in */}
+              <h1 className="text-4xl font-bold leading-tight tracking-tight text-text-primary sm:text-5xl lg:text-[3.25rem]">
+                {['Real-time', 'care.'].map((w, i) => (
+                  <span
+                    key={w}
+                    className="lp-word mr-3"
+                    style={{ animationDelay: `${0.1 + i * 0.12}s` }}
+                  >{w}</span>
+                ))}
+                <br />
+                <span className="lp-shimmer-text" style={{ animation: 'lp-shimmer 3.5s linear 0.6s infinite, lp-fade-up 0.5s ease 0.5s both' }}>
+                  One unified view.
+                </span>
               </h1>
 
               {/* sub */}
-              <p className="max-w-lg text-base leading-relaxed text-text-secondary lg:text-lg">
+              <p className="lp-sub max-w-lg text-base leading-relaxed text-text-secondary lg:text-lg">
                 MediCare streams live vitals from IoT devices directly to your clinical workspace — heart rate, SpO₂, temperature — with instant threshold alerts and role-based dashboards built for every member of the care team.
               </p>
 
               {/* CTA */}
-              <div className="flex flex-wrap gap-3">
+              <div className="lp-cta flex flex-wrap gap-3">
                 <Link
                   href="/login"
                   className="inline-flex items-center gap-2 rounded-xl bg-navy px-6 py-3 text-sm font-semibold text-on-brand shadow-md transition-all hover:opacity-90 hover:shadow-lg hover:-translate-y-0.5"
@@ -316,11 +374,11 @@ export default function LandingPage() {
               </div>
 
               {/* trust badges */}
-              <div className="flex flex-wrap gap-5 pt-1">
+              <div className="lp-badges flex flex-wrap gap-5">
                 {[
-                  { label: '< 2s Alert Latency' },
-                  { label: 'Role-Based Access' },
-                  { label: 'IoT Device Ready' },
+                  { icon: '⚡', label: '< 2s Alert Latency' },
+                  { icon: '🔒', label: 'Role-Based Access' },
+                  { icon: '📡', label: 'IoT Device Ready' },
                 ].map((b) => (
                   <span key={b.label} className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
                     <span>{b.icon}</span> {b.label}
@@ -328,14 +386,14 @@ export default function LandingPage() {
                 ))}
               </div>
 
-              {/* mini stats */}
-              <div className="flex flex-wrap gap-6 border-t border-card-border pt-6">
+              {/* mini stats — each bounces gently */}
+              <div className="lp-stats flex flex-wrap gap-6 border-t border-card-border pt-5">
                 {[
                   { value: 10000, suffix: '+', label: 'Patients Monitored', color: 'text-navy' },
-                  { value: 99,    suffix: '.9%', label: 'Uptime',            color: 'text-normal' },
-                  { value: 3,     suffix: '',    label: 'Role Dashboards',   color: 'text-warning' },
-                ].map((s) => (
-                  <div key={s.label}>
+                  { value: 99, suffix: '.9%', label: 'Uptime', color: 'text-normal' },
+                  { value: 3, suffix: '', label: 'Role Dashboards', color: 'text-warning' },
+                ].map((s, i) => (
+                  <div key={s.label} className="lp-stat" style={{ animationDelay: `${i * 0.4}s` }}>
                     <div className={`text-2xl font-bold tracking-tight ${s.color}`}>
                       <AnimatedNumber target={s.value} suffix={s.suffix} />
                     </div>
@@ -345,7 +403,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* RIGHT — live vitals + orbiting alert pills */}
+            {/* RIGHT — live vitals + random alert pills */}
             <div className="relative flex justify-center lg:justify-end">
               {/* glow */}
               <div
@@ -354,8 +412,7 @@ export default function LandingPage() {
                 aria-hidden="true"
               />
 
-              {/* vitals card with all alert pills positioned relative to it */}
-              <div className="relative">
+              <div className="relative" style={{ animation: 'lp-fade-up 0.7s ease 0.3s both' }}>
                 {ALERTS.map((a) => (
                   <AlertPill key={a.pos} {...a} />
                 ))}
@@ -369,3 +426,4 @@ export default function LandingPage() {
     </div>
   );
 }
+
