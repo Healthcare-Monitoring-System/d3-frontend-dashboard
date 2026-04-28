@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const PUBLIC_PATHS = ['/login', '/forgot-password'];
+const PUBLIC_PATHS = ['/login', '/forgot-password', '/'];
 const ROLE_HOME: Record<string, string> = {
   doctor: '/doctor/dashboard',
   patient: '/patient/dashboard',
@@ -37,14 +37,8 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Authenticated user trying to access auth pages → redirect to their dashboard
+  // Authenticated user trying to access auth pages or landing root → redirect to their dashboard
   if (isAuthenticated && isPublicPath) {
-    const home = (role && ROLE_HOME[role]) ?? '/login';
-    return NextResponse.redirect(new URL(home, request.url));
-  }
-
-  // Root redirect for authenticated users
-  if (isAuthenticated && pathname === '/') {
     const home = (role && ROLE_HOME[role]) ?? '/login';
     return NextResponse.redirect(new URL(home, request.url));
   }
