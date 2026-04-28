@@ -318,9 +318,9 @@ export default function LandingPage() {
               {/* trust badges */}
               <div className="flex flex-wrap gap-5 pt-1">
                 {[
-                  { icon: '⚡', label: '< 2s Alert Latency' },
-                  { icon: '🔒', label: 'Role-Based Access' },
-                  { icon: '📡', label: 'IoT Device Ready' },
+                  { label: '< 2s Alert Latency' },
+                  { label: 'Role-Based Access' },
+                  { label: 'IoT Device Ready' },
                 ].map((b) => (
                   <span key={b.label} className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
                     <span>{b.icon}</span> {b.label}
