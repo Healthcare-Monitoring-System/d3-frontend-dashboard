@@ -80,3 +80,39 @@ export const mockForgotPassword = async (email: string): Promise<void> => {
   }
   // In production this would send an email; mock just resolves
 };
+
+/**
+ * Payload for PATCH /api/users/:id
+ * In production: send as multipart/form-data (avatar file) or JSON (base64 data URL).
+ * Fields are optional — only provided fields are updated.
+ */
+export interface UpdateProfilePayload {
+  name?: string;
+  email?: string;
+  /** Base64 data URL (e.g. "data:image/jpeg;base64,...") or null to remove the photo */
+  avatar?: string | null;
+}
+
+/**
+ * Simulates PATCH /api/users/:id
+ * Updates the in-memory user record and returns the updated user.
+ * Real implementation: replace with fetch('/api/users/:id', { method: 'PATCH', body: ... })
+ */
+export const mockUpdateProfile = async (
+  userId: string,
+  payload: UpdateProfilePayload
+): Promise<User> => {
+  await delay(600);
+
+  const entry = Object.values(MOCK_USERS).find((u) => u.id === userId);
+  if (!entry) throw new Error('User not found');
+
+  if (payload.name !== undefined) entry.name = payload.name;
+  if (payload.email !== undefined) entry.email = payload.email;
+  if (payload.avatar !== undefined) {
+    entry.avatar = payload.avatar ?? undefined;
+  }
+
+  const { password: _pw, ...user } = entry;
+  return user;
+};

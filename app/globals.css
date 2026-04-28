@@ -10,7 +10,7 @@
   --color-active-button: #6cd0ff; /* used for active nav item and auth tab */
   
   --color-sky: rgb(188, 216, 243);
-  --color-sky-dark: #00a6f4; /* alert volume slider */
+  --color-sky-dark: #1b6a8f; /* alert volume slider */
   --color-sky-light: #D8EAF7;
   --color-sky-pale: #EEF6FC;
   
@@ -173,7 +173,7 @@
   --color-sky-dark: #c2bbff; /* alert volume slider */
   --color-active-button: #1601d4; /* used for active nav item and auth tab */
 
-  --color-card-bg: #03001f;
+  --color-card-bg: #1b2535;
   --color-card-border: rgba(148, 163, 184, 0.18);
   --background: linear-gradient(180deg, #0F1724 0%, #131D2A 100%);
   --foreground: #E8ECF4;

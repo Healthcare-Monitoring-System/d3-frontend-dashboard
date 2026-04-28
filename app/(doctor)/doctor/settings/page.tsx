@@ -11,14 +11,17 @@ import { useToast } from '@/components/notifications/ToastProvider';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useThemeStore } from '@/lib/stores/themeStore';
 import { playTestSound } from '@/lib/utils/sound';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
+import { mockUpdateProfile } from '@/lib/api/mock/mockApi';
 
 export default function DoctorSettingsPage() {
-  const { user } = useAuthStore();
+  const { user, setUser } = useAuthStore();
   const { theme, setTheme } = useThemeStore();
   const toast = useToast();
 
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
+  const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
   const [isSaving, setIsSaving] = useState(false);
 
   const [criticalAlerts, setCriticalAlerts] = useState(true);
@@ -27,13 +30,23 @@ export default function DoctorSettingsPage() {
   const [soundAlerts, setSoundAlerts] = useState(true);
   const [volume, setVolume] = useState(75);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) return;
     setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      const updated = await mockUpdateProfile(user.id, {
+        name,
+        email,
+        avatar: avatar ?? null,
+      });
+      setUser(updated);
       toast.success('Settings saved', 'Your doctor settings were updated successfully.');
-    }, 400);
+    } catch {
+      toast.error('Save failed', 'Could not update your profile. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -47,6 +60,12 @@ export default function DoctorSettingsPage() {
               description="Standardize the doctor profile details shown across dashboard, patient records, and reports."
             />
             <form onSubmit={handleSave} className="space-y-5">
+              <AvatarUpload
+                value={avatar}
+                name={name || user?.name || 'Dr'}
+                onChange={setAvatar}
+              />
+              <div className="border-t border-card-border" />
               <div className="grid gap-4 md:grid-cols-2">
                 <Input
                   id="doc-name"

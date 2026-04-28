@@ -11,27 +11,40 @@ import { useToast } from '@/components/notifications/ToastProvider';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useThemeStore } from '@/lib/stores/themeStore';
 import { playTestSound } from '@/lib/utils/sound';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
+import { mockUpdateProfile } from '@/lib/api/mock/mockApi';
 
 export default function PatientSettingsPage() {
-  const { user } = useAuthStore();
+  const { user, setUser } = useAuthStore();
   const { theme, setTheme } = useThemeStore();
   const toast = useToast();
 
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('+1 234 567 8900');
+  const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
   const [emailNotifs, setEmailNotifs] = useState(true);
   const [soundAlerts, setSoundAlerts] = useState(true);
   const [volume, setVolume] = useState(75);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) return;
     setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      const updated = await mockUpdateProfile(user.id, {
+        name,
+        email,
+        avatar: avatar ?? null,
+      });
+      setUser(updated);
       toast.success('Settings saved', 'Your patient profile changes were saved successfully.');
-    }, 400);
+    } catch {
+      toast.error('Save failed', 'Could not update your profile. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -45,6 +58,12 @@ export default function PatientSettingsPage() {
               description="Keep your contact details current so updates and care notifications reach you reliably."
             />
             <form onSubmit={handleSave} className="space-y-5">
+              <AvatarUpload
+                value={avatar}
+                name={name || user?.name || ''}
+                onChange={setAvatar}
+              />
+              <div className="border-t border-card-border" />
               <div className="grid gap-4 md:grid-cols-2">
                 <Input
                   id="settings-name"
