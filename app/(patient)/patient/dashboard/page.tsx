@@ -94,8 +94,11 @@ export default function PatientDashboardPage() {
                   Track your live vitals, review your daily summary, and keep your care team and devices in view.
                 </p>
               </div>
-              <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md">
-                {getInitials(patient.name)}
+              <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md overflow-hidden">
+                {user?.avatar
+                  ? <img src={user.avatar} alt={patient.name} className="h-full w-full object-cover" />
+                  : getInitials(patient.name)
+                }
               </div>
             </div>
           </section>

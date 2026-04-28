@@ -167,8 +167,11 @@ export default function DoctorDashboardPage() {
                   Prioritize urgent patients, review live alerts, and keep the entire ward visible from one clinical workspace.
                 </p>
               </div>
-              <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md">
-                {getInitials(user?.name ?? 'Dr')}
+              <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md overflow-hidden">
+                {user?.avatar
+                  ? <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                  : getInitials(user?.name ?? 'Dr')
+                }
               </div>
             </div>
           </section>

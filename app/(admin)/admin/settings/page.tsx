@@ -9,6 +9,9 @@ import { Input } from '@/components/ui/Input';
 import { useToast } from '@/components/notifications/ToastProvider';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { VITAL_THRESHOLDS } from '@/lib/types/vital';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
+import { useAuthStore } from '@/lib/stores/authStore';
+import { mockUpdateProfile } from '@/lib/api/mock/mockApi';
 
 const DEFAULT_THRESHOLDS = {
   hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
@@ -20,11 +23,37 @@ const DEFAULT_THRESHOLDS = {
 };
 
 export default function AdminSettingsPage() {
+  const { user, setUser } = useAuthStore();
   const toast = useToast();
+
+  const [adminName, setAdminName] = useState(user?.name ?? '');
+  const [adminEmail, setAdminEmail] = useState(user?.email ?? '');
+  const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
+  const [isProfileSaving, setIsProfileSaving] = useState(false);
+
   const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
   const [timezone, setTimezone] = useState('UTC');
   const [retention, setRetention] = useState(90);
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleProfileSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setIsProfileSaving(true);
+    try {
+      const updated = await mockUpdateProfile(user.id, {
+        name: adminName,
+        email: adminEmail,
+        avatar: avatar ?? null,
+      });
+      setUser(updated);
+      toast.success('Profile saved', 'Your administrator profile was updated successfully.');
+    } catch {
+      toast.error('Save failed', 'Could not update your profile. Please try again.');
+    } finally {
+      setIsProfileSaving(false);
+    }
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,6 +71,46 @@ export default function AdminSettingsPage() {
     <RoleLayout allowedRole="admin">
       <DashboardShell title="System Settings">
         <div className="mx-auto max-w-3xl space-y-6">
+          {/* Administrator profile */}
+          <Card>
+            <CardHeader
+              title="Administrator Profile"
+              description="Your display name and email appear in audit logs and system notifications."
+            />
+            <form onSubmit={handleProfileSave} className="space-y-5">
+              <AvatarUpload
+                value={avatar}
+                name={adminName || user?.name || 'Ad'}
+                onChange={setAvatar}
+              />
+              <div className="border-t border-card-border" />
+              <div className="grid gap-4 md:grid-cols-2">
+                <Input
+                  id="admin-name"
+                  value={adminName}
+                  onChange={(e) => setAdminName(e.target.value)}
+                  label="Full Name"
+                  helperText="Shown in audit logs and system reports."
+                  fullWidth
+                />
+                <Input
+                  id="admin-email"
+                  type="email"
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
+                  label="Email Address"
+                  helperText="Used for system alerts and account recovery."
+                  fullWidth
+                />
+              </div>
+              <CardFooter className="flex justify-end">
+                <Button type="submit" variant="primary" isLoading={isProfileSaving} aria-busy={isProfileSaving}>
+                  Save Profile
+                </Button>
+              </CardFooter>
+            </form>
+          </Card>
+
           <Card>
             <CardHeader
               title="Alert Thresholds"
