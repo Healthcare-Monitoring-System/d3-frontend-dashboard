@@ -14,6 +14,8 @@ import { LiveIndicator } from '@/components/layout/LiveIndicator';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { useSocketStore } from '@/lib/stores/socketStore';
 import { SidebarHexCanvas } from '@/components/layout/SidebarHexCanvas';
+import { useAuthStore } from '@/lib/stores/authStore';
+import { getInitials } from '@/lib/utils/getInitials';
 
 
 export interface NavItem {
@@ -119,6 +121,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   const pathname = usePathname();
   const navItems = roleNavigation[role];
   const { isConnected } = useSocketStore();
+  const { user } = useAuthStore();
+  const displayAvatar = user?.avatar;
 
   return (
       <aside
@@ -264,8 +268,11 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           {/* User info card */}
           {userName && (
             <div className="flex items-center gap-3 px-3 py-3 rounded-xl border border-card-border bg-surface/70 backdrop-blur-sm shadow-xs">
-              <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center shrink-0">
-                <span className="text-navy font-bold text-sm">{userName.charAt(0).toUpperCase()}</span>
+              <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center shrink-0 overflow-hidden">
+                {displayAvatar
+                  ? <img src={displayAvatar} alt={userName ?? ''} className="w-full h-full object-cover" />
+                  : <span className="text-navy font-bold text-sm">{getInitials(userName ?? '?')}</span>
+                }
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-text-primary truncate">{userName}</p>
