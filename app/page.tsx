@@ -294,7 +294,7 @@ function LiveVitalsCard() {
           <path
             className="lp-ecg-path"
             d="M0,24 L50,24 L60,24 L68,8 L74,40 L80,4 L86,44 L92,24 L120,24 L145,24 L155,24 L163,14 L169,34 L175,10 L181,38 L187,24 L215,24 L240,24 L250,24 L258,15 L264,33 L270,11 L276,37 L282,24 L310,24 L360,24"
-            stroke="var(--color-navy)"
+            stroke="var(--color-ecg)"
             strokeWidth="1.75"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -666,7 +666,7 @@ export default function LandingPage() {
                 <FeatureItem
                   delay={0.35}
                   icon={
-                    <svg className="h-4 w-4" style={{ color: 'var(--color-navy)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4" style={{ color: 'var(--color-ico)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                   }
@@ -676,7 +676,7 @@ export default function LandingPage() {
                 <FeatureItem
                   delay={0.42}
                   icon={
-                    <svg className="h-4 w-4" style={{ color: 'var(--color-navy)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4" style={{ color: 'var(--color-ico)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
                   }
@@ -686,7 +686,7 @@ export default function LandingPage() {
                 <FeatureItem
                   delay={0.49}
                   icon={
-                    <svg className="h-4 w-4" style={{ color: 'var(--color-navy)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4" style={{ color: 'var(--color-ico)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
                     </svg>
                   }
