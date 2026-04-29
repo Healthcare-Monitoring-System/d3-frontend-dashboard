@@ -72,39 +72,39 @@ interface AlertDef {
 const ALERTS: AlertDef[] = [
   {
     label: 'Critical Alert', sub: 'HR 131 bpm', type: 'critical',
-    pos: '-top-12 -left-4 lg:-left-52',
+    pos: '-top-14 left-3',
     cycle: 5000, delay: 400,
-    drift: { ax: '-14px', ay: '16px', ar: '-4deg' },
+    drift: { ax: '-12px', ay: '14px', ar: '-4deg' },
   },
   {
     label: 'Critical Alert', sub: 'Temp 38.9 °C', type: 'critical',
-    pos: '-top-12 -right-4 lg:-right-52',
+    pos: '-top-14 right-3',
     cycle: 6200, delay: 2000,
-    drift: { ax: '14px', ay: '16px', ar: '4deg' },
+    drift: { ax: '12px', ay: '14px', ar: '4deg' },
   },
   {
     label: 'Warning', sub: 'SpO2 93 %', type: 'warning',
-    pos: 'top-1/3 -left-4 lg:-left-60',
+    pos: 'top-1/3 -left-4',
     cycle: 7200, delay: 3600,
-    drift: { ax: '-20px', ay: '8px', ar: '3deg' },
+    drift: { ax: '-16px', ay: '8px', ar: '3deg' },
   },
   {
     label: 'Warning', sub: 'Irregular HR', type: 'warning',
-    pos: 'top-1/3 -right-4 lg:-right-60',
+    pos: 'top-1/3 -right-4',
     cycle: 5800, delay: 1400,
-    drift: { ax: '20px', ay: '8px', ar: '-3deg' },
+    drift: { ax: '16px', ay: '8px', ar: '-3deg' },
   },
   {
     label: 'Warning', sub: 'BP 145/92', type: 'warning',
-    pos: 'bottom-8 -left-4 lg:-left-56',
+    pos: '-bottom-14 left-3',
     cycle: 8200, delay: 5200,
-    drift: { ax: '-12px', ay: '-16px', ar: '5deg' },
+    drift: { ax: '-12px', ay: '-14px', ar: '5deg' },
   },
   {
     label: 'Critical Alert', sub: 'RR 28 /min', type: 'critical',
-    pos: 'bottom-8 -right-4 lg:-right-56',
+    pos: '-bottom-14 right-3',
     cycle: 6800, delay: 6600,
-    drift: { ax: '12px', ay: '-16px', ar: '-5deg' },
+    drift: { ax: '12px', ay: '-14px', ar: '-5deg' },
   },
 ];
 
@@ -150,17 +150,7 @@ function AlertPill({ label, sub, type, pos, cycle, delay, drift }: AlertDef) {
       style={cssVars}
       className={`pointer-events-none absolute ${pos} z-20 ${animClass}`}
     >
-      <div
-        className="flex items-center gap-2.5 rounded-2xl border px-3 py-2 whitespace-nowrap shadow-lg backdrop-blur-md"
-        style={{
-          background: isCrit
-            ? 'color-mix(in srgb, var(--color-critical-bg) 92%, transparent)'
-            : 'color-mix(in srgb, var(--color-warning-bg) 92%, transparent)',
-          borderColor: isCrit
-            ? 'color-mix(in srgb, var(--color-critical) 22%, transparent)'
-            : 'color-mix(in srgb, var(--color-warning) 22%, transparent)',
-        }}
-      >
+      <div className={`flex items-center gap-2.5 rounded-2xl px-3 py-2 whitespace-nowrap backdrop-blur-md ${isCrit ? 'lp-pill-crit' : 'lp-pill-warn'}`}>
         <span
           className="block h-7 w-0.75 shrink-0 rounded-full"
           style={{ background: isCrit ? 'var(--color-critical)' : 'var(--color-warning)' }}
@@ -229,10 +219,8 @@ function LiveVitalsCard() {
 
   return (
     <div
-      className="lp-float relative flex flex-col overflow-hidden rounded-3xl border shadow-2xl"
+      className="lp-float lp-vitals-card relative flex flex-col overflow-hidden rounded-3xl border shadow-2xl"
       style={{
-        background: 'var(--color-card-bg)',
-        borderColor: 'var(--color-card-border)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         minWidth: 300,
@@ -475,6 +463,81 @@ export default function LandingPage() {
         }}
       />
 
+      {/* ── background decorative elements ── */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        {/* expanding rings */}
+        {[
+          { size: 320, top: '8%',  left: '2%',  dur: '7s',  delay: '0s'  },
+          { size: 260, top: '55%', left: '60%', dur: '9s',  delay: '-3s' },
+          { size: 200, top: '75%', left: '8%',  dur: '6s',  delay: '-5s' },
+        ].map(({ size, top, left, dur, delay }, i) => (
+          <div
+            key={i}
+            className="lp-bg-ring absolute rounded-full border"
+            style={{
+              width: size, height: size,
+              top, left,
+              borderColor: 'var(--color-navy)',
+              marginLeft: -size / 2, marginTop: -size / 2,
+              '--ring-dur': dur, '--ring-delay': delay,
+            } as React.CSSProperties}
+          />
+        ))}
+        {/* floating medical cross / plus marks */}
+        {[
+          { top: '12%', left: '18%',  dur: '9s',  delay: '0s',   size: 20 },
+          { top: '70%', left: '75%',  dur: '11s', delay: '-4s',  size: 16 },
+          { top: '35%', left: '88%',  dur: '8s',  delay: '-2s',  size: 18 },
+          { top: '82%', left: '38%',  dur: '10s', delay: '-6s',  size: 14 },
+          { top: '22%', left: '52%',  dur: '12s', delay: '-8s',  size: 12 },
+        ].map(({ top, left, dur, delay, size }, i) => (
+          <svg
+            key={i}
+            className="lp-bg-cross absolute"
+            style={{
+              top, left, width: size, height: size,
+              color: 'var(--color-navy)',
+              '--cross-dur': dur, '--cross-delay': delay,
+            } as React.CSSProperties}
+            viewBox="0 0 20 20" fill="currentColor"
+          >
+            <rect x="8" y="0" width="4" height="20" rx="1" />
+            <rect x="0" y="8" width="20" height="4" rx="1" />
+          </svg>
+        ))}
+        {/* pulsing dots */}
+        {[
+          { top: '48%', left: '5%',  dur: '4s', delay: '0s'   },
+          { top: '15%', left: '82%', dur: '5s', delay: '-2s'  },
+          { top: '88%', left: '55%', dur: '3s', delay: '-1s'  },
+        ].map(({ top, left, dur, delay }, i) => (
+          <div
+            key={i}
+            className="lp-bg-dot absolute h-2 w-2 rounded-full"
+            style={{
+              top, left,
+              background: 'var(--color-navy)',
+              '--dot-dur': dur, '--dot-delay': delay,
+            } as React.CSSProperties}
+          />
+        ))}
+        {/* slow wave lines */}
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            className="lp-bg-wave absolute h-px w-32 rounded-full"
+            style={{
+              top: i === 0 ? '30%' : '65%',
+              left: '-128px',
+              background: `linear-gradient(90deg, transparent, var(--color-navy), transparent)`,
+              opacity: 0.1,
+              '--wave-dur': i === 0 ? '14s' : '18s',
+              '--wave-delay': i === 0 ? '0s' : '-7s',
+            } as React.CSSProperties}
+          />
+        ))}
+      </div>
+
       {/* ═══════════ NAVBAR ═══════════ */}
       <header
         className={`relative z-50 shrink-0 transition-all duration-300 ${navScrolled ? 'lp-nav-scrolled' : ''}`}
@@ -542,9 +605,9 @@ export default function LandingPage() {
       </header>
 
       {/* ═══════════ HERO ═══════════ */}
-      <section className="relative z-10 flex flex-1 items-center overflow-hidden px-6 lg:px-10">
+      <section className="relative z-10 flex flex-1 items-center px-6 lg:px-10">
         <div className="mx-auto w-full max-w-7xl">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-20">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-10">
 
             {/* LEFT: copy */}
             <div className="flex flex-col gap-5">
@@ -638,18 +701,7 @@ export default function LandingPage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                   </Link>
-                  <Link
-                    href="/login"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold transition-colors"
-                    style={{ color: 'var(--color-text-secondary)' }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--color-navy)'; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--color-text-secondary)'; }}
-                  >
-                    View demo
-                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </Link>
+
                 </div>
 
                 {/* stats */}
@@ -675,7 +727,7 @@ export default function LandingPage() {
 
             {/* RIGHT: vitals card + alert pills */}
             <div
-              className="relative flex justify-center lg:justify-end"
+              className="relative flex items-center justify-center"
               style={{ animation: 'lp-fade-up 0.7s ease 0.3s both' }}
             >
               {/* glow */}
