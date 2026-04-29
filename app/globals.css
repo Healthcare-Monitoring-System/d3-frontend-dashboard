@@ -935,26 +935,42 @@ textarea:focus-visible,
    Landing Page — Animations & Styles
    ══════════════════════════════════════════════════════════ */
 
+/* ── Landing Page Color Variables ── */
+:root {
+  --lp-pill-crit-bg:     color-mix(in srgb, var(--color-critical-bg) 95%, transparent);
+  --lp-pill-crit-border: color-mix(in srgb, var(--color-critical) 22%, transparent);
+  --lp-pill-crit-shadow: rgba(220, 75, 75, 0.08);
+  --lp-pill-warn-bg:     color-mix(in srgb, var(--color-warning-bg) 95%, transparent);
+  --lp-pill-warn-border: color-mix(in srgb, var(--color-warning) 22%, transparent);
+  --lp-pill-warn-shadow: rgba(214, 146, 29, 0.08);
+  --lp-shimmer-a: var(--color-navy);
+  --lp-shimmer-b: color-mix(in srgb, var(--color-navy) 55%, #ffffff);
+  --lp-shimmer-c: color-mix(in srgb, var(--color-navy) 65%, #38bdf8);
+  --lp-icon-bg:   color-mix(in srgb, var(--color-navy) 12%, transparent);
+}
+.dark {
+  --lp-pill-crit-bg:     rgba(220, 75, 75, 0.18);
+  --lp-pill-crit-border: rgba(220, 75, 75, 0.38);
+  --lp-pill-crit-shadow: rgba(220, 75, 75, 0.22);
+  --lp-pill-warn-bg:     rgba(214, 146, 29, 0.18);
+  --lp-pill-warn-border: rgba(214, 146, 29, 0.38);
+  --lp-pill-warn-shadow: rgba(214, 146, 29, 0.22);
+  --lp-shimmer-a: #60c8ff;
+  --lp-shimmer-b: #ffffff;
+  --lp-shimmer-c: #a8e6ff;
+  --lp-icon-bg:   color-mix(in srgb, var(--color-navy) 18%, transparent);
+}
+
 /* ── Alert pill themed backgrounds (with dark mode fix) ── */
 .lp-pill-crit {
-  background: color-mix(in srgb, var(--color-critical-bg) 95%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-critical) 22%, transparent);
-  box-shadow: 0 8px 24px rgba(220, 75, 75, 0.08);
-}
-.dark .lp-pill-crit {
-  background: rgba(220, 75, 75, 0.18);
-  border-color: rgba(220, 75, 75, 0.38);
-  box-shadow: 0 8px 24px rgba(220, 75, 75, 0.22);
+  background: var(--lp-pill-crit-bg);
+  border: 1px solid var(--lp-pill-crit-border);
+  box-shadow: 0 8px 24px var(--lp-pill-crit-shadow);
 }
 .lp-pill-warn {
-  background: color-mix(in srgb, var(--color-warning-bg) 95%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-warning) 22%, transparent);
-  box-shadow: 0 8px 24px rgba(214, 146, 29, 0.08);
-}
-.dark .lp-pill-warn {
-  background: rgba(214, 146, 29, 0.18);
-  border-color: rgba(214, 146, 29, 0.38);
-  box-shadow: 0 8px 24px rgba(214, 146, 29, 0.22);
+  background: var(--lp-pill-warn-bg);
+  border: 1px solid var(--lp-pill-warn-border);
+  box-shadow: 0 8px 24px var(--lp-pill-warn-shadow);
 }
 
 /* ── Vitals card dark-mode boost ── */
@@ -967,6 +983,21 @@ textarea:focus-visible,
   border-color: rgba(148, 163, 184, 0.20);
   box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.55);
 }
+
+/* ── Vitals card internals ── */
+.lp-vc-header        { border-bottom: 1px solid var(--color-card-border); }
+.lp-vc-icon-wrap     { background: var(--lp-icon-bg); }
+.lp-vc-icon          { color: var(--color-navy); }
+.lp-vc-title         { color: var(--color-text-primary); }
+.lp-vc-subtitle      { color: var(--color-text-subtle); }
+.lp-vc-badge         { background: var(--color-normal-bg); color: var(--color-normal); }
+.lp-vc-dot           { background: var(--color-normal); }
+.lp-vc-footer        { background: var(--color-surface-muted); }
+.lp-vc-ecg-label     { color: var(--color-text-subtle); }
+.lp-vc-grid          { gap: 1px; background: var(--color-card-border); }
+.lp-vc-cell          { background: var(--color-card-bg); }
+.lp-vc-cell-label    { color: var(--color-text-subtle); }
+.lp-vc-cell-unit     { color: var(--color-text-muted); }
 
 /* ── Background decoration animations ── */
 @keyframes lp-bg-ring-expand {
@@ -1048,17 +1079,20 @@ textarea:focus-visible,
 .lp-shimmer-text {
   background: linear-gradient(
     90deg,
-    var(--color-navy) 0%,
-    color-mix(in srgb, var(--color-navy) 55%, #ffffff) 38%,
-    var(--color-navy) 52%,
-    color-mix(in srgb, var(--color-navy) 65%, #38bdf8) 78%,
-    var(--color-navy) 100%
+    var(--lp-shimmer-a) 0%,
+    var(--lp-shimmer-b) 38%,
+    var(--lp-shimmer-a) 52%,
+    var(--lp-shimmer-c) 78%,
+    var(--lp-shimmer-a) 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: lp-shimmer 4s linear infinite;
+}
+.dark .lp-shimmer-text {
+  animation-duration: 3.5s;
 }
 
 /* ── Vitals card float ── */

@@ -246,42 +246,38 @@ function LiveVitalsCard() {
     >
       {/* header */}
       <div
-        className="flex items-center justify-between px-5 py-3.5"
-        style={{ borderBottom: '1px solid var(--color-card-border)' }}
+        className="lp-vc-header flex items-center justify-between px-5 py-3.5"
       >
         <div className="flex items-center gap-2.5">
           <span
-            className="flex h-7 w-7 items-center justify-center rounded-xl"
-            style={{ background: 'color-mix(in srgb, var(--color-navy) 12%, transparent)' }}
+            className="lp-vc-icon-wrap flex h-7 w-7 items-center justify-center rounded-xl"
           >
-            <svg className="h-4 w-4" style={{ color: 'var(--color-navy)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="lp-vc-icon h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                 d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
           </span>
           <div>
-            <p className="text-xs font-semibold leading-none" style={{ color: 'var(--color-text-primary)' }}>
+            <p className="lp-vc-title text-xs font-semibold leading-none">
               Patient · P-001
             </p>
-            <p className="mt-0.5 text-[10px] leading-none" style={{ color: 'var(--color-text-subtle)' }}>
+            <p className="lp-vc-subtitle mt-0.5 text-[10px] leading-none">
               ICU Bed 4
             </p>
           </div>
         </div>
         <span
-          className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold"
-          style={{ background: 'var(--color-normal-bg)', color: 'var(--color-normal)' }}
+          className="lp-vc-badge flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold"
         >
-          <span className="lp-heartbeat inline-block h-1.5 w-1.5 rounded-full" style={{ background: 'var(--color-normal)' }} />
+          <span className="lp-vc-dot lp-heartbeat inline-block h-1.5 w-1.5 rounded-full" />
           Live
         </span>
       </div>
 
       {/* ECG trace */}
-      <div className="px-5 py-3" style={{ background: 'var(--color-surface-muted)' }}>
+      <div className="lp-vc-footer px-5 py-3">
         <p
-          className="mb-1.5 text-[9px] font-semibold uppercase tracking-widest"
-          style={{ color: 'var(--color-text-subtle)' }}
+          className="lp-vc-ecg-label mb-1.5 text-[9px] font-semibold uppercase tracking-widest"
         >
           ECG — Lead II
         </p>
@@ -307,10 +303,10 @@ function LiveVitalsCard() {
       </div>
 
       {/* vitals 2x2 grid */}
-      <div className="grid grid-cols-2" style={{ gap: '1px', background: 'var(--color-card-border)' }}>
+      <div className="lp-vc-grid grid grid-cols-2">
         {/* HR */}
-        <div className="flex flex-col gap-1 px-4 py-3.5" style={{ background: 'var(--color-card-bg)' }}>
-          <span className="text-[9px] font-semibold uppercase tracking-widest" style={{ color: 'var(--color-text-subtle)' }}>
+        <div className="lp-vc-cell flex flex-col gap-1 px-4 py-3.5">
+          <span className="lp-vc-cell-label text-[9px] font-semibold uppercase tracking-widest">
             Heart Rate
           </span>
           <div className="flex items-end gap-1">
@@ -320,7 +316,7 @@ function LiveVitalsCard() {
             >
               {hr}
             </span>
-            <span className="mb-0.5 text-[10px]" style={{ color: 'var(--color-text-muted)' }}>bpm</span>
+            <span className="lp-vc-cell-unit mb-0.5 text-[10px]">bpm</span>
           </div>
           <div className="h-1 w-full overflow-hidden rounded-full" style={{ background: 'var(--color-surface-muted)' }}>
             <div
@@ -331,8 +327,8 @@ function LiveVitalsCard() {
         </div>
 
         {/* SpO2 */}
-        <div className="flex flex-col gap-1 px-4 py-3.5" style={{ background: 'var(--color-card-bg)' }}>
-          <span className="text-[9px] font-semibold uppercase tracking-widest" style={{ color: 'var(--color-text-subtle)' }}>SpO2</span>
+        <div className="lp-vc-cell flex flex-col gap-1 px-4 py-3.5">
+          <span className="lp-vc-cell-label text-[9px] font-semibold uppercase tracking-widest">SpO2</span>
           <div className="flex items-center gap-2.5">
             <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
               <circle cx="32" cy="32" r={RADIUS} fill="none" stroke="var(--color-surface-muted)" strokeWidth="6" />
@@ -355,8 +351,8 @@ function LiveVitalsCard() {
         </div>
 
         {/* Temp */}
-        <div className="flex flex-col gap-1 px-4 py-3.5" style={{ background: 'var(--color-card-bg)' }}>
-          <span className="text-[9px] font-semibold uppercase tracking-widest" style={{ color: 'var(--color-text-subtle)' }}>Temperature</span>
+        <div className="lp-vc-cell flex flex-col gap-1 px-4 py-3.5">
+          <span className="lp-vc-cell-label text-[9px] font-semibold uppercase tracking-widest">Temperature</span>
           <div className="flex items-end gap-1">
             <span
               className={`text-2xl font-bold tabular-nums ${ticked ? 'lp-tick' : ''}`}
@@ -364,20 +360,19 @@ function LiveVitalsCard() {
             >
               {temp.toFixed(1)}
             </span>
-            <span className="mb-0.5 text-[10px]" style={{ color: 'var(--color-text-muted)' }}>°C</span>
+            <span className="lp-vc-cell-unit mb-0.5 text-[10px]">°C</span>
           </div>
           <span
-            className="inline-flex items-center gap-1 self-start rounded-full px-2 py-0.5 text-[9px] font-medium"
-            style={{ background: 'var(--color-normal-bg)', color: 'var(--color-normal)' }}
+            className="lp-vc-badge inline-flex items-center gap-1 self-start rounded-full px-2 py-0.5 text-[9px] font-medium"
           >
-            <span className="h-1 w-1 rounded-full" style={{ background: 'var(--color-normal)' }} />
+            <span className="lp-vc-dot h-1 w-1 rounded-full" />
             Normal
           </span>
         </div>
 
         {/* BP */}
-        <div className="flex flex-col gap-1 px-4 py-3.5" style={{ background: 'var(--color-card-bg)' }}>
-          <span className="text-[9px] font-semibold uppercase tracking-widest" style={{ color: 'var(--color-text-subtle)' }}>Blood Pressure</span>
+        <div className="lp-vc-cell flex flex-col gap-1 px-4 py-3.5">
+          <span className="lp-vc-cell-label text-[9px] font-semibold uppercase tracking-widest">Blood Pressure</span>
           <div className="flex items-end gap-1">
             <span
               className={`text-2xl font-bold tabular-nums ${ticked ? 'lp-tick' : ''}`}
@@ -386,19 +381,18 @@ function LiveVitalsCard() {
               {bp}
             </span>
           </div>
-          <span className="text-[9px]" style={{ color: 'var(--color-text-subtle)' }}>mmHg</span>
+          <span className="lp-vc-cell-label text-[9px]">mmHg</span>
         </div>
       </div>
 
       {/* footer */}
       <div
-        className="flex items-center justify-between px-5 py-2.5"
-        style={{ borderTop: '1px solid var(--color-card-border)' }}
+        className="lp-vc-header flex items-center justify-between px-5 py-2.5"
       >
-        <span className="text-[9px]" style={{ color: 'var(--color-text-subtle)' }}>Updated just now</span>
+        <span className="lp-vc-subtitle text-[9px]">Updated just now</span>
         <div className="flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full lp-heartbeat" style={{ background: 'var(--color-normal)' }} />
-          <span className="text-[9px] font-medium" style={{ color: 'var(--color-text-muted)' }}>Real-time stream</span>
+          <span className="lp-vc-dot h-1.5 w-1.5 rounded-full lp-heartbeat" />
+          <span className="lp-vc-cell-unit text-[9px] font-medium">Real-time stream</span>
         </div>
       </div>
     </div>
@@ -422,14 +416,13 @@ function FeatureItem({ icon, title, desc, delay = 0 }: FeatureItemProps) {
       style={{ animation: `lp-fade-up 0.55s ease ${delay}s both` }}
     >
       <div
-        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-        style={{ background: 'color-mix(in srgb, var(--color-navy) 12%, transparent)' }}
+        className="lp-vc-icon-wrap mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
       >
         {icon}
       </div>
       <div>
-        <p className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{title}</p>
-        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{desc}</p>
+        <p className="lp-vc-title text-sm font-semibold">{title}</p>
+        <p className="lp-vc-cell-unit text-xs">{desc}</p>
       </div>
     </div>
   );

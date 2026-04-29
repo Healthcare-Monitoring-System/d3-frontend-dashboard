@@ -9,6 +9,8 @@ export interface User {
   avatar?: string;
   specialization?: string; // For doctors
   condition?: string; // For patients
+  username?: string;
+  age?: number;
 }
 
 interface AuthState {
