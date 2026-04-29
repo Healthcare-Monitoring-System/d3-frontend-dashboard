@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/lib/stores/authStore';
-import { mockLogin } from '@/lib/api/mock/mockApi';
+import { mockLogin, mockSignUp } from '@/lib/api/mock/mockApi';
 import { ROLE_HOME } from '@/lib/utils/constants';
 
 type Mode = 'signin' | 'signup';
@@ -95,6 +95,8 @@ function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
 
   const [suEmail, setSuEmail] = useState('');
+  const [suUsername, setSuUsername] = useState('');
+  const [suAge, setSuAge] = useState('');
   const [suPassword, setSuPassword] = useState('');
   const [suConfirm, setSuConfirm] = useState('');
   const [showSuPw, setShowSuPw] = useState(false);
@@ -122,17 +124,27 @@ function LoginForm() {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setSuError('');
+    if (!suUsername.trim()) { setSuError('Username is required.'); return; }
+    if (suUsername.trim().length < 2) { setSuError('Username must be at least 2 characters.'); return; }
+    const parsedAge = parseInt(suAge, 10);
+    if (!suAge.trim() || isNaN(parsedAge)) { setSuError('Age is required.'); return; }
+    if (parsedAge < 1 || parsedAge > 120) { setSuError('Age must be between 1 and 120.'); return; }
     if (!suEmail.trim()) { setSuError('Email is required.'); return; }
     if (!suPassword) { setSuError('Password is required.'); return; }
     if (suPassword !== suConfirm) { setSuError('Passwords do not match.'); return; }
     if (!agreeTerms) { setSuError('You must agree to the Terms & Policies.'); return; }
     setSuLoading(true);
     try {
-      const { user, token } = await mockLogin(suEmail.trim(), suPassword);
+      const { user, token } = await mockSignUp({
+        email: suEmail.trim(),
+        password: suPassword,
+        username: suUsername.trim(),
+        age: parsedAge,
+      });
       useAuthStore.setState({ user, token, isAuthenticated: true, isLoading: false });
       router.replace(ROLE_HOME[user.role] ?? '/login');
-    } catch {
-      setSuError('Sign up is in demo mode. Use an existing demo account email.');
+    } catch (err: unknown) {
+      setSuError(err instanceof Error ? err.message : 'Sign up failed. Please try again.');
       setSuLoading(false);
     }
   };
@@ -268,6 +280,30 @@ function LoginForm() {
           {mode === 'signup' && (
             <form onSubmit={handleSignUp} noValidate className="w-full space-y-4">
               <Input
+                label="Username"
+                type="text"
+                value={suUsername}
+                onChange={(e) => setSuUsername(e.target.value)}
+                placeholder="Choose a username"
+                autoComplete="username"
+                disabled={suLoading}
+                fullWidth
+              />
+
+              <Input
+                label="Age"
+                type="number"
+                value={suAge}
+                onChange={(e) => setSuAge(e.target.value)}
+                placeholder="Your age"
+                autoComplete="off"
+                disabled={suLoading}
+                fullWidth
+                min={1}
+                max={120}
+              />
+
+              <Input
                 label="Email Address"
                 type="email"
                 value={suEmail}
@@ -276,7 +312,6 @@ function LoginForm() {
                 autoComplete="email"
                 disabled={suLoading}
                 fullWidth
-                helperText="Demo sign-up accepts an existing demo email."
               />
 
               <PasswordField

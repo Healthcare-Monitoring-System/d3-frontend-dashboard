@@ -10,7 +10,7 @@
   --color-active-button: #6cd0ff; /* used for active nav item and auth tab */
   
   --color-sky: rgb(188, 216, 243);
-  --color-sky-dark: #1b6a8f; /* alert volume slider */
+  --color-sky-dark: #00a6f4; /* alert volume slider */
   --color-sky-light: #D8EAF7;
   --color-sky-pale: #EEF6FC;
   
@@ -932,52 +932,248 @@ textarea:focus-visible,
 }
 
 /* ══════════════════════════════════════════════════════════
-   Accessibility - Reduced Motion
+   Landing Page — Animations & Styles
    ══════════════════════════════════════════════════════════ */
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+/* ── Landing Page Color Variables ── */
+:root {
+  --lp-pill-crit-bg:     color-mix(in srgb, var(--color-critical-bg) 95%, transparent);
+  --lp-pill-crit-border: color-mix(in srgb, var(--color-critical) 22%, transparent);
+  --lp-pill-crit-shadow: rgba(220, 75, 75, 0.08);
+  --lp-pill-warn-bg:     color-mix(in srgb, var(--color-warning-bg) 95%, transparent);
+  --lp-pill-warn-border: color-mix(in srgb, var(--color-warning) 22%, transparent);
+  --lp-pill-warn-shadow: rgba(214, 146, 29, 0.08);
+  --lp-shimmer-a: var(--color-navy);
+  --lp-shimmer-b: color-mix(in srgb, var(--color-navy) 55%, #ffffff);
+  --lp-shimmer-c: color-mix(in srgb, var(--color-navy) 65%, #38bdf8);
+  --lp-icon-bg:   color-mix(in srgb, var(--color-navy) 12%, transparent);
+}
+.dark {
+  --lp-pill-crit-bg:     rgba(220, 75, 75, 0.18);
+  --lp-pill-crit-border: rgba(220, 75, 75, 0.38);
+  --lp-pill-crit-shadow: rgba(220, 75, 75, 0.22);
+  --lp-pill-warn-bg:     rgba(214, 146, 29, 0.18);
+  --lp-pill-warn-border: rgba(214, 146, 29, 0.38);
+  --lp-pill-warn-shadow: rgba(214, 146, 29, 0.22);
+  --lp-shimmer-a: #60c8ff;
+  --lp-shimmer-b: #ffffff;
+  --lp-shimmer-c: #a8e6ff;
+  --lp-icon-bg:   color-mix(in srgb, var(--color-navy) 18%, transparent);
+}
+
+/* ── Alert pill themed backgrounds (with dark mode fix) ── */
+.lp-pill-crit {
+  background: var(--lp-pill-crit-bg);
+  border: 1px solid var(--lp-pill-crit-border);
+  box-shadow: 0 8px 24px var(--lp-pill-crit-shadow);
+}
+.lp-pill-warn {
+  background: var(--lp-pill-warn-bg);
+  border: 1px solid var(--lp-pill-warn-border);
+  box-shadow: 0 8px 24px var(--lp-pill-warn-shadow);
+}
+
+/* ── Vitals card dark-mode boost ── */
+.lp-vitals-card {
+  background: var(--color-card-bg);
+  border-color: var(--color-card-border);
+}
+.dark .lp-vitals-card {
+  background: rgba(27, 37, 53, 0.96);
+  border-color: rgba(148, 163, 184, 0.20);
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Vitals card internals ── */
+.lp-vc-header        { border-bottom: 1px solid var(--color-card-border); }
+.lp-vc-icon-wrap     { background: var(--lp-icon-bg); }
+.lp-vc-icon          { color: var(--color-navy); }
+.lp-vc-title         { color: var(--color-text-primary); }
+.lp-vc-subtitle      { color: var(--color-text-subtle); }
+.lp-vc-badge         { background: var(--color-normal-bg); color: var(--color-normal); }
+.lp-vc-dot           { background: var(--color-normal); }
+.lp-vc-footer        { background: var(--color-surface-muted); }
+.lp-vc-ecg-label     { color: var(--color-text-subtle); }
+.lp-vc-grid          { gap: 1px; background: var(--color-card-border); }
+.lp-vc-cell          { background: var(--color-card-bg); }
+.lp-vc-cell-label    { color: var(--color-text-subtle); }
+.lp-vc-cell-unit     { color: var(--color-text-muted); }
+
+/* ── Background decoration animations ── */
+@keyframes lp-bg-ring-expand {
+  0%   { transform: scale(0.6); opacity: 0.06; }
+  50%  { opacity: 0.12; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@keyframes lp-bg-cross-float {
+  0%, 100% { transform: translateY(0) rotate(0deg);    opacity: 0.06; }
+  33%       { transform: translateY(-18px) rotate(8deg);  opacity: 0.10; }
+  66%       { transform: translateY(10px) rotate(-5deg);  opacity: 0.07; }
+}
+@keyframes lp-bg-dot-pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.06; }
+  50%       { transform: scale(1.8); opacity: 0.14; }
+}
+@keyframes lp-bg-wave {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+.lp-bg-ring {
+  animation: lp-bg-ring-expand var(--ring-dur, 6s) ease-out infinite;
+  animation-delay: var(--ring-delay, 0s);
+}
+.lp-bg-cross {
+  animation: lp-bg-cross-float var(--cross-dur, 8s) ease-in-out infinite;
+  animation-delay: var(--cross-delay, 0s);
+}
+.lp-bg-dot {
+  animation: lp-bg-dot-pulse var(--dot-dur, 3s) ease-in-out infinite;
+  animation-delay: var(--dot-delay, 0s);
+}
+.lp-bg-wave {
+  animation: lp-bg-wave var(--wave-dur, 12s) linear infinite;
+  animation-delay: var(--wave-delay, 0s);
+}
+
+/* ── Nav ── */
+.lp-nav-scrolled {
+  background: color-mix(in srgb, var(--color-card-bg) 85%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--color-card-border);
+  box-shadow: 0 2px 32px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* ── Scroll-triggered reveal ── */
+.lp-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.lp-reveal.is-visible { opacity: 1; transform: none; }
+.lp-delay-1 { transition-delay: 0.08s; }
+.lp-delay-2 { transition-delay: 0.18s; }
+.lp-delay-3 { transition-delay: 0.28s; }
+.lp-delay-4 { transition-delay: 0.38s; }
+.lp-delay-5 { transition-delay: 0.48s; }
+
+/* ── Page-load entrance ── */
+@keyframes lp-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes lp-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes lp-slide-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Gradient shimmer for headline ── */
+@keyframes lp-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+.lp-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--lp-shimmer-a) 0%,
+    var(--lp-shimmer-b) 38%,
+    var(--lp-shimmer-a) 52%,
+    var(--lp-shimmer-c) 78%,
+    var(--lp-shimmer-a) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lp-shimmer 4s linear infinite;
+}
+.dark .lp-shimmer-text {
+  animation-duration: 3.5s;
+}
+
+/* ── Vitals card float ── */
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-12px); }
+}
+.lp-float      { animation: lp-float 5s ease-in-out infinite; }
+.lp-float-slow { animation: lp-float 7s ease-in-out infinite; }
+
+/* ── Logo pulse ring ── */
+@keyframes lp-ring {
+  0%   { transform: scale(1);    opacity: 0.55; }
+  60%  { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1);    opacity: 0; }
+}
+.lp-ring { animation: lp-ring 2.2s ease-out infinite; }
+
+/* ── Heartbeat dot ── */
+@keyframes lp-heartbeat {
+  0%, 100% { transform: scale(1); }
+  10%       { transform: scale(1.4); }
+  20%       { transform: scale(1); }
+  32%       { transform: scale(1.25); }
+  45%       { transform: scale(1); }
+}
+.lp-heartbeat { animation: lp-heartbeat 1.5s ease-in-out infinite; }
+
+/* ── ECG path draw ── */
+@keyframes ecg-loop {
+  0%   { stroke-dashoffset: 1200; opacity: 0.4; }
+  15%  { opacity: 1; }
+  72%  { stroke-dashoffset: 0; opacity: 1; }
+  88%  { stroke-dashoffset: 0; opacity: 0.8; }
+  100% { stroke-dashoffset: 0; opacity: 0.4; }
+}
+.lp-ecg-path {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: ecg-loop 3s ease-in-out infinite;
+}
+
+/* ── Vital reading tick ── */
+@keyframes lp-tick {
+  0%  { transform: scale(1); }
+  25% { transform: scale(1.15); }
+  50% { transform: scale(0.97); }
+  75% { transform: scale(1.04); }
+  100%{ transform: scale(1); }
+}
+.lp-tick { animation: lp-tick 0.4s ease; }
+
+/* ── Alert pill directional drift ── */
+@keyframes lp-alert-in {
+  0%   {
+    opacity: 0;
+    transform: translate(var(--ax, 0px), var(--ay, 14px)) scale(0.85) rotate(var(--ar, 0deg));
+  }
+  65%  {
+    opacity: 1;
+    transform: translate(0,0) scale(1.04) rotate(0deg);
+  }
+  82%  { transform: translate(0,0) scale(0.975); }
+  100% { opacity: 1; transform: translate(0,0) scale(1); }
+}
+@keyframes lp-alert-out {
+  0%   { opacity: 1; transform: translate(0,0) scale(1); }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ax, 0px), var(--ay, -14px)) scale(0.85) rotate(var(--ar, 0deg));
   }
 }
+.lp-alert-entering { animation: lp-alert-in  0.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+.lp-alert-leaving  { animation: lp-alert-out 0.4s ease-in forwards; }
 
-/* ══════════════════════════════════════════════════════════
-   Skip Navigation Link
-   ══════════════════════════════════════════════════════════ */
-
-.skip-nav {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+/* ── Stat bob ── */
+@keyframes lp-stat-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-5px); }
 }
+.lp-stat { animation: lp-stat-bounce 3.5s ease-in-out infinite; }
+.lp-stat:nth-child(2) { animation-delay: 0.4s; }
+.lp-stat:nth-child(3) { animation-delay: 0.8s; }
 
-.skip-nav:focus {
-  position: fixed;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 9999;
-  width: auto;
-  height: auto;
-  padding: 0.75rem 1.5rem;
-  margin: 0;
-  overflow: visible;
-  clip: auto;
-  white-space: normal;
-  background: var(--color-navy);
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.875rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}

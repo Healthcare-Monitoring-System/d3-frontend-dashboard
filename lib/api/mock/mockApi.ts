@@ -71,6 +71,56 @@ export const mockLogout = async (): Promise<void> => {
   }
 };
 
+export interface SignUpPayload {
+  email: string;
+  password: string;
+  username: string;
+  age: number;
+}
+
+/**
+ * Simulates POST /api/auth/register
+ * In demo mode, creates a temporary patient account with the supplied details.
+ * Real implementation: replace body with fetch('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) })
+ */
+export const mockSignUp = async (payload: SignUpPayload): Promise<LoginResponse> => {
+  await delay(900);
+
+  const { email, password, username, age } = payload;
+
+  if (age < 1 || age > 120) {
+    throw new Error('Age must be between 1 and 120.');
+  }
+
+  // Reuse an existing demo account if the email matches (demo convenience)
+  const existing = MOCK_USERS[email.toLowerCase()];
+  if (existing && existing.password === password) {
+    const { password: _pw, ...user } = existing;
+    const token = `mock-jwt-${user.role}-${Date.now()}`;
+    if (typeof document !== 'undefined') {
+      document.cookie = `auth-token=${token}; path=/; max-age=86400; SameSite=Lax`;
+      document.cookie = `auth-role=${user.role}; path=/; max-age=86400; SameSite=Lax`;
+    }
+    return { user: { ...user, username, age }, token };
+  }
+
+  // Otherwise simulate creating a new patient account
+  const newUser: User = {
+    id: `P-${Date.now()}`,
+    name: username,
+    email: email.toLowerCase(),
+    role: 'patient',
+    username,
+    age,
+  };
+  const token = `mock-jwt-patient-${Date.now()}`;
+  if (typeof document !== 'undefined') {
+    document.cookie = `auth-token=${token}; path=/; max-age=86400; SameSite=Lax`;
+    document.cookie = `auth-role=patient; path=/; max-age=86400; SameSite=Lax`;
+  }
+  return { user: newUser, token };
+};
+
 export const mockForgotPassword = async (email: string): Promise<void> => {
   await delay(600);
   const found = MOCK_USERS[email.toLowerCase()];

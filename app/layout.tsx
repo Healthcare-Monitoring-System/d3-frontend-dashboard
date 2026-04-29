@@ -47,9 +47,6 @@ export default function RootLayout({
         <div className="ui-bg-bubble ui-bg-bubble-1" aria-hidden="true" />
         <div className="ui-bg-bubble ui-bg-bubble-2" aria-hidden="true" />
         <div className="ui-bg-bubble ui-bg-bubble-3" aria-hidden="true" />
-        <a href="#main-content" className="skip-nav">
-          Skip to main content
-        </a>
         <Providers>{children}</Providers>
         <ScrollToTop />
       </body>
