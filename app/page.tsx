@@ -69,42 +69,59 @@ interface AlertDef {
   drift: { ax: string; ay: string; ar: string };
 }
 
+/*
+  Alert pill positions are relative to the padded wrapper (py-20 px-36 ≈ 80px top/bottom, 144px left/right)
+  so pills float in the generous space AROUND the card, never on top of it.
+
+  Wrapper is 340px card + 2×144px = ~628px wide, 2×80px taller than card.
+  Pills are absolutely positioned within this wrapper:
+    top-0   = 80px above card top
+    bottom-0 = 80px below card bottom
+    left-0  = 144px left of card
+    right-0 = 144px right of card
+*/
 const ALERTS: AlertDef[] = [
   {
+    // top-left — near top-left corner, offset right so it doesn't touch edge
     label: 'Critical Alert', sub: 'HR 131 bpm', type: 'critical',
-    pos: '-top-14 left-3',
+    pos: 'top-4 left-2',
     cycle: 5000, delay: 400,
-    drift: { ax: '-12px', ay: '14px', ar: '-4deg' },
+    drift: { ax: '-10px', ay: '10px', ar: '-3deg' },
   },
   {
+    // top-right — near top-right corner
     label: 'Critical Alert', sub: 'Temp 38.9 °C', type: 'critical',
-    pos: '-top-14 right-3',
+    pos: 'top-4 right-2',
     cycle: 6200, delay: 2000,
-    drift: { ax: '12px', ay: '14px', ar: '4deg' },
+    drift: { ax: '10px', ay: '10px', ar: '3deg' },
   },
   {
+    // mid-left — vertically centred, left band
     label: 'Warning', sub: 'SpO2 93 %', type: 'warning',
-    pos: 'top-1/3 -left-4',
+    pos: 'top-1/2 left-0 -translate-y-1/2',
     cycle: 7200, delay: 3600,
-    drift: { ax: '-16px', ay: '8px', ar: '3deg' },
+    drift: { ax: '-12px', ay: '6px', ar: '2deg' },
   },
   {
+    // mid-right — vertically centred, right band
     label: 'Warning', sub: 'Irregular HR', type: 'warning',
-    pos: 'top-1/3 -right-4',
+    pos: 'top-1/2 right-0 -translate-y-1/2',
     cycle: 5800, delay: 1400,
-    drift: { ax: '16px', ay: '8px', ar: '-3deg' },
+    drift: { ax: '12px', ay: '6px', ar: '-2deg' },
   },
   {
+    // bottom-left
     label: 'Warning', sub: 'BP 145/92', type: 'warning',
-    pos: '-bottom-14 left-3',
+    pos: 'bottom-4 left-2',
     cycle: 8200, delay: 5200,
-    drift: { ax: '-12px', ay: '-14px', ar: '5deg' },
+    drift: { ax: '-10px', ay: '-10px', ar: '4deg' },
   },
   {
+    // bottom-right
     label: 'Critical Alert', sub: 'RR 28 /min', type: 'critical',
-    pos: '-bottom-14 right-3',
+    pos: 'bottom-4 right-2',
     cycle: 6800, delay: 6600,
-    drift: { ax: '12px', ay: '-14px', ar: '-5deg' },
+    drift: { ax: '10px', ay: '-10px', ar: '-4deg' },
   },
 ];
 
@@ -738,7 +755,8 @@ export default function LandingPage() {
                   background: 'radial-gradient(ellipse, color-mix(in srgb, var(--color-navy) 18%, transparent) 0%, transparent 70%)',
                 }}
               />
-              <div className="relative">
+              {/* Padded wrapper — pills float in the surrounding space, card sits in the centre */}
+              <div className="relative py-20 px-36">
                 {ALERTS.map((a) => (
                   <AlertPill key={a.pos} {...a} />
                 ))}
