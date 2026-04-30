@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/Switch';
 import { useToast } from '@/components/notifications/ToastProvider';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useThemeStore } from '@/lib/stores/themeStore';
+import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playTestSound } from '@/lib/utils/sound';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { mockUpdateProfile } from '@/lib/api/mock/mockApi';
@@ -23,9 +24,8 @@ export default function PatientSettingsPage() {
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('+1 234 567 8900');
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
+  const { soundEnabled: soundAlerts, alertVolume: volume, setSoundEnabled: setSoundAlerts, setAlertVolume: setVolume } = useSettingsStore();
   const [emailNotifs, setEmailNotifs] = useState(true);
-  const [soundAlerts, setSoundAlerts] = useState(true);
-  const [volume, setVolume] = useState(75);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = async (e: React.FormEvent) => {

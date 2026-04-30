@@ -1,20 +1,33 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { cn } from '@/lib/utils/cn';
 
-export function ScrollToTop() {
+interface ScrollToTopProps {
+  containerRef?: RefObject<HTMLElement | null>;
+}
+
+export function ScrollToTop({ containerRef }: ScrollToTopProps = {}) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 280);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    const el = containerRef?.current ?? window;
+    const getScroll = () =>
+      el === window ? window.scrollY : (el as HTMLElement).scrollTop;
+    const onScroll = () => setVisible(getScroll() > 280);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [containerRef]);
+
+  const scrollUp = () => {
+    const el = containerRef?.current;
+    if (el) el.scrollTo({ top: 0, behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <button
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={scrollUp}
       aria-label="Scroll to top"
       style={{
         background: 'var(--scroll-top-bg)',
