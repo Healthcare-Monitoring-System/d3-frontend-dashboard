@@ -720,7 +720,7 @@ export default function LandingPage() {
                   style={{ borderColor: 'var(--color-card-border)' }}
                 >
                   {[
-                    { value: 10000, suffix: '+', label: 'Patients Monitored', color: 'var(--color-navy)' },
+                    { value: 10000, suffix: '+', label: 'Patients Monitored', color: 'var(--color-sky-dark)' },
                     { value: 99, suffix: '.9%', label: 'Platform Uptime', color: 'var(--color-normal)' },
                     { value: 3, suffix: '', label: 'Clinical Roles', color: 'var(--color-warning)' },
                   ].map((s, i) => (
