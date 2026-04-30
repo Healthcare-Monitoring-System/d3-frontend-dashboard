@@ -5,9 +5,11 @@
  * Shared across all role-based dashboards.
  */
 
+import { useRef } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
+import { ScrollToTop } from '@/components/ui/ScrollToTop';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useSocketStore } from '@/lib/stores/socketStore';
 import { mockLogout } from '@/lib/api/mock/mockApi';
@@ -20,6 +22,7 @@ interface DashboardShellProps {
 export function DashboardShell({ children, title }: DashboardShellProps) {
   const { user } = useAuthStore();
   const { isConnected, isReconnecting } = useSocketStore();
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleLogout = async () => {
     await mockLogout();
@@ -45,7 +48,7 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
       />
 
       {/* Main content column */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <div ref={scrollRef} className="flex-1 flex flex-col min-w-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {!isConnected && (
           <ConnectionBanner
             isOnline={false}
@@ -64,6 +67,7 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
         <main id="main-content" className="flex-1 p-4 md:p-6 lg:p-8">
           {children}
         </main>
+        <ScrollToTop containerRef={scrollRef} />
       </div>
     </div>
   );
