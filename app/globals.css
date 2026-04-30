@@ -184,7 +184,7 @@
   --color-login: #ffffff; /* used for login nav item */
   --color-sky-dark: #c2bbff; /* alert volume slider */
   --color-active-button: #1601d4; /* used for active nav item and auth tab */
-  --pdf-download: #1601d4;
+  --pdf-download: #1601d4; /* used for PDF download button */
 
   --color-card-bg: #1b2535;
   --color-card-border: rgba(148, 163, 184, 0.18);
