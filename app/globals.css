@@ -99,6 +99,10 @@
   --scroll-top-border: rgba(24, 59, 99, 0.12);
   --scroll-top-arrow: #ffffff;
 
+  /* Sidebar logo icon gradient — fixed so it looks the same regardless of element type */
+  --sidebar-logo-from: #00a6f4;
+  --sidebar-logo-to: #bcd8f3;
+
   /* Sidebar Mesh Animation — light mode */
   --color-mesh-node: 0, 166, 244;        /* rgb channels — darker of #da00a3 */
   --color-mesh-line: 0, 166, 244;
@@ -175,7 +179,7 @@
 
 /* Dark Theme — controlled only by .dark class on <html>, not by system preference */
 .dark {
-
+  
   --color-login-button-inactive: #61cdff; /* used for inactive auth tabs */
   --color-login: #ffffff; /* used for login nav item */
   --color-sky-dark: #c2bbff; /* alert volume slider */
@@ -239,6 +243,10 @@
   --scroll-top-bg: #1601d4;
   --scroll-top-border: rgba(148, 163, 184, 0.20);
   --scroll-top-arrow: #ffffff;
+
+  /* Sidebar logo icon gradient — dark override */
+  --sidebar-logo-from: #1601d4;
+  --sidebar-logo-to: #bfb9f8;
 
   /* Sidebar Mesh Animation — dark mode */
   --color-mesh-node: 22, 1, 212;          /* rgb channels — #1601d4 */
@@ -597,6 +605,11 @@ textarea:focus-visible,
   border-right: 1px solid var(--color-card-border);
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(14px);
+}
+
+/* Sidebar logo icon — stable gradient across all element types and themes */
+.sidebar-logo-bg {
+  background: linear-gradient(to bottom right, var(--sidebar-logo-from), var(--sidebar-logo-to));
 }
 
 .ui-shell-topbar {

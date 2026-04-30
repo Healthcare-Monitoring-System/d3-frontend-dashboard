@@ -123,13 +123,25 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   const { isConnected } = useSocketStore();
   const { user } = useAuthStore();
   const displayAvatar = user?.avatar;
+  const [collapsed, setCollapsed] = React.useState(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('sidebar-collapsed') === 'true';
+  });
+
+  const toggleCollapsed = (val: boolean) => {
+    setCollapsed(val);
+    localStorage.setItem('sidebar-collapsed', String(val));
+  };
 
   return (
       <aside
-        className="hidden lg:flex flex-col sticky top-0 h-screen w-64 shrink-0 ui-shell-sidebar relative overflow-hidden"
+        className={cn(
+          'hidden lg:flex flex-col sticky top-0 h-screen shrink-0 ui-shell-sidebar relative overflow-hidden transition-[width] duration-300',
+          collapsed ? 'w-[60px]' : 'w-64'
+        )}
       >
-        {/* Polygonal mesh animation — behind all content */}
-        <SidebarHexCanvas />
+        {/* Polygonal mesh animation — only when expanded */}
+        {!collapsed && <SidebarHexCanvas />}
         {/* Decorative healthcare background pattern (hidden) */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden hidden" aria-hidden="true">
           <svg
@@ -216,22 +228,66 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           </svg>
         </div>
         {/* Header */}
-        <div className="relative z-10 flex items-center justify-between px-4 py-4 border-b border-card-border">
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-navy to-sky flex items-center justify-center shrink-0 shadow-xs">
-              <svg className="w-5 h-5 text-on-brand" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M20 6h-2.18c.07-.44.18-.88.18-1.25C18 3.12 16.88 2 15.5 2c-.74 0-1.39.28-1.84.7L12 4.34 10.34 2.7C9.89 2.28 9.24 2 8.5 2 7.12 2 6 3.12 6 4.5c0 .37.11.81.18 1.25H4c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V8c0-1.1-.9-2-2-2z"/>
-                <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
-              </svg>
+        <div className={cn(
+          'relative z-10 flex items-center border-b border-card-border py-4',
+          collapsed ? 'justify-center px-0' : 'justify-between px-4'
+        )}>
+          {/* Logo — when collapsed, hovering swaps to open-sidebar icon */}
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => toggleCollapsed(false)}
+              aria-label="Open sidebar"
+              className="group relative w-9 h-9 rounded-xl shrink-0 shadow-xs overflow-hidden"
+            >
+              {/* Default: brand logo */}
+              <span className="absolute inset-0 flex items-center justify-center rounded-xl sidebar-logo-bg transition-opacity duration-150 group-hover:opacity-0">
+                <svg className="w-5 h-5 text-on-brand" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 6h-2.18c.07-.44.18-.88.18-1.25C18 3.12 16.88 2 15.5 2c-.74 0-1.39.28-1.84.7L12 4.34 10.34 2.7C9.89 2.28 9.24 2 8.5 2 7.12 2 6 3.12 6 4.5c0 .37.11.81.18 1.25H4c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V8c0-1.1-.9-2-2-2z"/>
+                  <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
+                </svg>
+              </span>
+              {/* Hover: open-sidebar icon */}
+              <span className="absolute inset-0 flex items-center justify-center rounded-xl sidebar-logo-bg opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                <svg className="w-5 h-5 text-on-brand" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v18" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 9l3 3-3 3" />
+                </svg>
+              </span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <div className="w-9 h-9 rounded-xl sidebar-logo-bg flex items-center justify-center shrink-0 shadow-xs">
+                <svg className="w-5 h-5 text-on-brand" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 6h-2.18c.07-.44.18-.88.18-1.25C18 3.12 16.88 2 15.5 2c-.74 0-1.39.28-1.84.7L12 4.34 10.34 2.7C9.89 2.28 9.24 2 8.5 2 7.12 2 6 3.12 6 4.5c0 .37.11.81.18 1.25H4c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V8c0-1.1-.9-2-2-2z"/>
+                  <path d="M11 13H4v6c0 1.1.9 2 2 2h5v-8zm9 0h-7v8h5c1.1 0 2-.9 2-2v-6z"/>
+                </svg>
+              </div>
+              <span className="font-heading font-semibold text-text-primary text-lg">MediCare</span>
             </div>
-            <span className="font-heading font-semibold text-text-primary text-lg">MediCare</span>
-          </div>
+          )}
 
-
+          {/* Close-sidebar button — only when expanded */}
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => toggleCollapsed(true)}
+              aria-label="Close sidebar"
+              title="Close sidebar"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary ui-focus-ring"
+            >
+              <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v18" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 9l-3 3 3 3" />
+              </svg>
+            </button>
+          )}
         </div>
 
         {/* Navigation */}
-        <nav className="relative z-10 flex-1 overflow-y-auto p-4 space-y-1.5">
+        <nav className={cn('relative z-10 flex-1 overflow-y-auto space-y-1.5', collapsed ? 'p-2' : 'p-4')}>
           {navItems.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
 
@@ -241,8 +297,10 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                 href={item.href}
                 onClick={onClose}
                 aria-current={isActive ? 'page' : undefined}
+                title={collapsed ? item.label : undefined}
                 className={cn(
                   'ui-nav-item ui-focus-ring group relative',
+                  collapsed && 'justify-center px-0',
                   isActive && 'ui-nav-item-active font-medium',
                   !isActive && 'text-text-secondary'
                 )}
@@ -252,8 +310,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                     {item.icon}
                   </span>
                 )}
-                <span className="flex-1">{item.label}</span>
-                {item.badge && (
+                {!collapsed && <span className="flex-1">{item.label}</span>}
+                {!collapsed && item.badge && (
                   <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-critical text-on-critical shadow-xs">
                     {item.badge}
                   </span>
@@ -264,42 +322,76 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
         </nav>
 
         {/* Footer */}
-        <div className="relative z-10 p-3 border-t border-card-border space-y-2">
-          {/* User info card */}
-          {userName && (
-            <div className="flex items-center gap-3 px-3 py-3 rounded-xl border border-card-border bg-surface/70 backdrop-blur-sm shadow-xs">
-              <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center shrink-0 overflow-hidden">
-                {displayAvatar
-                  ? <img src={displayAvatar} alt={userName ?? ''} className="w-full h-full object-cover" />
-                  : <span className="text-navy font-bold text-sm">{getInitials(userName ?? '?')}</span>
-                }
+        <div className={cn('relative z-10 border-t border-card-border', collapsed ? 'p-2 space-y-2' : 'p-3 space-y-2')}>
+          {collapsed ? (
+            /* ── Collapsed footer: stacked icon buttons ── */
+            <>
+              {/* Theme toggle — icon only */}
+              <ThemeToggle variant="icon" className="w-full flex justify-center rounded-xl border border-card-border bg-surface/70 py-2.5 hover:bg-surface-muted" />
+
+              {/* Live indicator — dot only */}
+              <div
+                className="flex items-center justify-center py-2.5 rounded-xl border border-card-border bg-surface/70"
+                title={isConnected ? 'Connected' : 'Disconnected'}
+              >
+                <div className="relative flex items-center justify-center">
+                  <div className={cn('w-2.5 h-2.5 rounded-full', isConnected ? 'bg-normal' : 'bg-slate')} />
+                  {isConnected && <div className="absolute inset-0 w-2.5 h-2.5 rounded-full bg-normal animate-ping opacity-75" />}
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-text-primary truncate">{userName}</p>
-                <p className="text-xs text-text-muted capitalize">{role}</p>
+
+              {/* Avatar — icon only */}
+              {userName && (
+                <div
+                  className="flex items-center justify-center py-1"
+                  title={userName}
+                >
+                  <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center shrink-0 overflow-hidden border border-card-border">
+                    {displayAvatar
+                      ? <img src={displayAvatar} alt={userName} className="w-full h-full object-cover" />
+                      : <span className="text-navy font-bold text-sm">{getInitials(userName)}</span>
+                    }
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            /* ── Expanded footer: full layout ── */
+            <>
+              {/* User info card */}
+              {userName && (
+                <div className="flex items-center gap-3 px-3 py-3 rounded-xl border border-card-border bg-surface/70 backdrop-blur-sm shadow-xs">
+                  <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center shrink-0 overflow-hidden">
+                    {displayAvatar
+                      ? <img src={displayAvatar} alt={userName} className="w-full h-full object-cover" />
+                      : <span className="text-navy font-bold text-sm">{getInitials(userName)}</span>
+                    }
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-text-primary truncate">{userName}</p>
+                    <p className="text-xs text-text-muted capitalize">{role}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Theme toggle + Live indicator — 2-column grid */}
+              <div className="grid grid-cols-2 gap-2">
+                <ThemeToggle variant="card" />
+                <div className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-card-border bg-surface/70 backdrop-blur-sm shadow-xs">
+                  <LiveIndicator isConnected={isConnected} />
+                </div>
               </div>
-            </div>
-          )}
 
-          {/* Theme toggle + Live indicator — 2-column grid */}
-          <div className="grid grid-cols-2 gap-2">
-            {/* Theme toggle card */}
-            <ThemeToggle variant="card" />
-
-            {/* Live indicator card */}
-            <div className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-card-border bg-surface/70 backdrop-blur-sm shadow-xs">
-              <LiveIndicator isConnected={isConnected} />
-            </div>
-          </div>
-
-          {/* Logout card */}
-          {onLogout && (
-            <button
-              onClick={onLogout}
-              className="ui-button-base ui-button-outline ui-focus-ring w-full justify-center gap-2.5 text-critical hover:text-critical hover:bg-critical/10"
-            >
-              Logout
-            </button>
+              {/* Logout */}
+              {onLogout && (
+                <button
+                  onClick={onLogout}
+                  className="ui-button-base ui-button-outline ui-focus-ring w-full justify-center gap-2.5 text-critical hover:text-critical hover:bg-critical/10"
+                >
+                  Logout
+                </button>
+              )}
+            </>
           )}
         </div>
       </aside>
