@@ -9,6 +9,7 @@ import { useRef } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
+import { CriticalAlertBanner } from '@/components/notifications/CriticalAlertBanner';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useSocketStore } from '@/lib/stores/socketStore';
@@ -41,6 +42,7 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
       }}
     >
       {/* Desktop sidebar — hidden on mobile, sticky in flex flow on lg+ */}
+      <CriticalAlertBanner />
       <Sidebar
         role={user.role}
         onLogout={handleLogout}

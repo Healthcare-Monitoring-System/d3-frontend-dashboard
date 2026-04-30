@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/Switch';
 import { useToast } from '@/components/notifications/ToastProvider';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useThemeStore } from '@/lib/stores/themeStore';
+import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playTestSound } from '@/lib/utils/sound';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { mockUpdateProfile } from '@/lib/api/mock/mockApi';
@@ -17,6 +18,7 @@ import { mockUpdateProfile } from '@/lib/api/mock/mockApi';
 export default function DoctorSettingsPage() {
   const { user, setUser } = useAuthStore();
   const { theme, setTheme } = useThemeStore();
+  const { soundEnabled: soundAlerts, alertVolume: volume, setSoundEnabled: setSoundAlerts, setAlertVolume: setVolume } = useSettingsStore();
   const toast = useToast();
 
   const [name, setName] = useState(user?.name ?? '');
@@ -27,8 +29,6 @@ export default function DoctorSettingsPage() {
   const [criticalAlerts, setCriticalAlerts] = useState(true);
   const [warningAlerts, setWarningAlerts] = useState(true);
   const [emailNotifs, setEmailNotifs] = useState(true);
-  const [soundAlerts, setSoundAlerts] = useState(true);
-  const [volume, setVolume] = useState(75);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
