@@ -31,7 +31,7 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
 
   return (
     <div
-      className="flex min-h-screen"
+      className="flex h-screen overflow-hidden"
       style={{
         background: 'var(--background)',
         backgroundAttachment: 'fixed',
@@ -45,7 +45,7 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
       />
 
       {/* Main content column */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         {!isConnected && (
           <ConnectionBanner
             isOnline={false}

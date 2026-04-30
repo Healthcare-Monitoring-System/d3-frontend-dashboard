@@ -183,6 +183,8 @@ function LoginForm() {
               aria-selected={mode === 'signin'}
               onClick={() => { setError(''); router.replace('/login?tab=signin'); }}
               className={`ui-auth-tab ${mode === 'signin' ? 'ui-auth-tab-active' : ''}`}
+              style={{ 
+              color: mode !== 'signin' ? 'var(--color-login-button-inactive)' : undefined }}
             >
               Sign In
             </button>
@@ -192,6 +194,8 @@ function LoginForm() {
               aria-selected={mode === 'signup'}
               onClick={() => { setSuError(''); router.replace('/login?tab=signup'); }}
               className={`ui-auth-tab ${mode === 'signup' ? 'ui-auth-tab-active' : ''}`}
+              style={{ 
+              color: mode !== 'signup' ? 'var(--color-login-button-inactive)' : undefined }}
             >
               Sign Up
             </button>
