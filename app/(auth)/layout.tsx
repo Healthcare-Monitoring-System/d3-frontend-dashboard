@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AuthNavButtons } from '@/components/layout/AuthNavButtons';
+import { AuthNavWrapper } from '@/components/layout/AuthNavWrapper';
 
 export const metadata: Metadata = {
   title: 'Sign In — MediCare',
@@ -18,16 +18,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="ui-bg-bubble ui-bg-bubble-2" aria-hidden="true" />
       <div className="ui-bg-bubble ui-bg-bubble-3" aria-hidden="true" />
 
-      {/* Frosted nav */}
-      <nav className="ui-shell-topbar relative z-10 flex min-h-[62px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2">
-          <div className="w-[10px] h-[10px] rounded-full bg-normal" />
-          <span className="font-heading text-lg tracking-tight text-navy sm:text-[21.6px]">
-            MediCare
-          </span>
-        </div>
-        <AuthNavButtons />
-      </nav>
+      {/* Navbar — reads ?tab= to highlight active button */}
+      <AuthNavWrapper />
 
       {/* Page body */}
       <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 sm:py-10">
