@@ -7,6 +7,10 @@
 :root {
   /* MediCare Color Palette */
 
+  --color-login-button-inactive: #00a6f4; /* used for inactive auth tabs */
+  --color-login: #00a6f4; /* used for login nav item */
+  --pdf-download: #00a6f4; /* used for PDF download button */
+
   --color-active-button: #6cd0ff; /* used for active nav item and auth tab */
   --color-ico: #140568; /* icons in features section and auth tabs */
   
@@ -172,8 +176,11 @@
 /* Dark Theme — controlled only by .dark class on <html>, not by system preference */
 .dark {
 
+  --color-login-button-inactive: #61cdff; /* used for inactive auth tabs */
+  --color-login: #ffffff; /* used for login nav item */
   --color-sky-dark: #c2bbff; /* alert volume slider */
   --color-active-button: #1601d4; /* used for active nav item and auth tab */
+  --pdf-download: #1601d4;
 
   --color-card-bg: #1b2535;
   --color-card-border: rgba(148, 163, 184, 0.18);

@@ -99,7 +99,7 @@ export function PublicNavBar({
               (e.currentTarget as HTMLElement).style.borderColor =
                 activePage === 'login' ? 'var(--color-navy)' : 'var(--color-card-border)';
               (e.currentTarget as HTMLElement).style.color =
-                activePage === 'login' ? 'var(--color-navy)' : 'var(--color-text-primary)';
+                activePage === 'login' ? 'var(--color-login)' : 'var(--color-text-primary)';
             }}
           >
             Log In
