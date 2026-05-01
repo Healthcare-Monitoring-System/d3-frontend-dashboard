@@ -8,6 +8,7 @@ export interface Doctor {
   email: string;
   role: 'doctor';
   specialization: string;
+  avatarUrl?: string;
   /** ISO date string — account creation date */
   created: string;
 }

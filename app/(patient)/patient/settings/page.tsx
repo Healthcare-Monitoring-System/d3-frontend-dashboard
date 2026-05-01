@@ -13,7 +13,7 @@ import { useThemeStore } from '@/lib/stores/themeStore';
 import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playTestSound } from '@/lib/utils/sound';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
-import { mockUpdateProfile } from '@/lib/api/mock/mockApi';
+import { updateProfile } from '@/lib/api/supabase/profileApi';
 
 export default function PatientSettingsPage() {
   const { user, setUser } = useAuthStore();
@@ -33,7 +33,7 @@ export default function PatientSettingsPage() {
     if (!user) return;
     setIsSaving(true);
     try {
-      const updated = await mockUpdateProfile(user.id, {
+      const updated = await updateProfile(user, {
         name,
         email,
         avatar: avatar ?? null,

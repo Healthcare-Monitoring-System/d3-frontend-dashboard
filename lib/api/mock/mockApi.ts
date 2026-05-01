@@ -1,75 +1,26 @@
 /**
  * Mock API - MediCare
- * Simulates server responses for auth and data operations.
- * Cookies are set so middleware can read role/token.
+ * Credential check only - profile data (name, role, avatar) is loaded from
+ * the `users` Supabase table so nothing is hardcoded.
+ *
+ * Passwords are kept here intentionally: they are demo-only secrets and
+ * must NOT be stored in the database (will be replaced by Supabase Auth).
  */
 
 import type { User } from '@/lib/stores/authStore';
+import { supabase } from '@/lib/supabase';
 
-const MOCK_USERS: Record<string, User & { password: string }> = {
-  'doctor@test.com': {
-    id: 'D001',
-    name: 'Dr. Sarah Johnson',
-    email: 'doctor@test.com',
-    role: 'doctor',
-    specialization: 'Cardiology',
-    password: 'password',
-  },
-  'patient@test.com': {
-    id: 'P001',
-    name: 'John Doe',
-    email: 'patient@test.com',
-    role: 'patient',
-    condition: 'Cardiac Monitoring',
-    password: 'password',
-  },
-  'admin@test.com': {
-    id: 'A001',
-    name: 'Admin User',
-    email: 'admin@test.com',
-    role: 'admin',
-    password: 'password',
-  },
+// Demo credentials (passwords only - no profile data hardcoded)
+const DEMO_PASSWORDS: Record<string, string> = {
+  'doctor@test.com':  'password',
+  'patient@test.com': 'password',
+  'admin@test.com':   'password',
 };
 
 export interface LoginResponse {
   user: User;
   token: string;
 }
-
-/** Simulates a network round-trip delay  */
-const delay = (ms = 800) => new Promise((res) => setTimeout(res, ms));
-
-export const mockLogin = async (
-  email: string,
-  password: string
-): Promise<LoginResponse> => {
-  await delay();
-
-  const found = MOCK_USERS[email.toLowerCase()];
-  if (!found || found.password !== password) {
-    throw new Error('Invalid email or password. Use password: "password"');
-  }
-
-  const { password: _pw, ...user } = found;
-  const token = `mock-jwt-${user.role}-${Date.now()}`;
-
-  // Set cookies so Next.js middleware can read them server-side
-  if (typeof document !== 'undefined') {
-    document.cookie = `auth-token=${token}; path=/; max-age=86400; SameSite=Lax`;
-    document.cookie = `auth-role=${user.role}; path=/; max-age=86400; SameSite=Lax`;
-  }
-
-  return { user, token };
-};
-
-export const mockLogout = async (): Promise<void> => {
-  await delay(200);
-  if (typeof document !== 'undefined') {
-    document.cookie = 'auth-token=; path=/; max-age=0';
-    document.cookie = 'auth-role=; path=/; max-age=0';
-  }
-};
 
 export interface SignUpPayload {
   email: string;
@@ -78,91 +29,148 @@ export interface SignUpPayload {
   age: number;
 }
 
+export interface UpdateProfilePayload {
+  name?: string;
+  email?: string;
+  avatar?: string | null;
+}
+
+/** Simulates a network round-trip delay */
+const delay = (ms = 800) => new Promise((res) => setTimeout(res, ms));
+
+function setAuthCookies(token: string, role: string) {
+  if (typeof document === 'undefined') return;
+  document.cookie = `auth-token=${token}; path=/; max-age=86400; SameSite=Lax`;
+  document.cookie = `auth-role=${role}; path=/; max-age=86400; SameSite=Lax`;
+}
+
+function clearAuthCookies() {
+  if (typeof document === 'undefined') return;
+  document.cookie = 'auth-token=; path=/; max-age=0';
+  document.cookie = 'auth-role=; path=/; max-age=0';
+}
+
 /**
- * Simulates POST /api/auth/register
- * In demo mode, creates a temporary patient account with the supplied details.
- * Real implementation: replace body with fetch('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) })
+ * Load the user profile from the users Supabase table.
+ * Returns null gracefully if the table is not yet seeded.
  */
+async function fetchUserProfile(email: string): Promise<{
+  id: string;
+  name: string;
+  role: User['role'];
+  avatarUrl?: string;
+} | null> {
+  const { data } = await supabase
+    .from('users')
+    .select('id, display_name, role, avatar_url')
+    .eq('email', email.toLowerCase())
+    .single();
+
+  if (!data) return null;
+
+  const row = data as {
+    id: number;
+    display_name: string;
+    role: string;
+    avatar_url: string | null;
+  };
+  return {
+    id:        String(row.id),
+    name:      row.display_name,
+    role:      row.role as User['role'],
+    avatarUrl: row.avatar_url ?? undefined,
+  };
+}
+
+export const mockLogin = async (
+  email: string,
+  password: string,
+): Promise<LoginResponse> => {
+  await delay();
+
+  const normalised = email.toLowerCase();
+  const expected   = DEMO_PASSWORDS[normalised];
+  if (!expected || expected !== password) {
+    throw new Error('Invalid email or password.');
+  }
+
+  const profile = await fetchUserProfile(normalised);
+
+  const user: User = profile
+    ? {
+        id:     profile.id,
+        name:   profile.name,
+        email:  normalised,
+        role:   profile.role,
+        avatar: profile.avatarUrl,
+      }
+    : { id: normalised, name: normalised, email: normalised, role: 'patient' };
+
+  const token = `mock-jwt-${user.role}-${Date.now()}`;
+  setAuthCookies(token, user.role);
+  return { user, token };
+};
+
+export const mockLogout = async (): Promise<void> => {
+  await delay(200);
+  clearAuthCookies();
+};
+
 export const mockSignUp = async (payload: SignUpPayload): Promise<LoginResponse> => {
   await delay(900);
 
   const { email, password, username, age } = payload;
 
-  if (age < 1 || age > 120) {
-    throw new Error('Age must be between 1 and 120.');
-  }
+  if (age < 1 || age > 120) throw new Error('Age must be between 1 and 120.');
+  if (password.length < 6)   throw new Error('Password must be at least 6 characters.');
 
-  // Reuse an existing demo account if the email matches (demo convenience)
-  const existing = MOCK_USERS[email.toLowerCase()];
-  if (existing && existing.password === password) {
-    const { password: _pw, ...user } = existing;
+  const normalised = email.toLowerCase();
+
+  const existing = await fetchUserProfile(normalised);
+  if (existing) {
+    const user: User = {
+      id:     existing.id,
+      name:   existing.name,
+      email:  normalised,
+      role:   existing.role,
+      avatar: existing.avatarUrl,
+    };
     const token = `mock-jwt-${user.role}-${Date.now()}`;
-    if (typeof document !== 'undefined') {
-      document.cookie = `auth-token=${token}; path=/; max-age=86400; SameSite=Lax`;
-      document.cookie = `auth-role=${user.role}; path=/; max-age=86400; SameSite=Lax`;
-    }
-    return { user: { ...user, username, age }, token };
+    setAuthCookies(token, user.role);
+    return { user, token };
   }
 
-  // Otherwise simulate creating a new patient account
-  const newUser: User = {
-    id: `P-${Date.now()}`,
-    name: username,
-    email: email.toLowerCase(),
-    role: 'patient',
-    username,
+  const { data: patientRow, error: patientErr } = await supabase
+    .from('patients')
+    .insert({ full_name: username, email: normalised, gender: 'other', notes: '' })
+    .select('id')
+    .single();
+
+  if (patientErr) throw new Error(patientErr.message);
+
+  const patientId = (patientRow as { id: number }).id;
+
+  await supabase.from('users').insert({
+    email:        normalised,
+    display_name: username,
+    role:         'patient',
+  });
+
+  DEMO_PASSWORDS[normalised] = password;
+
+  const user: User = {
+    id:    String(patientId),
+    name:  username,
+    email: normalised,
+    role:  'patient',
     age,
   };
   const token = `mock-jwt-patient-${Date.now()}`;
-  if (typeof document !== 'undefined') {
-    document.cookie = `auth-token=${token}; path=/; max-age=86400; SameSite=Lax`;
-    document.cookie = `auth-role=patient; path=/; max-age=86400; SameSite=Lax`;
-  }
-  return { user: newUser, token };
+  setAuthCookies(token, 'patient');
+  return { user, token };
 };
 
-export const mockForgotPassword = async (email: string): Promise<void> => {
+export const mockForgotPassword = async (_email: string): Promise<void> => {
   await delay(600);
-  const found = MOCK_USERS[email.toLowerCase()];
-  if (!found) {
-    // Don't reveal whether email exists (security best practice)
-    return;
-  }
-  // In production this would send an email; mock just resolves
-};
-
-/**
- * Payload for PATCH /api/users/:id
- * In production: send as multipart/form-data (avatar file) or JSON (base64 data URL).
- * Fields are optional — only provided fields are updated.
- */
-export interface UpdateProfilePayload {
-  name?: string;
-  email?: string;
-  /** Base64 data URL (e.g. "data:image/jpeg;base64,...") or null to remove the photo */
-  avatar?: string | null;
-}
-
-/**
- * Simulates PATCH /api/users/:id
- * Updates the in-memory user record and returns the updated user.
- * Real implementation: replace with fetch('/api/users/:id', { method: 'PATCH', body: ... })
- */
-export const mockUpdateProfile = async (
-  userId: string,
-  payload: UpdateProfilePayload
-): Promise<User> => {
-  await delay(600);
-
-  const entry = Object.values(MOCK_USERS).find((u) => u.id === userId);
-  if (!entry) throw new Error('User not found');
-
-  if (payload.name !== undefined) entry.name = payload.name;
-  if (payload.email !== undefined) entry.email = payload.email;
-  if (payload.avatar !== undefined) {
-    entry.avatar = payload.avatar ?? undefined;
-  }
-
-  const { password: _pw, ...user } = entry;
-  return user;
+  // Don't reveal whether the email exists (security best practice)
 };

@@ -24,6 +24,7 @@ interface DbPatient {
   gender: string;
   notes: string | null;
   contact_number: string | null;
+  email: string | null;
   created_at: string;
   updated_at: string;
   care_team: Array<{
@@ -53,6 +54,7 @@ export async function getPatients(): Promise<Patient[]> {
       gender,
       notes,
       contact_number,
+      email,
       created_at,
       updated_at,
       care_team(
@@ -86,7 +88,7 @@ export async function getPatients(): Promise<Patient[]> {
     return {
       id: String(p.id),
       name: p.full_name,
-      email: '',
+      email: p.email ?? '',
       age: ageFromDOB(p.date_of_birth),
       gender: (p.gender as Patient['gender']) ?? 'other',
       condition: p.notes ?? '',
@@ -113,6 +115,7 @@ export async function getPatient(id: string): Promise<Patient | null> {
       gender,
       notes,
       contact_number,
+      email,
       created_at,
       updated_at,
       care_team(
@@ -137,7 +140,7 @@ export async function getPatient(id: string): Promise<Patient | null> {
   return {
     id: String(p.id),
     name: p.full_name,
-    email: '',
+    email: p.email ?? '',
     age: ageFromDOB(p.date_of_birth),
     gender: (p.gender as Patient['gender']) ?? 'other',
     condition: p.notes ?? '',

@@ -1,5 +1,8 @@
 'use client';
 
+// Stable empty array — keeps Zustand selector reference-stable when key is absent
+const EMPTY_VITALS: never[] = [];
+
 import { use, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
@@ -38,8 +41,8 @@ export default function PatientOverviewPage({
   const devices = allDevices.filter((d) => d.assignedPatient === id);
 
   // Real vitals from store (live) + API seed
-  const liveVital   = useVitalStore((s) => s.vitals[id]);
-  const vitalHistory = useVitalStore((s) => s.history[id] ?? []);
+  const liveVital    = useVitalStore((s) => s.vitals[id]);
+  const vitalHistory  = useVitalStore((s) => s.history[id]) ?? EMPTY_VITALS;
   const [seedVitals, setSeedVitals] = useState<VitalUpdate[]>([]);
   useEffect(() => {
     apiClient.getVitals(id, 50).then(setSeedVitals).catch(() => {});

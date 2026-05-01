@@ -8,10 +8,11 @@ interface DbDoctor {
   display_name: string;
   email: string | null;
   specialization: string | null;
+  avatar_url: string | null;
   created_at: string;
 }
 
-// ── mapper ─────────────────────────────────────────────────────────────────
+// ── mapper ──────────────────────────────────────────────────────
 
 function toDoctor(row: DbDoctor): Doctor {
   return {
@@ -20,6 +21,7 @@ function toDoctor(row: DbDoctor): Doctor {
     email: row.email ?? '',
     role: 'doctor',
     specialization: row.specialization ?? '',
+    avatarUrl: row.avatar_url ?? undefined,
     created: row.created_at.split('T')[0],
   };
 }
@@ -29,7 +31,7 @@ function toDoctor(row: DbDoctor): Doctor {
 export async function getDoctors(): Promise<Doctor[]> {
   const { data, error } = await supabase
     .from('doctors')
-    .select('id, display_name, email, specialization, created_at')
+    .select('id, display_name, email, specialization, avatar_url, created_at')
     .order('display_name');
 
   if (error) throw new Error(error.message);
@@ -40,7 +42,7 @@ export async function getDoctors(): Promise<Doctor[]> {
 export async function getDoctor(id: string): Promise<Doctor | null> {
   const { data, error } = await supabase
     .from('doctors')
-    .select('id, display_name, email, specialization, created_at')
+    .select('id, display_name, email, specialization, avatar_url, created_at')
     .eq('id', Number(id))
     .single();
 
