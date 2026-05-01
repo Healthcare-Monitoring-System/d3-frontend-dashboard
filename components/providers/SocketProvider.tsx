@@ -21,6 +21,31 @@ import type { VitalUpdate } from '@/lib/stores/vitalStore';
 const HAS_SOCKETIO = Boolean(process.env.NEXT_PUBLIC_SOCKETIO_URL?.trim());
 const HAS_SUPABASE = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
 
+// Cache device_id → patient_id to avoid repeated DB lookups
+const devicePatientCache = new Map<string, string>();
+
+async function resolvePatientId(row: VitalsReadingPayload): Promise<string | null> {
+  if (row.patient_id) return String(row.patient_id);
+  if (!row.device_id) return null;
+
+  if (devicePatientCache.has(row.device_id)) {
+    return devicePatientCache.get(row.device_id)!;
+  }
+
+  const { data } = await supabase
+    .from('patient_device_assignments')
+    .select('patient_id')
+    .eq('device_id', row.device_id)
+    .limit(1)
+    .single();
+
+  const pid = (data as { patient_id: number } | null)?.patient_id;
+  if (!pid) return null;
+  const result = String(pid);
+  devicePatientCache.set(row.device_id, result);
+  return result;
+}
+
 // ── Supabase row shapes ────────────────────────────────────────────────────
 
 interface VitalsReadingPayload {
@@ -71,9 +96,11 @@ function startSupabaseRealtime(): () => void {
     .on(
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'vitals_readings' },
-      (payload) => {
+      async (payload) => {
         const row = payload.new as VitalsReadingPayload;
-        useVitalStore.getState().updateVital(mapVital(row));
+        const patientId = await resolvePatientId(row);
+        if (!patientId) return;
+        useVitalStore.getState().updateVital({ ...mapVital(row), patientId });
       },
     )
     .on(
