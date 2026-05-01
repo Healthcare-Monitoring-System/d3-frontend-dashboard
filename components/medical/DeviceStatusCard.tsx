@@ -105,7 +105,8 @@ export const DeviceStatusCard: React.FC<DeviceStatusCardProps> = React.memo(({
           </div>
 
           <div className="flex-1 min-w-0">
-            <h3 className="truncate font-medium text-text-primary">{deviceName}</h3>
+            {/* <h3 className="truncate font-medium text-text-primary">{deviceName}</h3> */}
+            <h3 className="truncate font-normal text-text-primary">{deviceName}</h3>
             <p className="mt-0.5 text-sm text-text-muted">{deviceType}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <StatusBadge status={status === 'online' ? 'normal' : status === 'warning' ? 'warning' : 'critical'} />
@@ -122,7 +123,8 @@ export const DeviceStatusCard: React.FC<DeviceStatusCardProps> = React.memo(({
                 <rect x="4" y="9" width={`${(batteryLevel / 100) * 13}`} height="6" fill="currentColor" />
               )}
             </svg>
-            <span className={cn('text-xs font-medium', getBatteryColor(batteryLevel))}>
+            {/* <span className={cn('text-xs font-medium', getBatteryColor(batteryLevel))}> */}
+            <span className={cn('text-xs font-normal', getBatteryColor(batteryLevel))}>
               {batteryLevel}%
             </span>
           </div>

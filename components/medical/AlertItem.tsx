@@ -93,7 +93,8 @@ export const AlertItem = React.memo<AlertItemProps>(({
 
         <div className="flex-1 min-w-0">
           {patientName && (
-            <div className="font-medium text-text-primary text-sm mb-1">{patientName}</div>
+            // <div className="font-medium text-text-primary text-sm mb-1">{patientName}</div>
+            <div className="font-normal text-text-primary text-sm mb-1">{patientName}</div>
           )}
           <p className="text-text-primary text-sm leading-relaxed">{message}</p>
           <div className="flex items-center gap-3 mt-2">

@@ -22,7 +22,8 @@ export const StatCard: React.FC<StatCardProps> = ({ label, value, sub, icon, col
   <div className={cn('h-full rounded-xl lg:rounded-2xl border border-card-border bg-card-bg shadow-sm backdrop-blur-sm p-4 sm:p-5 lg:p-6', className)}>
     <div className="flex items-start justify-between gap-3 sm:gap-4">
       <div className="min-w-0 space-y-1.5">
-        <p className="text-xs sm:text-sm font-medium leading-5 text-text-secondary">{label}</p>
+        {/* <p className="text-xs sm:text-sm font-medium leading-5 text-text-secondary">{label}</p> */}
+        <p className="text-xs sm:text-sm font-normal leading-5 text-text-secondary">{label}</p>
         <p className={cn('text-[1.5rem] sm:text-[1.75rem] lg:text-3xl font-heading font-bold leading-none tracking-tight truncate', color)}>{value}</p>
         {sub && <p className="text-[11px] sm:text-xs leading-5 text-text-muted">{sub}</p>}
       </div>
