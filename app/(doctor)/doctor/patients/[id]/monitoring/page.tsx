@@ -25,9 +25,14 @@ const TIME_RANGES: TimeRange[] = ['5m', '1h', '24h'];
 // Stable empty array — must be module-level to avoid new reference on every render
 const EMPTY_VITALS: never[] = [];
 
-// How many readings to fetch per time range (assumes ~1 reading/min from device)
+// How many readings to fetch for historical ranges (assumes ~1 reading/min from device)
 const LIMIT_MAP: Record<TimeRange, number> = { '5m': 50, '1h': 60, '24h': 288 };
-const LIVE_MAX_POINTS = 50;
+// Time window in ms for each range
+const RANGE_MS: Record<TimeRange, number> = {
+  '5m':  5  * 60 * 1000,
+  '1h':  60 * 60 * 1000,
+  '24h': 24 * 60 * 60 * 1000,
+};
 
 interface ChartState {
   hr: DataPoint[];
@@ -87,7 +92,7 @@ export default function PatientMonitoringPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const [timeRange, setTimeRange] = useState<TimeRange>('1h');
+  const [timeRange, setTimeRange] = useState<TimeRange>('5m');
   const [isRefreshing, startRefreshing] = useTransition();
   const [historicalData, setHistoricalData] = useState<ChartState>({ hr: [], spo2: [], temp: [] });
   const [isLoadingChart, setIsLoadingChart] = useState(false);
@@ -103,7 +108,7 @@ export default function PatientMonitoringPage({
   const vitalHistoryRaw = useVitalStore((state) => state.history[id]);
   const vitalHistory = vitalHistoryRaw ?? EMPTY_VITALS;
 
-  // Fetch historical data from API when range changes (not 5m — that uses live store)
+  // Fetch historical data from API for 1h/24h ranges
   const loadHistorical = useCallback(async (range: TimeRange) => {
     if (range === '5m') return;
     setIsLoadingChart(true);
@@ -117,6 +122,7 @@ export default function PatientMonitoringPage({
     }
   }, [id]);
 
+  // On mount: load 1h data so switching to 1h/24h is instant, 5m uses live store
   useEffect(() => { loadHistorical('1h'); }, [loadHistorical]);
 
   const handleTimeRange = useCallback((range: TimeRange) => {
@@ -124,15 +130,37 @@ export default function PatientMonitoringPage({
     loadHistorical(range);
   }, [loadHistorical]);
 
-  // Chart data: live window uses store, others use fetched historical
+  // Chart data:
+  //   5m  → filter live store by actual timestamp (last 5 real minutes)
+  //   1h/24h → use API-fetched historical data, but merge in any newer live readings
   const chartData = useMemo((): ChartState => {
-    if (timeRange === '5m' && vitalHistory.length > 0) {
-      return vitalsToChartState(vitalHistory.slice(-LIVE_MAX_POINTS));
+    if (timeRange === '5m') {
+      const cutoff = Date.now() - RANGE_MS['5m'];
+      const window = vitalHistory.filter((d) => d.timestamp >= cutoff);
+      // If live store has data in the window, use it; otherwise fall back to historical
+      if (window.length > 0) return vitalsToChartState(window);
+      // Fallback: show most recent readings from historical fetch when live is empty
+      const fallback = historicalData.hr.length > 0 ? historicalData : null;
+      if (fallback) return fallback;
+      return { hr: [], spo2: [], temp: [] };
+    }
+    // For 1h/24h: use historical, then append any live readings newer than last historical point
+    if (vitalHistory.length > 0 && historicalData.hr.length > 0) {
+      const lastHistTs = (historicalData.hr[historicalData.hr.length - 1].timestamp as Date).getTime();
+      const cutoff = Date.now() - RANGE_MS[timeRange];
+      const newer = vitalHistory.filter((d) => d.timestamp > lastHistTs && d.timestamp >= cutoff);
+      if (newer.length > 0) {
+        return {
+          hr:   [...historicalData.hr,   ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate }))],
+          spo2: [...historicalData.spo2, ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 }))],
+          temp: [...historicalData.temp, ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature }))],
+        };
+      }
     }
     return historicalData;
   }, [timeRange, vitalHistory, historicalData]);
 
-  const isLive = timeRange === '5m' && vitalHistory.length > 0;
+  const isLive = timeRange === '5m';
 
   if (!patient) {
     return (

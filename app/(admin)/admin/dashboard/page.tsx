@@ -125,10 +125,10 @@ export default function AdminDashboardPage() {
               }
             />
             <StatCard
-              label="System Uptime"
-              value="99.8%"
-              sub="steady over the last 30 days"
-              color="text-normal"
+              label="Device Uptime"
+              value={devices.length > 0 ? `${Math.round((connected / devices.length) * 100)}%` : '—'}
+              sub={`${connected} of ${devices.length} devices connected`}
+              color={connected === devices.length ? 'text-normal' : connected > 0 ? 'text-warning' : 'text-critical'}
               icon={
                 <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />

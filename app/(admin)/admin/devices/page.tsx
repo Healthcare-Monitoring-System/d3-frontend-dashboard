@@ -12,6 +12,7 @@ import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/notifications/ToastProvider';
 import { useDeviceStore } from '@/lib/stores/deviceStore';
 import { usePatientStore } from '@/lib/stores/patientStore';
+import { registerDevice, assignDevice, unassignDevice, removeDevice as removeDeviceApi } from '@/lib/api/supabase/devicesApi';
 import type { Device } from '@/lib/types/device';
 import { useDebounce } from '@/hooks/useDebounce';
 
@@ -63,35 +64,47 @@ export default function AdminDevicesPage() {
 
   const uniqueTypes = Array.from(new Set(allDevices.map((d) => d.type)));
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
+    if (!regId.trim()) return;
     try {
+      await registerDevice(regId.trim(), regType, regPatient || undefined);
+      await fetchDevices();
       setShowRegister(false);
       setRegId('');
       setRegType('heart_rate');
       setRegPatient('');
       toast.success('Device registered', 'The device was registered successfully.');
-    } catch {
-      toast.error('Registration failed', 'The device could not be registered. Try again.');
+    } catch (err) {
+      toast.error('Registration failed', err instanceof Error ? err.message : 'The device could not be registered. Try again.');
     }
   };
 
-  const handleSaveConfig = () => {
+  const handleSaveConfig = async () => {
+    if (!configDevice) return;
     try {
-      const deviceId = configDevice?.id ?? 'Device';
+      if (configPatient) {
+        await assignDevice(configDevice.id, configPatient);
+      } else {
+        await unassignDevice(configDevice.id);
+      }
+      await fetchDevices();
       setConfigDevice(null);
-      toast.success('Device updated', `${deviceId} was updated successfully.`);
-    } catch {
-      toast.error('Update failed', 'The device changes could not be saved. Try again.');
+      setConfigPatient('');
+      toast.success('Device updated', `${configDevice.id} was updated successfully.`);
+    } catch (err) {
+      toast.error('Update failed', err instanceof Error ? err.message : 'The device changes could not be saved. Try again.');
     }
   };
 
-  const handleRemove = () => {
+  const handleRemove = async () => {
+    if (!removeDevice) return;
     try {
-      const deviceId = removeDevice?.id ?? 'Device';
+      await removeDeviceApi(removeDevice.id);
+      await fetchDevices();
       setRemoveDevice(null);
-      toast.success('Device removed', `${deviceId} was removed successfully.`);
-    } catch {
-      toast.error('Removal failed', 'The device could not be removed. Try again.');
+      toast.success('Device removed', `${removeDevice.id} was removed successfully.`);
+    } catch (err) {
+      toast.error('Removal failed', err instanceof Error ? err.message : 'The device could not be removed. Try again.');
     }
   };
 

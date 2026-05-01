@@ -41,9 +41,8 @@ const PDFDownloadButton = dynamic(
   },
 );
 
-// == Recent reports (derived from patients — populated after generating) =====
-// No persistent reports storage API yet; reports are generated on-demand.
-const RECENT_REPORTS: Array<{ id: string; patientId: string; patient: string; type: string; date: string; size: string }> = [];
+// == Recent reports entry type ================================================
+type RecentReport = { id: string; patientId: string; patient: string; type: string; date: string; size: string };
 
 const DEFAULT_REPORT_TODAY = new Date().toISOString().slice(0, 10);
 const DEFAULT_REPORT_FROM = new Date(new Date().getTime() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10);
@@ -232,6 +231,7 @@ export default function DoctorReportsPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [activeRecentReportId, setActiveRecentReportId] = useState<string | null>(null);
+  const [recentReports, setRecentReports] = useState<RecentReport[]>([]);
 
   const reportFilters = useMemo(
     () => [
@@ -281,6 +281,24 @@ export default function DoctorReportsPage() {
       );
 
       setReportData(data);
+      // Add to recent reports session list
+      const sections = [
+        ...(includeHR ? ['HR'] : []),
+        ...(includeSpo2 ? ['SpO2'] : []),
+        ...(includeTemp ? ['Temp'] : []),
+        ...(includeAlerts ? ['Alerts'] : []),
+      ].join(', ') || 'Full';
+      setRecentReports((prev) => [
+        {
+          id: `${selectedPatient}-${Date.now()}`,
+          patientId: selectedPatient,
+          patient: selectedPatientObj.name,
+          type: `${sections} Report`,
+          date: new Date().toISOString().slice(0, 10),
+          size: `${data.vitals.length} readings`,
+        },
+        ...prev,
+      ]);
       toast.success('Report generated', `${data.patient.name}'s report is ready to preview or download.`);
     } catch {
       toast.error('Report generation failed', 'The report could not be generated. Try again.');
@@ -325,7 +343,7 @@ export default function DoctorReportsPage() {
     }
   };
 
-  const recentReportColumns: Column<(typeof RECENT_REPORTS)[number]>[] = [
+  const recentReportColumns: Column<RecentReport>[] = [
     {
       key: 'patient',
       header: 'Patient',
@@ -539,7 +557,7 @@ export default function DoctorReportsPage() {
                 <h2 className="text-lg sm:text-xl font-heading font-semibold text-text-primary">Recent Reports</h2>
                 <p className="text-sm leading-6 text-text-secondary">Previously generated patient health reports.</p>
               </div>
-              <span className="text-xs text-text-muted font-medium">{RECENT_REPORTS.length} reports</span>
+              <span className="text-xs text-text-muted font-medium">{recentReports.length} reports</span>
             </div>
 
             {/* Desktop */}
@@ -550,7 +568,7 @@ export default function DoctorReportsPage() {
                 </div>
               ) : (
                 <Table
-                  data={RECENT_REPORTS}
+                  data={recentReports}
                   columns={recentReportColumns}
                   caption="Recent reports table showing patient, report type, date, size, and action."
                 />
@@ -559,7 +577,7 @@ export default function DoctorReportsPage() {
 
             {/* Mobile */}
             <div className="sm:hidden divide-y divide-card-border">
-              {RECENT_REPORTS.map((r) => (
+              {recentReports.map((r) => (
                 <div key={r.id} className="px-5 py-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="font-medium text-text-primary truncate">{r.patient}</p>

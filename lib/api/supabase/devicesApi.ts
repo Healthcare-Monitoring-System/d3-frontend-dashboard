@@ -91,3 +91,73 @@ export async function getDevice(deviceId: string): Promise<Device | null> {
 
   return toDevice(data as DbDevice);
 }
+
+/**
+ * Register a new device. Optionally assigns it to a patient immediately.
+ */
+export async function registerDevice(
+  deviceId: string,
+  deviceType: string,
+  patientId?: string,
+): Promise<void> {
+  const { error } = await supabase.from('devices').insert({
+    device_id: deviceId,
+    device_type: deviceType,
+    label: deviceId,
+    connection_status: 'disconnected',
+  });
+  if (error) throw new Error(error.message);
+
+  if (patientId) {
+    const { error: aErr } = await supabase.from('patient_device_assignments').insert({
+      device_id: deviceId,
+      patient_id: Number(patientId),
+      valid_from: new Date().toISOString(),
+      valid_to: null,
+    });
+    if (aErr) throw new Error(aErr.message);
+  }
+}
+
+/**
+ * Assign (or re-assign) a device to a patient.
+ * Closes any existing open assignment for this device first.
+ */
+export async function assignDevice(deviceId: string, patientId: string): Promise<void> {
+  const now = new Date().toISOString();
+  // Close existing open assignment
+  await supabase
+    .from('patient_device_assignments')
+    .update({ valid_to: now })
+    .eq('device_id', deviceId)
+    .is('valid_to', null);
+
+  // Create new assignment
+  const { error } = await supabase.from('patient_device_assignments').insert({
+    device_id: deviceId,
+    patient_id: Number(patientId),
+    valid_from: now,
+    valid_to: null,
+  });
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * Unassign a device from its current patient (closes the open assignment).
+ */
+export async function unassignDevice(deviceId: string): Promise<void> {
+  const { error } = await supabase
+    .from('patient_device_assignments')
+    .update({ valid_to: new Date().toISOString() })
+    .eq('device_id', deviceId)
+    .is('valid_to', null);
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * Remove (delete) a device record entirely.
+ */
+export async function removeDevice(deviceId: string): Promise<void> {
+  const { error } = await supabase.from('devices').delete().eq('device_id', deviceId);
+  if (error) throw new Error(error.message);
+}
