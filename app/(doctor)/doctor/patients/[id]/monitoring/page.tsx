@@ -22,6 +22,9 @@ import type { VitalUpdate } from '@/lib/stores/vitalStore';
 
 const TIME_RANGES: TimeRange[] = ['5m', '1h', '24h'];
 
+// Stable empty array — must be module-level to avoid new reference on every render
+const EMPTY_VITALS: never[] = [];
+
 // How many readings to fetch per time range (assumes ~1 reading/min from device)
 const LIMIT_MAP: Record<TimeRange, number> = { '5m': 50, '1h': 60, '24h': 288 };
 const LIVE_MAX_POINTS = 50;
@@ -97,7 +100,8 @@ export default function PatientMonitoringPage({
   const devices = allDevices.filter((d) => d.assignedPatient === id);
 
   // Subscribe to live vitals from vitalStore (populated by Supabase Realtime / Socket.IO)
-  const vitalHistory = useVitalStore((state) => state.history[id] ?? []);
+  const vitalHistoryRaw = useVitalStore((state) => state.history[id]);
+  const vitalHistory = vitalHistoryRaw ?? EMPTY_VITALS;
 
   // Fetch historical data from API when range changes (not 5m — that uses live store)
   const loadHistorical = useCallback(async (range: TimeRange) => {
