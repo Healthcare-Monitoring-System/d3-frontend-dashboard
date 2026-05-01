@@ -66,7 +66,8 @@ export const StatusBadge = React.memo<StatusBadgeProps>(({
     <Badge
       variant={config.variant}
       size="sm"
-      className={cn('gap-1.5 font-semibold', className)}
+      // className={cn('gap-1.5 font-semibold', className)}
+      className={cn('gap-1.5 font-normal', className)}
     >
       {showIcon && config.icon}
       {config.label}
