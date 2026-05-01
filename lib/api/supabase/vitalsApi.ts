@@ -27,16 +27,25 @@ interface DbVitalReading {
   pulse: number;
   blood_oxygen: number;
   temperature: number;
+  is_falling: boolean;
+  is_moving: boolean;
+  contact_ok: boolean | null;
+  hr_status: string | null;
+  spo2_status: string | null;
+  temp_status: string | null;
   overall_status: string | null;
+  risk_score: number | null;
 }
+
+const SELECT_COLS = [
+  'id', 'patient_id', 'device_id', 'ts',
+  'pulse', 'blood_oxygen', 'temperature',
+  'is_falling', 'is_moving', 'contact_ok',
+  'hr_status', 'spo2_status', 'temp_status', 'overall_status', 'risk_score',
+].join(', ');
 
 // ── mapper ─────────────────────────────────────────────────────────────────
 
-/**
- * Maps a vitals_readings DB row to the VitalUpdate shape the UI consumes.
- * The D2 schema stores motion as is_falling/is_moving booleans rather than
- * raw acc/gyro vectors, so motion_data is zeroed — kept for type compatibility.
- */
 function toVitalUpdate(row: DbVitalReading): VitalUpdate {
   return {
     patientId: String(row.patient_id),
@@ -53,21 +62,14 @@ function toVitalUpdate(row: DbVitalReading): VitalUpdate {
 
 // ── public API ─────────────────────────────────────────────────────────────
 
-/**
- * Fetch the last `limit` vitals readings for a patient, newest first.
- * Primary query: by patient_id.
- * Fallback: by device_id (for rows inserted before migration 007 ran).
- */
 export async function getVitals(
   patientId: string,
   limit = 100,
 ): Promise<VitalUpdate[]> {
-  const SELECT = 'id, patient_id, device_id, ts, pulse, blood_oxygen, temperature, overall_status';
-
   // Primary: rows with patient_id populated (after migration 007)
   const { data, error } = await supabase
     .from('vitals_readings')
-    .select(SELECT)
+    .select(SELECT_COLS)
     .eq('patient_id', Number(patientId))
     .order('ts', { ascending: false })
     .limit(limit);
@@ -84,7 +86,7 @@ export async function getVitals(
 
   const { data: devData, error: devErr } = await supabase
     .from('vitals_readings')
-    .select(SELECT)
+    .select(SELECT_COLS)
     .eq('device_id', deviceId)
     .order('ts', { ascending: false })
     .limit(limit);
@@ -96,17 +98,11 @@ export async function getVitals(
     .reverse();
 }
 
-/**
- * Fetch the single most recent vital reading for a patient.
- * Returns null if the patient has no readings yet.
- * Falls back to device-based lookup if patient_id is not populated.
- */
 export async function getLatestVital(patientId: string): Promise<VitalUpdate | null> {
-  const SELECT = 'id, patient_id, device_id, ts, pulse, blood_oxygen, temperature, overall_status';
 
   const { data } = await supabase
     .from('vitals_readings')
-    .select(SELECT)
+    .select(SELECT_COLS)
     .eq('patient_id', Number(patientId))
     .order('ts', { ascending: false })
     .limit(1)
@@ -120,7 +116,7 @@ export async function getLatestVital(patientId: string): Promise<VitalUpdate | n
 
   const { data: devData } = await supabase
     .from('vitals_readings')
-    .select(SELECT)
+    .select(SELECT_COLS)
     .eq('device_id', deviceId)
     .order('ts', { ascending: false })
     .limit(1)

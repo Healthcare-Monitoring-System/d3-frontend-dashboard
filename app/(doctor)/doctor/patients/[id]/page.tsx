@@ -23,8 +23,10 @@ import { useVitalStore } from '@/lib/stores/vitalStore';
 import { getInitials } from '@/lib/utils/getInitials';
 import { toVitalData } from '@/lib/utils/vitals';
 import { apiClient } from '@/lib/api/client';
+import { supabase } from '@/lib/supabase';
 import type { VitalUpdate } from '@/lib/stores/vitalStore';
 import type { LiveAlert } from '@/lib/stores/alertStore';
+import type { Device } from '@/lib/types/device';
 
 export default function PatientOverviewPage({
   params,
@@ -39,6 +41,35 @@ export default function PatientOverviewPage({
 
   const patient = getPatient(id);
   const devices = allDevices.filter((d) => d.assignedPatient === id);
+
+  // Subscribe directly to device status changes for this patient's devices
+  useEffect(() => {
+    if (devices.length === 0) return;
+    const deviceIds = devices.map((d) => d.id);
+
+    const channel = supabase
+      .channel(`device-status-${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'devices' },
+        (payload) => {
+          const updated = payload.new as { device_id: string; connection_status: string };
+          if (!deviceIds.includes(updated.device_id)) return;
+          useDeviceStore.setState((state) => ({
+            devices: state.devices.map((d) =>
+              d.id === updated.device_id
+                ? { ...d, status: updated.connection_status as Device['status'] }
+                : d,
+            ),
+          }));
+        },
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  // Re-subscribe when the device list changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, devices.length]);
 
   // Real vitals from store (live) + API seed
   const liveVital    = useVitalStore((s) => s.vitals[id]);

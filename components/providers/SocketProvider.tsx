@@ -50,13 +50,20 @@ async function resolvePatientId(row: VitalsReadingPayload): Promise<string | nul
 
 interface VitalsReadingPayload {
   id: number;
-  patient_id: number;
+  patient_id: number | null;
   device_id: string | null;
   ts: string;
   pulse: number;
   blood_oxygen: number;
   temperature: number;
+  is_falling: boolean;
+  is_moving: boolean;
+  contact_ok: boolean | null;
+  hr_status: string | null;
+  spo2_status: string | null;
+  temp_status: string | null;
   overall_status: string | null;
+  risk_score: number | null;
 }
 
 interface AlertPayload {

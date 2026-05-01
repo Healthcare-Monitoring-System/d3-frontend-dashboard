@@ -16,8 +16,8 @@ import {
   SkeletonTable,
 } from '@/components/notifications/Skeleton';
 import { usePatientStore } from '@/lib/stores/patientStore';
-import { useDeviceStore } from '@/lib/stores/deviceStore';
 import { apiClient } from '@/lib/api/client';
+import { supabase } from '@/lib/supabase';
 import type { VitalUpdate } from '@/lib/stores/vitalStore';
 import type { LiveAlert } from '@/lib/stores/alertStore';
 import { getInitials } from '@/lib/utils/getInitials';
@@ -36,6 +36,14 @@ const DEFAULT_HISTORY_FROM = new Date(new Date().getTime() - 7 * 24 * 60 * 60_00
 // Placeholder report row type (no reports storage API yet)
 interface ReportRow { id: string; date: string; type: string; generatedBy: string; }
 
+interface DeviceLogEntry {
+  id: string;
+  date: string;
+  device: string;
+  action: string;
+  by: string;
+}
+
 export default function PatientHistoryPage({
   params,
 }: {
@@ -52,17 +60,16 @@ export default function PatientHistoryPage({
   };
 
   const { getById: getPatient, fetchPatients } = usePatientStore();
-  const { devices: allDevices, fetchDevices } = useDeviceStore();
-  useEffect(() => { fetchPatients(); fetchDevices(); }, [fetchPatients, fetchDevices]);
+  useEffect(() => { fetchPatients(); }, [fetchPatients]);
 
   const patient = getPatient(id);
-  const devices = allDevices.filter((d) => d.assignedPatient === id);
 
-  // Fetch all vitals for the history range (up to 500 readings)
   const [allVitals, setAllVitals] = useState<VitalUpdate[]>([]);
   const [vitalsLoading, setVitalsLoading] = useState(false);
   const [allAlerts, setAllAlerts] = useState<LiveAlert[]>([]);
+  const [deviceLog, setDeviceLog] = useState<DeviceLogEntry[]>([]);
 
+  // ── fetch vitals + alerts ──────────────────────────────────────────────
   const fetchData = useCallback(async () => {
     if (!patient) return;
     setVitalsLoading(true);
@@ -78,6 +85,66 @@ export default function PatientHistoryPage({
   }, [patient]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  // ── device assignment log: fetch from DB + realtime subscription ───────
+  const buildDeviceLog = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('patient_device_assignments')
+      .select('id, device_id, valid_from, valid_to')
+      .eq('patient_id', Number(id))
+      .order('valid_from', { ascending: false });
+
+    if (error || !data) return;
+
+    const entries: DeviceLogEntry[] = [];
+    for (const row of data as { id: number; device_id: string; valid_from: string; valid_to: string | null }[]) {
+      // "Assigned" row
+      entries.push({
+        id: `${row.id}-assign`,
+        date: row.valid_from,
+        device: row.device_id,
+        action: 'Assigned',
+        by: 'System',
+      });
+      // "Unassigned" row if valid_to is set
+      if (row.valid_to) {
+        entries.push({
+          id: `${row.id}-unassign`,
+          date: row.valid_to,
+          device: row.device_id,
+          action: 'Unassigned',
+          by: 'System',
+        });
+      }
+    }
+    // Sort newest first
+    entries.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    setDeviceLog(entries);
+  }, [id]);
+
+  useEffect(() => {
+    buildDeviceLog();
+
+    // Realtime: watch for assignment changes for this patient
+    const channel = supabase
+      .channel(`device-log-${id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'patient_device_assignments',
+          filter: `patient_id=eq.${id}`,
+        },
+        () => {
+          // Re-fetch on any change
+          buildDeviceLog();
+        },
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [id, buildDeviceLog]);
 
   // Filter vitals to date range
   const historicalData = useMemo(() => {
@@ -111,21 +178,6 @@ export default function PatientHistoryPage({
       return t >= from && t <= to;
     });
   }, [allAlerts, fromDate, toDate]);
-
-  // Device change log
-  const deviceLog = useMemo(
-    () =>
-      devices.flatMap((d) => [
-        {
-          id: `${d.id}-connect`,
-          date: d.lastSync?.slice(0, 10) ?? DEFAULT_HISTORY_TODAY,
-          device: d.name,
-          action: 'Connected',
-          by: patient?.assignedDoctorName ?? 'System',
-        },
-      ]),
-    [devices, patient]
-  );
 
   const reportColumns = useMemo<Column<ReportRow>[]>(
     () => [
@@ -165,7 +217,7 @@ export default function PatientHistoryPage({
     []
   );
 
-  const deviceLogColumns = useMemo<Column<(typeof deviceLog)[number]>[]>(
+  const deviceLogColumns = useMemo<Column<DeviceLogEntry>[]>(
     () => [
       {
         key: 'date',
