@@ -45,17 +45,29 @@ export default function PatientOverviewPage({
   const vitalHistory  = useVitalStore((s) => s.history[id]) ?? EMPTY_VITALS;
   const [seedVitals, setSeedVitals] = useState<VitalUpdate[]>([]);
   useEffect(() => {
-    apiClient.getVitals(id, 50).then(setSeedVitals).catch(() => {});
+    // Fetch 288 rows (≈24 h at 1 reading/min) so the trend cards have enough history
+    apiClient.getVitals(id, 288).then(setSeedVitals).catch(() => {});
   }, [id]);
 
-  const SPARK_MAX   = 50;
-  const sparkSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
+  const SPARK_MAX   = 288;
+  const rawSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
+  // Filter out invalid sensor rows (all-zero readings from a disconnected device)
+  const sparkSource = rawSource.filter(
+    (d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0,
+  );
   const hrSparkData   = sparkSource.slice(-SPARK_MAX).map((d) => d.pulse_rate);
   const spo2SparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.spo2);
   const tempSparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.temperature);
 
   const vitals: VitalData | null = (() => {
-    const raw = liveVital ?? (seedVitals.length > 0 ? seedVitals[seedVitals.length - 1] : null);
+    // Only show vitals if at least one assigned device is currently connected
+    const hasConnectedDevice = devices.some((d) => d.status === 'connected');
+    if (!hasConnectedDevice) return null;
+
+    const isValidReading = (d: VitalUpdate) => d.pulse_rate > 0 || d.spo2 > 0;
+    const validLive = liveVital && isValidReading(liveVital) ? liveVital : null;
+    const validSeed = sparkSource.filter(isValidReading).slice(-1)[0] ?? null;
+    const raw = validLive ?? validSeed;
     return raw ? toVitalData(raw) : null;
   })();
 
@@ -197,12 +209,31 @@ export default function PatientOverviewPage({
                   Live readings update automatically and use the same status treatment as the dashboard cards.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-normal/20 bg-normal-bg px-3 py-1 text-xs font-medium text-normal">
-                <span className="h-2 w-2 rounded-full bg-status-normal animate-pulse" />
-                Live
-              </span>
+              {vitals ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-normal/20 bg-normal-bg px-3 py-1 text-xs font-medium text-normal">
+                  <span className="h-2 w-2 rounded-full bg-status-normal animate-pulse" />
+                  Live
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/20 bg-warning-bg px-3 py-1 text-xs font-medium text-warning">
+                  <span className="h-2 w-2 rounded-full bg-status-warning" />
+                  Device Disconnected
+                </span>
+              )}
             </div>
-            <VitalsGrid vitals={vitals ?? { pulse_rate: 0, spo2: 0, temperature: 0, motion_data: '{}', timestamp: new Date().toISOString() }} />
+            {vitals ? (
+              <VitalsGrid vitals={vitals} />
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-1">
+                {['Heart Rate', 'Blood Oxygen', 'Temperature', 'Motion'].map((label) => (
+                  <div key={label} className="rounded-xl border border-card-border bg-surface px-4 py-4">
+                    <p className="text-xs text-text-muted mb-2">{label}</p>
+                    <p className="text-2xl font-bold text-text-muted">—</p>
+                    <p className="text-xs text-text-muted mt-1">No signal</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <Card padding="md">

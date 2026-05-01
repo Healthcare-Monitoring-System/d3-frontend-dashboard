@@ -37,7 +37,9 @@ export const SparkLine = React.memo<SparkLineProps>(({
 
   const max = Math.max(...data);
   const min = Math.min(...data);
-  const range = max - min || 1; // Prevent division by zero
+  const range = max - min;
+  const allSame = range === 0;
+  const allZero = allSame && max === 0;
 
   const padding = 4;
   const chartWidth = width - padding * 2;
@@ -46,7 +48,16 @@ export const SparkLine = React.memo<SparkLineProps>(({
   // Generate SVG path
   const points = data.map((value, index) => {
     const x = padding + (index / (data.length - 1)) * chartWidth;
-    const y = padding + chartHeight - ((value - min) / range) * chartHeight;
+    let y: number;
+    if (allZero) {
+      // 0 sits at the bottom of the chart
+      y = padding + chartHeight;
+    } else if (allSame) {
+      // Constant non-zero value → flat line in the centre
+      y = padding + chartHeight / 2;
+    } else {
+      y = padding + chartHeight - ((value - min) / range) * chartHeight;
+    }
     return { x, y, value };
   });
 
