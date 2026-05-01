@@ -6,7 +6,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   LineChart as RechartsLineChart,
   Line,
@@ -26,6 +26,14 @@ export interface DataPoint {
   label?: string;
 }
 
+/** Controls the time-based X axis with fixed tick intervals:
+ *  '5m'  → ticks every 1 min
+ *  '1h'  → ticks every 10 min
+ *  '24h' → ticks every 4 h
+ *  'day' → ticks every 2 h (full calendar day)
+ */
+export type ChartTimeRange = '5m' | '1h' | '24h' | 'day';
+
 export interface LineChartProps {
   data: DataPoint[];
   title?: string;
@@ -40,6 +48,8 @@ export interface LineChartProps {
   normalRange?: { min: number; max: number };
   showDots?: boolean;
   className?: string;
+  /** When set, switches to a numeric time axis with proper tick intervals */
+  timeRange?: ChartTimeRange;
 }
 
 interface ChartPoint extends DataPoint {
@@ -98,8 +108,9 @@ export const LineChart: React.FC<LineChartProps> = ({
   height = 300,
   normalRange,
   className,
+  timeRange,
 }) => {
-  // Format timestamp for display
+  // Format timestamp for display (fallback / tooltip)
   const formatTimestamp = (timestamp: string | number | Date) => {
     const date =
       typeof timestamp === 'string' || typeof timestamp === 'number'
@@ -108,12 +119,64 @@ export const LineChart: React.FC<LineChartProps> = ({
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   };
 
-  // Transform data to include formatted labels
+  // ── Time-based axis helpers ─────────────────────────────────────────────
+  const INTERVAL_MS: Record<ChartTimeRange, number> = {
+    '5m':  1  * 60 * 1000,
+    '1h':  10 * 60 * 1000,
+    '24h': 4  * 60 * 60 * 1000,
+    'day': 2  * 60 * 60 * 1000,
+  };
+
+  // Live clock — updates every 30 s so the sliding window moves with real time.
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    if (!timeRange || timeRange === 'day') return;
+    // 5m: update every 10s so the window advances visibly
+    // 1h/24h: every 30s is fine (10-min / 4-h ticks don't need sub-minute precision)
+    const interval = timeRange === '5m' ? 10_000 : 30_000;
+    const id = setInterval(() => setNowMs(Date.now()), interval);
+    return () => clearInterval(id);
+  }, [timeRange]);
+
+  const timeDomain = useMemo((): [number, number] | undefined => {
+    if (!timeRange) return undefined;
+    if (timeRange === 'day') {
+      const refDate = data.length > 0 ? new Date(data[0].timestamp) : new Date();
+      const midnight = new Date(refDate);
+      midnight.setHours(0, 0, 0, 0);
+      return [midnight.getTime(), midnight.getTime() + 24 * 60 * 60 * 1000];
+    }
+    const RANGE_MS: Record<string, number> = { '5m': 5*60*1000, '1h': 60*60*1000, '24h': 24*60*60*1000 };
+    return [nowMs - RANGE_MS[timeRange], nowMs];
+  }, [timeRange, nowMs, data]);
+
+  const timeTicks = useMemo((): number[] | undefined => {
+    if (!timeDomain || !timeRange) return undefined;
+    const [start, end] = timeDomain;
+    const step = INTERVAL_MS[timeRange];
+    // Align first tick to the next clean step boundary so labels always show
+    // whole minutes/hours (e.g. 1:31, 1:32 ... not 1:30:23, 1:31:23)
+    const alignedStart = Math.ceil(start / step) * step;
+    const ticks: number[] = [];
+    for (let t = alignedStart; t <= end; t += step) ticks.push(t);
+    return ticks;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeDomain, timeRange]);
+
+  const tickFormatter = (ts: number): string => {
+    const d = new Date(ts);
+    const h = d.getHours().toString().padStart(2, '0');
+    const m = d.getMinutes().toString().padStart(2, '0');
+    if (timeRange === '5m' || timeRange === '1h') return `${h}:${m}`;
+    return `${h}:00`;
+  };
+
+  // Transform data to include numeric ts (for time axis) and formatted label
   const chartData = data.map((point) => {
     const pointRecord = point as unknown as Record<string, string | number | Date | undefined>;
-
     return {
       ...point,
+      ts: new Date(point.timestamp).getTime(),
       formattedTime: formatTimestamp(pointRecord[timestampKey] ?? point.timestamp),
     };
   });
@@ -127,12 +190,27 @@ export const LineChart: React.FC<LineChartProps> = ({
           {showGrid && (
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" vertical={false} />
           )}
-          <XAxis
-            dataKey="formattedTime"
-            stroke="var(--color-chart-axis)"
-            style={{ fontSize: '12px' }}
-            tickLine={false}
-          />
+          {timeRange ? (
+            <XAxis
+              dataKey="ts"
+              type="number"
+              scale="time"
+              domain={timeDomain}
+              ticks={timeTicks}
+              tickFormatter={tickFormatter}
+              stroke="var(--color-chart-axis)"
+              style={{ fontSize: '11px' }}
+              tickLine={false}
+              minTickGap={50}
+            />
+          ) : (
+            <XAxis
+              dataKey="formattedTime"
+              stroke="var(--color-chart-axis)"
+              style={{ fontSize: '12px' }}
+              tickLine={false}
+            />
+          )}
           <YAxis
             stroke="var(--color-chart-axis)"
             style={{ fontSize: '12px' }}
@@ -196,7 +274,8 @@ export const LineChart: React.FC<LineChartProps> = ({
             strokeWidth={2}
             dot={showDots ? { fill: color, r: 3 } : false}
             activeDot={{ r: 5, fill: color }}
-            animationDuration={500}
+            animationDuration={300}
+            connectNulls={false}
           />
         </RechartsLineChart>
       </ResponsiveContainer>

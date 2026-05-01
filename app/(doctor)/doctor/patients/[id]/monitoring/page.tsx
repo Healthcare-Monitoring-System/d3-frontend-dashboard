@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LineChart } from '@/components/charts/LineChart';
-import type { DataPoint } from '@/components/charts/LineChart';
+import type { DataPoint, ChartTimeRange } from '@/components/charts/LineChart';
 import type { TimeRange } from '@/components/charts/TimeRangeSelector';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { EmptyState } from '@/components/notifications/EmptyState';
@@ -22,11 +22,14 @@ import type { VitalUpdate } from '@/lib/stores/vitalStore';
 
 const TIME_RANGES: TimeRange[] = ['5m', '1h', '24h'];
 
+// TimeRange → ChartTimeRange mapping
+const TO_CHART_RANGE: Record<TimeRange, ChartTimeRange> = { '5m': '5m', '1h': '1h', '24h': '24h' };
+
 // Stable empty array — must be module-level to avoid new reference on every render
 const EMPTY_VITALS: never[] = [];
 
-// How many readings to fetch for historical ranges (assumes ~1 reading/min from device)
-const LIMIT_MAP: Record<TimeRange, number> = { '5m': 50, '1h': 60, '24h': 288 };
+// How many rows to fetch — enough to cover the time range at up to 1 reading/s
+const LIMIT_MAP: Record<TimeRange, number> = { '5m': 300, '1h': 300, '24h': 1440 };
 // Time window in ms for each range
 const RANGE_MS: Record<TimeRange, number> = {
   '5m':  5  * 60 * 1000,
@@ -94,7 +97,12 @@ export default function PatientMonitoringPage({
   const { id } = use(params);
   const [timeRange, setTimeRange] = useState<TimeRange>('5m');
   const [isRefreshing, startRefreshing] = useTransition();
-  const [historicalData, setHistoricalData] = useState<ChartState>({ hr: [], spo2: [], temp: [] });
+  // Per-range cache so fetches don't overwrite each other
+  const [historicalMap, setHistoricalMap] = useState<Record<TimeRange, ChartState>>({
+    '5m':  { hr: [], spo2: [], temp: [] },
+    '1h':  { hr: [], spo2: [], temp: [] },
+    '24h': { hr: [], spo2: [], temp: [] },
+  });
   const [isLoadingChart, setIsLoadingChart] = useState(false);
 
   const { getById: getPatient, fetchPatients } = usePatientStore();
@@ -108,13 +116,19 @@ export default function PatientMonitoringPage({
   const vitalHistoryRaw = useVitalStore((state) => state.history[id]);
   const vitalHistory = vitalHistoryRaw ?? EMPTY_VITALS;
 
-  // Fetch historical data from API for 1h/24h ranges
+  // Fetch historical data — stored per range so concurrent fetches don't collide
   const loadHistorical = useCallback(async (range: TimeRange) => {
-    if (range === '5m') return;
     setIsLoadingChart(true);
     try {
       const data = await apiClient.getVitals(id, LIMIT_MAP[range]);
-      setHistoricalData(vitalsToChartState(data));
+      let chartState: ChartState;
+      if (range === '5m') {
+        const cutoff = Date.now() - RANGE_MS['5m'];
+        chartState = vitalsToChartState(data.filter((d) => d.timestamp >= cutoff));
+      } else {
+        chartState = vitalsToChartState(data);
+      }
+      setHistoricalMap((prev) => ({ ...prev, [range]: chartState }));
     } catch {
       // keep previous data on error
     } finally {
@@ -122,8 +136,11 @@ export default function PatientMonitoringPage({
     }
   }, [id]);
 
-  // On mount: load 1h data so switching to 1h/24h is instant, 5m uses live store
-  useEffect(() => { loadHistorical('1h'); }, [loadHistorical]);
+  // On mount: load 5m and 1h in parallel so both are ready immediately
+  useEffect(() => {
+    loadHistorical('5m');
+    loadHistorical('1h');
+  }, [loadHistorical]);
 
   const handleTimeRange = useCallback((range: TimeRange) => {
     startRefreshing(() => setTimeRange(range));
@@ -131,34 +148,32 @@ export default function PatientMonitoringPage({
   }, [loadHistorical]);
 
   // Chart data:
-  //   5m  → filter live store by actual timestamp (last 5 real minutes)
-  //   1h/24h → use API-fetched historical data, but merge in any newer live readings
+  //   5m  → live store filtered to last 5 min, fallback to 5m DB cache
+  //   1h/24h → DB cache for that range, with newer live readings merged on top
   const chartData = useMemo((): ChartState => {
+    const historical = historicalMap[timeRange];
     if (timeRange === '5m') {
       const cutoff = Date.now() - RANGE_MS['5m'];
-      const window = vitalHistory.filter((d) => d.timestamp >= cutoff);
-      // If live store has data in the window, use it; otherwise fall back to historical
-      if (window.length > 0) return vitalsToChartState(window);
-      // Fallback: show most recent readings from historical fetch when live is empty
-      const fallback = historicalData.hr.length > 0 ? historicalData : null;
-      if (fallback) return fallback;
+      const live = vitalHistory.filter((d) => d.timestamp >= cutoff);
+      if (live.length > 0) return vitalsToChartState(live);
+      if (historical.hr.length > 0) return historical;
       return { hr: [], spo2: [], temp: [] };
     }
-    // For 1h/24h: use historical, then append any live readings newer than last historical point
-    if (vitalHistory.length > 0 && historicalData.hr.length > 0) {
-      const lastHistTs = (historicalData.hr[historicalData.hr.length - 1].timestamp as Date).getTime();
+    // For 1h/24h: merge any newer live readings on top of historical
+    if (vitalHistory.length > 0 && historical.hr.length > 0) {
+      const lastHistTs = (historical.hr[historical.hr.length - 1].timestamp as Date).getTime();
       const cutoff = Date.now() - RANGE_MS[timeRange];
       const newer = vitalHistory.filter((d) => d.timestamp > lastHistTs && d.timestamp >= cutoff);
       if (newer.length > 0) {
         return {
-          hr:   [...historicalData.hr,   ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate }))],
-          spo2: [...historicalData.spo2, ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 }))],
-          temp: [...historicalData.temp, ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature }))],
+          hr:   [...historical.hr,   ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate }))],
+          spo2: [...historical.spo2, ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 }))],
+          temp: [...historical.temp, ...newer.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature }))],
         };
       }
     }
-    return historicalData;
-  }, [timeRange, vitalHistory, historicalData]);
+    return historical;
+  }, [timeRange, vitalHistory, historicalMap]);
 
   const isLive = timeRange === '5m';
 
@@ -292,7 +307,7 @@ export default function PatientMonitoringPage({
 
                   {/* Chart */}
                   <div className="px-1 sm:px-2 pb-2">
-                    {isRefreshing || isLoadingChart ? (
+                    {isRefreshing || (isLoadingChart && chartData[key].length === 0) ? (
                       <SkeletonChart height={190} />
                     ) : (
                       <LineChart
@@ -302,6 +317,7 @@ export default function PatientMonitoringPage({
                         height={190}
                         normalRange={normalRange}
                         showDots={false}
+                        timeRange={TO_CHART_RANGE[timeRange]}
                       />
                     )}
                   </div>

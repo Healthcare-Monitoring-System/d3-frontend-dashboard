@@ -80,15 +80,19 @@ export default function PatientOverviewPage({
     apiClient.getVitals(id, 288).then(setSeedVitals).catch(() => {});
   }, [id]);
 
-  const SPARK_MAX   = 288;
   const rawSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
   // Filter out invalid sensor rows (all-zero readings from a disconnected device)
   const sparkSource = rawSource.filter(
     (d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0,
   );
-  const hrSparkData   = sparkSource.slice(-SPARK_MAX).map((d) => d.pulse_rate);
-  const spo2SparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.spo2);
-  const tempSparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.temperature);
+  // Show only the last 1 minute of readings; fall back to last 5 readings if window is empty
+  const SPARK_WINDOW_MS = 60_000;
+  const cutoff = Date.now() - SPARK_WINDOW_MS;
+  const recentSource = sparkSource.filter((d) => d.timestamp >= cutoff);
+  const displaySource = recentSource.length > 0 ? recentSource : sparkSource.slice(-5);
+  const hrSparkData   = displaySource.map((d) => d.pulse_rate);
+  const spo2SparkData = displaySource.map((d) => d.spo2);
+  const tempSparkData = displaySource.map((d) => d.temperature);
 
   const vitals: VitalData | null = (() => {
     // Only show vitals if at least one assigned device is currently connected
@@ -285,8 +289,8 @@ export default function PatientOverviewPage({
 
           <Card padding="md">
             <CardHeader
-              title="24-Hour Trends"
-              description="Trend cards balance live values with short historical context for fast triage."
+              title="Recent Trends (last 1 min)"
+              description="Live spark trends from the most recent 60 seconds of readings."
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
               {[

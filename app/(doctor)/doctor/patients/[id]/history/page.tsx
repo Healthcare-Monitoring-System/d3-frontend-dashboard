@@ -31,7 +31,6 @@ function formatDate(iso: string): string {
 }
 
 const DEFAULT_HISTORY_TODAY = new Date().toISOString().slice(0, 10);
-const DEFAULT_HISTORY_FROM = new Date(new Date().getTime() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10);
 
 // Placeholder report row type (no reports storage API yet)
 interface ReportRow { id: string; date: string; type: string; generatedBy: string; }
@@ -51,13 +50,14 @@ export default function PatientHistoryPage({
 }) {
   const { id } = use(params);
 
-  const [fromDate, setFromDate] = useState(DEFAULT_HISTORY_FROM);
-  const [toDate, setToDate] = useState(DEFAULT_HISTORY_TODAY);
+  const [selectedDate, setSelectedDate] = useState(DEFAULT_HISTORY_TODAY);
   const [isFiltering, startFiltering] = useTransition();
-  const resetDateRange = () => {
-    setFromDate(DEFAULT_HISTORY_FROM);
-    setToDate(DEFAULT_HISTORY_TODAY);
-  };
+
+  // Derived from/to for the selected day
+  const fromDate = selectedDate;
+  const toDate = selectedDate;
+
+  const resetDateRange = () => startFiltering(() => setSelectedDate(DEFAULT_HISTORY_TODAY));
 
   const { getById: getPatient, fetchPatients } = usePatientStore();
   useEffect(() => { fetchPatients(); }, [fetchPatients]);
@@ -321,35 +321,27 @@ export default function PatientHistoryPage({
                 </div>
               </div>
 
-              {/* Date range selector */}
+              {/* Single date picker */}
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium text-text-muted whitespace-nowrap">
-                    From
+                    Date
                   </label>
                   <input
                     type="date"
-                    value={fromDate}
-                    max={toDate}
-                    onChange={(e) => startFiltering(() => setFromDate(e.target.value))}
-                    className="h-9 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
-                    aria-busy={isFiltering}
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium text-text-muted whitespace-nowrap">
-                    To
-                  </label>
-                  <input
-                    type="date"
-                    value={toDate}
-                    min={fromDate}
+                    value={selectedDate}
                     max={DEFAULT_HISTORY_TODAY}
-                    onChange={(e) => startFiltering(() => setToDate(e.target.value))}
+                    onChange={(e) => startFiltering(() => setSelectedDate(e.target.value))}
                     className="h-9 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
                     aria-busy={isFiltering}
                   />
                 </div>
+                <button
+                  onClick={() => startFiltering(() => setSelectedDate(DEFAULT_HISTORY_TODAY))}
+                  className="text-xs text-sky hover:text-navy font-medium transition-colors"
+                >
+                  Today
+                </button>
                 <Link href="/doctor/reports">
                   <Button variant="outline" size="sm">
                     Generate Report
@@ -362,7 +354,7 @@ export default function PatientHistoryPage({
           {/* Historical Trend Charts */}
           <section>
             <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">
-              Historical Trends
+              Trends for {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
             </h2>
             <div className="space-y-4">
               {/* Heart Rate */}
@@ -384,6 +376,7 @@ export default function PatientHistoryPage({
                     showArea
                     height={160}
                     normalRange={{ min: 60, max: 100 }}
+                    timeRange="day"
                   />
                 )}
               </Card>
@@ -407,6 +400,7 @@ export default function PatientHistoryPage({
                     showArea
                     height={160}
                     normalRange={{ min: 94, max: 100 }}
+                    timeRange="day"
                   />
                 )}
               </Card>
@@ -430,6 +424,7 @@ export default function PatientHistoryPage({
                     showArea
                     height={160}
                     normalRange={{ min: 36.5, max: 37.5 }}
+                    timeRange="day"
                   />
                 )}
               </Card>
