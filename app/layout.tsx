@@ -41,7 +41,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="h-full overflow-hidden">
+      <body className="min-h-full">
         {/* Ambient background bubbles */}
         <div className="ui-bg-bubble ui-bg-bubble-1" aria-hidden="true" />
         <div className="ui-bg-bubble ui-bg-bubble-2" aria-hidden="true" />

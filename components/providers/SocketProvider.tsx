@@ -95,14 +95,21 @@ function toSeverity(raw: string): 'critical' | 'warning' | 'info' {
 
 // ── Supabase Realtime setup ────────────────────────────────────────────────
 
+const CHANNEL_NAME = 'realtime-vitals-alerts';
+
 function startSupabaseRealtime(): () => void {
   useSocketStore.getState().setConnected(true);
 
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
   function subscribe(): () => void {
+    // Remove any stale channel (prevents "cannot add callbacks after subscribe()" in StrictMode)
+    supabase.getChannels().forEach((ch) => {
+      if (ch.topic === `realtime:${CHANNEL_NAME}`) supabase.removeChannel(ch);
+    });
+
     const channel = supabase
-      .channel('realtime-vitals-alerts')
+      .channel(CHANNEL_NAME)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'vitals_readings' },
