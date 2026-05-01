@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { PieChart, Pie, Cell, Label, ResponsiveContainer } from 'recharts';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
@@ -11,7 +11,7 @@ import { AlertItem } from '@/components/medical/AlertItem';
 import { StatCard } from '@/components/ui/StatCard';
 import { Table, type Column } from '@/components/ui/Table';
 import { EmptyState } from '@/components/notifications/EmptyState';
-import { mockPatients } from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
 import { useAlertStore } from '@/lib/stores/alertStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
@@ -77,15 +77,18 @@ const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number
 };
 
 export default function DoctorDashboardPage() {
-  const critical = useMemo(() => mockPatients.filter((p) => p.status === 'critical'), []);
-  const warning = useMemo(() => mockPatients.filter((p) => p.status === 'warning'), []);
-  const normal = useMemo(() => mockPatients.filter((p) => p.status === 'normal'), []);
+  const { patients, fetchPatients } = usePatientStore();
+  useEffect(() => { fetchPatients(); }, [fetchPatients]);
+
+  const critical = useMemo(() => patients.filter((p) => p.status === 'critical'), [patients]);
+  const warning = useMemo(() => patients.filter((p) => p.status === 'warning'), [patients]);
+  const normal = useMemo(() => patients.filter((p) => p.status === 'normal'), [patients]);
 
   const liveAlerts = useAlertStore((state) => state.alerts);
   const acknowledge = useAlertStore((state) => state.acknowledge);
   const { user } = useAuthStore();
 
-  const patientColumns = useMemo<Column<(typeof mockPatients)[number]>[]>(
+  const patientColumns = useMemo<Column<(typeof patients)[number]>[]>(
     () => [
       {
         key: 'name',
@@ -109,13 +112,6 @@ export default function DoctorDashboardPage() {
         sortable: true,
         className: 'hidden md:table-cell',
         render: (patient) => <span className="text-text-secondary">{patient.condition}</span>,
-      },
-      {
-        key: 'roomNumber',
-        header: 'Room',
-        sortable: true,
-        className: 'hidden lg:table-cell',
-        render: (patient) => <span className="text-text-secondary">{patient.roomNumber}</span>,
       },
       {
         key: 'status',
@@ -177,7 +173,7 @@ export default function DoctorDashboardPage() {
           </section>
 
           <div aria-label="Key patient metrics" className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Total Patients" value={mockPatients.length} sub="currently under your care" color="text-text-primary" />
+            <StatCard label="Total Patients" value={patients.length} sub="currently under your care" color="text-text-primary" />
             <StatCard label="Critical Cases" value={critical.length} sub="needs immediate review" color="text-critical" />
             <StatCard label="Warning Cases" value={warning.length} sub="monitor closely" color="text-warning" />
             <StatCard label="Stable Patients" value={normal.length} sub="all vitals in normal range" color="text-normal" />
@@ -247,7 +243,7 @@ export default function DoctorDashboardPage() {
                       >
                         <div className="min-w-0">
                           <p className="font-semibold text-text-primary">{patient.name}</p>
-                          <p className="text-xs leading-5 text-text-muted">{patient.condition} · Room {patient.roomNumber}</p>
+                          <p className="text-xs leading-5 text-text-muted">{patient.condition}</p>
                         </div>
                         <StatusBadge status={patient.status} />
                       </Link>
@@ -271,7 +267,7 @@ export default function DoctorDashboardPage() {
                       { label: 'Warning', value: warning.length, color: STATUS_COLORS.warning },
                       { label: 'Critical', value: critical.length, color: STATUS_COLORS.critical },
                     ].map((item) => {
-                      const percentage = mockPatients.length === 0 ? 0 : Math.round((item.value / mockPatients.length) * 100);
+                      const percentage = patients.length === 0 ? 0 : Math.round((item.value / patients.length) * 100);
                       return (
                         <div key={item.label} className="rounded-xl border border-card-border bg-surface px-4 py-3 shadow-xs">
                           <div className="mb-2 flex items-center justify-between gap-3 text-sm">
@@ -304,7 +300,7 @@ export default function DoctorDashboardPage() {
               </Link>
             </div>
             <Table
-              data={mockPatients}
+              data={patients}
               columns={patientColumns}
               caption="All patients showing name, ID, condition, room, status, last updated, and actions."
             />

@@ -379,8 +379,8 @@ export function PDFReportDocument({ data }: { data: ReportData }) {
             <Text style={s.patientValue}>{patient.assignedDoctorName ?? 'N/A'}</Text>
           </View>
           <View style={s.patientField}>
-            <Text style={s.patientLabel}>Room</Text>
-            <Text style={s.patientValue}>{patient.roomNumber ?? 'N/A'}</Text>
+            <Text style={s.patientLabel}>Contact</Text>
+            <Text style={s.patientValue}>{patient.contactNumber ?? 'N/A'}</Text>
           </View>
         </View>
 

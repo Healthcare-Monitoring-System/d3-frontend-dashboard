@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useEffect } from 'react';
+import { use, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -13,45 +13,15 @@ import { VitalSparkCard } from '@/components/charts/VitalSparkCard';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { AlertItem } from '@/components/medical/AlertItem';
 import { EmptyState } from '@/components/notifications/EmptyState';
-import {
-  mockPatients,
-  mockDevices,
-  generateVitalReading,
-  generateHistoricalData,
-} from '@/lib/api/mock/mockData';
+import { Skeleton } from '@/components/notifications/Skeleton';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
+import { useVitalStore } from '@/lib/stores/vitalStore';
 import { getInitials } from '@/lib/utils/getInitials';
 import { toVitalData } from '@/lib/utils/vitals';
-
-const patientAlerts = [
-  {
-    id: 'a1',
-    message: 'Heart rate exceeded 130 bpm',
-    severity: 'critical' as const,
-    timestamp: new Date(Date.now() - 5 * 60_000),
-    acknowledged: false,
-  },
-  {
-    id: 'a2',
-    message: 'SpO2 dropped below 94%',
-    severity: 'warning' as const,
-    timestamp: new Date(Date.now() - 32 * 60_000),
-    acknowledged: false,
-  },
-  {
-    id: 'a3',
-    message: 'Temperature elevated to 37.9 °C',
-    severity: 'warning' as const,
-    timestamp: new Date(Date.now() - 90 * 60_000),
-    acknowledged: true,
-  },
-  {
-    id: 'a4',
-    message: 'Vitals stabilised after intervention',
-    severity: 'info' as const,
-    timestamp: new Date(Date.now() - 2 * 60 * 60_000),
-    acknowledged: true,
-  },
-];
+import { apiClient } from '@/lib/api/client';
+import type { VitalUpdate } from '@/lib/stores/vitalStore';
+import type { LiveAlert } from '@/lib/stores/alertStore';
 
 export default function PatientOverviewPage({
   params,
@@ -60,36 +30,45 @@ export default function PatientOverviewPage({
 }) {
   const { id } = use(params);
 
-  const patient = mockPatients.find((p) => p.id === id);
-  const devices = mockDevices.filter((d) => d.assignedPatient === id);
+  const { getById: getPatient, fetchPatients } = usePatientStore();
+  const { devices: allDevices, fetchDevices } = useDeviceStore();
+  useEffect(() => { fetchPatients(); fetchDevices(); }, [fetchPatients, fetchDevices]);
 
-  const [vitals, setVitals] = useState<VitalData>(
-    () => toVitalData(generateVitalReading(id))
-  );
+  const patient = getPatient(id);
+  const devices = allDevices.filter((d) => d.assignedPatient === id);
 
-  // Sparkline state initialised from 24-hr history, then appended live every 2 s
-  const SPARK_MAX = 50;
-  const [hrSparkData,   setHrSpark]   = useState<number[]>(() =>
-    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.pulse_rate)
-  );
-  const [spo2SparkData, setSpo2Spark] = useState<number[]>(() =>
-    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.spo2)
-  );
-  const [tempSparkData, setTempSpark] = useState<number[]>(() =>
-    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.temperature)
-  );
-
-  // Simulated real-time vitals + sparkline update every 2 s (mock Socket.IO)
+  // Real vitals from store (live) + API seed
+  const liveVital   = useVitalStore((s) => s.vitals[id]);
+  const vitalHistory = useVitalStore((s) => s.history[id] ?? []);
+  const [seedVitals, setSeedVitals] = useState<VitalUpdate[]>([]);
   useEffect(() => {
-    const interval = setInterval(() => {
-      const raw = generateVitalReading(id);
-      setVitals(toVitalData(raw));
-      setHrSpark((prev)   => [...prev.slice(-(SPARK_MAX - 1)), raw.pulse_rate]);
-      setSpo2Spark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.spo2]);
-      setTempSpark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.temperature]);
-    }, 2000);
-    return () => clearInterval(interval);
+    apiClient.getVitals(id, 50).then(setSeedVitals).catch(() => {});
   }, [id]);
+
+  const SPARK_MAX   = 50;
+  const sparkSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
+  const hrSparkData   = sparkSource.slice(-SPARK_MAX).map((d) => d.pulse_rate);
+  const spo2SparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.spo2);
+  const tempSparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.temperature);
+
+  const vitals: VitalData | null = (() => {
+    const raw = liveVital ?? (seedVitals.length > 0 ? seedVitals[seedVitals.length - 1] : null);
+    return raw ? toVitalData(raw) : null;
+  })();
+
+  // Real patient alerts
+  const [patientAlerts, setPatientAlerts] = useState<LiveAlert[]>([]);
+  const fetchAlerts = useCallback(() => {
+    apiClient.getAlerts(id).then(setPatientAlerts).catch(() => {});
+  }, [id]);
+  useEffect(() => { fetchAlerts(); }, [fetchAlerts]);
+
+  const handleAcknowledge = useCallback(async (alertId: string) => {
+    await apiClient.acknowledgeAlert(alertId);
+    setPatientAlerts((prev) =>
+      prev.map((a) => (a.id === alertId ? { ...a, acknowledged: true } : a)),
+    );
+  }, []);
 
   if (!patient) {
     return (
@@ -182,21 +161,9 @@ export default function PatientOverviewPage({
                     </span>
                   </span>
                   <span>
-                    Room:{' '}
-                    <span className="font-medium text-text-primary">
-                      {patient.roomNumber}
-                    </span>
-                  </span>
-                  <span>
                     Doctor:{' '}
                     <span className="font-medium text-text-primary">
                       {patient.assignedDoctorName}
-                    </span>
-                  </span>
-                  <span>
-                    Admitted:{' '}
-                    <span className="font-medium text-text-primary">
-                      {patient.admissionDate}
                     </span>
                   </span>
                 </div>
@@ -232,7 +199,7 @@ export default function PatientOverviewPage({
                 Live
               </span>
             </div>
-            <VitalsGrid vitals={vitals} />
+            <VitalsGrid vitals={vitals ?? { pulse_rate: 0, spo2: 0, temperature: 0, motion_data: '{}', timestamp: new Date().toISOString() }} />
           </div>
 
           <Card padding="md">
@@ -292,19 +259,27 @@ export default function PatientOverviewPage({
                   title="Recent Alerts"
                   description="The latest alert stream, grouped with the same surface and spacing rules as other detail sections."
                 />
-                <div className="space-y-2">
-                  {patientAlerts.map((alert) => (
-                    <AlertItem
-                      key={alert.id}
-                      patientName={patient.name}
-                      message={alert.message}
-                      severity={alert.severity}
-                      timestamp={alert.timestamp}
-                      acknowledged={alert.acknowledged}
-                      onAcknowledge={() => {}}
-                    />
-                  ))}
-                </div>
+                {patientAlerts.length === 0 ? (
+                  <EmptyState
+                    title="No alerts"
+                    description="No alerts recorded for this patient yet."
+                    className="shadow-none"
+                  />
+                ) : (
+                  <div className="space-y-2">
+                    {patientAlerts.map((alert) => (
+                      <AlertItem
+                        key={alert.id}
+                        patientName={patient.name}
+                        message={alert.message}
+                        severity={alert.severity}
+                        timestamp={alert.timestamp}
+                        acknowledged={alert.acknowledged}
+                        onAcknowledge={() => handleAcknowledge(alert.id)}
+                      />
+                    ))}
+                  </div>
+                )}
                 <div className="mt-3 pt-3 border-t border-card-border">
                   <Link
                     href={`/doctor/patients/${id}/history`}

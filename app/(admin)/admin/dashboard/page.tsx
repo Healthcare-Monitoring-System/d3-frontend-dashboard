@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import {
   BarChart,
   Bar,
@@ -13,7 +14,9 @@ import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { StatCard } from '@/components/ui/StatCard';
-import { mockPatients, mockDevices, mockDoctors } from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
+import { useDoctorStore } from '@/lib/stores/doctorStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
 
@@ -29,10 +32,15 @@ const activityData = [
 ];
 
 export default function AdminDashboardPage() {
-  const connected = mockDevices.filter((d) => d.status === 'connected').length;
-  const critical = mockPatients.filter((p) => p.status === 'critical').length;
-  const totalUsers = mockDoctors.length + mockPatients.length;
-  const disconnected = mockDevices.length - connected;
+  const { patients, fetchPatients } = usePatientStore();
+  const { devices, fetchDevices } = useDeviceStore();
+  const { doctors, fetchDoctors } = useDoctorStore();
+  useEffect(() => { fetchPatients(); fetchDevices(); fetchDoctors(); }, [fetchPatients, fetchDevices, fetchDoctors]);
+
+  const connected = devices.filter((d) => d.status === 'connected').length;
+  const critical = patients.filter((p) => p.status === 'critical').length;
+  const totalUsers = doctors.length + patients.length;
+  const disconnected = devices.length - connected;
   const { user } = useAuthStore();
 
   return (
@@ -71,7 +79,7 @@ export default function AdminDashboardPage() {
             />
             <StatCard
               label="Devices Online"
-              value={`${connected}/${mockDevices.length}`}
+              value={`${connected}/${devices.length}`}
               sub={`${disconnected} offline or disconnected`}
               color="text-normal"
               icon={
@@ -84,7 +92,7 @@ export default function AdminDashboardPage() {
             <StatCard
               label="Total Users"
               value={totalUsers}
-              sub={`${mockDoctors.length} doctors, ${mockPatients.length} patients`}
+              sub={`${doctors.length} doctors, ${patients.length} patients`}
               color="text-text-primary"
               icon={
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
@@ -165,8 +173,8 @@ export default function AdminDashboardPage() {
               </div>
               <div className="space-y-3 sm:space-y-4">
                 {(['critical', 'warning', 'normal'] as const).map((status) => {
-                  const count = mockPatients.filter((p) => p.status === status).length;
-                  const pct = Math.round((count / mockPatients.length) * 100);
+                  const count = patients.filter((p) => p.status === status).length;
+                  const pct = Math.round((count / (patients.length || 1)) * 100);
                   return (
                     <div key={status} className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 sm:py-4 shadow-xs">
                       <div className="mb-2 flex items-center justify-between gap-3 text-sm">
@@ -217,7 +225,7 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-card-border">
-                  {mockDevices.slice(0, 6).map((d) => (
+                  {devices.slice(0, 6).map((d) => (
                     <tr key={d.id} className="transition-colors hover:bg-surface-alt">
                       <td className="px-4 py-4">
                         <div className="space-y-1">

@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useMemo, useTransition } from 'react';
+import { use, useState, useMemo, useTransition, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -15,13 +15,11 @@ import {
   SkeletonChart,
   SkeletonTable,
 } from '@/components/notifications/Skeleton';
-import {
-  mockPatients,
-  mockDevices,
-  generateHistoricalData,
-  mockAlertHistory,
-  mockReports,
-} from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
+import { apiClient } from '@/lib/api/client';
+import type { VitalUpdate } from '@/lib/stores/vitalStore';
+import type { LiveAlert } from '@/lib/stores/alertStore';
 import { getInitials } from '@/lib/utils/getInitials';
 
 function formatDate(iso: string): string {
@@ -34,6 +32,9 @@ function formatDate(iso: string): string {
 
 const DEFAULT_HISTORY_TODAY = new Date().toISOString().slice(0, 10);
 const DEFAULT_HISTORY_FROM = new Date(new Date().getTime() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10);
+
+// Placeholder report row type (no reports storage API yet)
+interface ReportRow { id: string; date: string; type: string; generatedBy: string; }
 
 export default function PatientHistoryPage({
   params,
@@ -50,46 +51,54 @@ export default function PatientHistoryPage({
     setToDate(DEFAULT_HISTORY_TODAY);
   };
 
-  const patient = mockPatients.find((p) => p.id === id);
-  const devices = mockDevices.filter((d) => d.assignedPatient === id);
+  const { getById: getPatient, fetchPatients } = usePatientStore();
+  const { devices: allDevices, fetchDevices } = useDeviceStore();
+  useEffect(() => { fetchPatients(); fetchDevices(); }, [fetchPatients, fetchDevices]);
 
-  // Compute hours between from/to dates (min 1 h, max 720 h / 30 days)
-  const rangeHours = useMemo(() => {
+  const patient = getPatient(id);
+  const devices = allDevices.filter((d) => d.assignedPatient === id);
+
+  // Fetch all vitals for the history range (up to 500 readings)
+  const [allVitals, setAllVitals] = useState<VitalUpdate[]>([]);
+  const [vitalsLoading, setVitalsLoading] = useState(false);
+  const [allAlerts, setAllAlerts] = useState<LiveAlert[]>([]);
+
+  const fetchData = useCallback(async () => {
+    if (!patient) return;
+    setVitalsLoading(true);
+    try {
+      const [vitals, alerts] = await Promise.all([
+        apiClient.getVitals(patient.id, 500),
+        apiClient.getAlerts(patient.id),
+      ]);
+      setAllVitals(vitals);
+      setAllAlerts(alerts);
+    } catch { /* keep existing */ }
+    finally { setVitalsLoading(false); }
+  }, [patient]);
+
+  useEffect(() => { fetchData(); }, [fetchData]);
+
+  // Filter vitals to date range
+  const historicalData = useMemo(() => {
     const from = new Date(fromDate).getTime();
-    const to = new Date(toDate).getTime();
-    const hours = (to - from) / (1000 * 60 * 60);
-    return Math.min(Math.max(hours, 1), 720);
-  }, [fromDate, toDate]);
-
-  const historicalData = useMemo(
-    () => generateHistoricalData(id, rangeHours),
-    [id, rangeHours]
-  );
+    const to = new Date(toDate + 'T23:59:59').getTime();
+    return allVitals.filter((d) => {
+      const t = new Date(d.timestamp).getTime();
+      return t >= from && t <= to;
+    });
+  }, [allVitals, fromDate, toDate]);
 
   const hrData = useMemo(
-    () =>
-      historicalData.map((d) => ({
-        timestamp: new Date(d.timestamp),
-        value: d.pulse_rate,
-      })),
+    () => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })),
     [historicalData]
   );
-
   const spo2Data = useMemo(
-    () =>
-      historicalData.map((d) => ({
-        timestamp: new Date(d.timestamp),
-        value: d.spo2,
-      })),
+    () => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })),
     [historicalData]
   );
-
   const tempData = useMemo(
-    () =>
-      historicalData.map((d) => ({
-        timestamp: new Date(d.timestamp),
-        value: d.temperature,
-      })),
+    () => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature })),
     [historicalData]
   );
 
@@ -97,19 +106,19 @@ export default function PatientHistoryPage({
   const filteredAlerts = useMemo(() => {
     const from = new Date(fromDate).getTime();
     const to = new Date(toDate + 'T23:59:59').getTime();
-    return mockAlertHistory.filter((a) => {
-      const t = a.timestamp.getTime();
+    return allAlerts.filter((a) => {
+      const t = new Date(a.timestamp).getTime();
       return t >= from && t <= to;
     });
-  }, [fromDate, toDate]);
+  }, [allAlerts, fromDate, toDate]);
 
-  // Device change log (static mock)
+  // Device change log
   const deviceLog = useMemo(
     () =>
       devices.flatMap((d) => [
         {
           id: `${d.id}-connect`,
-          date: '2026-04-01',
+          date: d.lastSync?.slice(0, 10) ?? DEFAULT_HISTORY_TODAY,
           device: d.name,
           action: 'Connected',
           by: patient?.assignedDoctorName ?? 'System',
@@ -118,7 +127,7 @@ export default function PatientHistoryPage({
     [devices, patient]
   );
 
-  const reportColumns = useMemo<Column<(typeof mockReports)[number]>[]>(
+  const reportColumns = useMemo<Column<ReportRow>[]>(
     () => [
       {
         key: 'date',
@@ -254,7 +263,7 @@ export default function PatientHistoryPage({
                   <div className="flex items-center gap-2 mt-0.5">
                     <StatusBadge status={patient.status} />
                     <span className="text-xs text-text-muted">
-                      {patient.condition} · Room {patient.roomNumber}
+                      {patient.condition}
                     </span>
                   </div>
                 </div>
@@ -417,7 +426,7 @@ export default function PatientHistoryPage({
               Reports
             </h2>
             <Table
-              data={isFiltering ? [] : mockReports}
+              data={isFiltering ? [] : ([] as ReportRow[])}
               columns={reportColumns}
               caption="Reports table showing report date, type, generator, and download action."
               emptyStateTitle="No reports available"

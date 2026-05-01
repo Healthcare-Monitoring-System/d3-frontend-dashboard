@@ -1,15 +1,13 @@
-'use client';
+﻿'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Table, type Column } from '@/components/ui/Table';
-import { mockAuditLogs } from '@/lib/api/mock/mockData';
-
-const ALL_ACTIONS = Array.from(new Set(mockAuditLogs.map((l) => l.action)));
+import { getAuditEvents, type AuditEvent } from '@/lib/api/supabase/auditApi';
 
 const LEVEL_CLASS: Record<string, string> = {
   info:     'text-sky-dark bg-sky-pale',
@@ -18,23 +16,34 @@ const LEVEL_CLASS: Record<string, string> = {
 };
 
 export default function AdminAuditLogsPage() {
+  const [logs,         setLogs]         = useState<AuditEvent[]>([]);
+  const [isLoading,    setIsLoading]    = useState(true);
   const [fromDate,     setFromDate]     = useState('');
   const [toDate,       setToDate]       = useState('');
   const [userFilter,   setUserFilter]   = useState('');
   const [actionFilter, setActionFilter] = useState('');
 
+  useEffect(() => {
+    getAuditEvents(500)
+      .then(setLogs)
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const allActions = useMemo(() => Array.from(new Set(logs.map((l) => l.action))).sort(), [logs]);
+
   const filtered = useMemo(() => {
-    return mockAuditLogs.filter((log) => {
-      const logDate = log.time.split(' ')[0]; // 'YYYY-MM-DD'
+    return logs.filter((log) => {
+      const logDate = log.time.split(' ')[0];
       if (fromDate && logDate < fromDate) return false;
       if (toDate   && logDate > toDate)   return false;
-      if (userFilter   && !log.user.toLowerCase().includes(userFilter.toLowerCase())) return false;
+      if (userFilter   && !log.actor.toLowerCase().includes(userFilter.toLowerCase())) return false;
       if (actionFilter && log.action !== actionFilter) return false;
       return true;
     });
-  }, [fromDate, toDate, userFilter, actionFilter]);
+  }, [logs, fromDate, toDate, userFilter, actionFilter]);
 
-  const auditColumns = useMemo<Column<(typeof filtered)[number]>[]>(
+  const auditColumns = useMemo<Column<AuditEvent>[]>(
     () => [
       {
         key: 'time',
@@ -43,11 +52,11 @@ export default function AdminAuditLogsPage() {
         render: (log) => <span className="font-mono text-xs text-text-muted whitespace-nowrap">{log.time}</span>,
       },
       {
-        key: 'user',
+        key: 'actor',
         header: 'User',
         sortable: true,
         className: 'hidden sm:table-cell',
-        render: (log) => <span className="font-medium text-text-primary">{log.user}</span>,
+        render: (log) => <span className="font-medium text-text-primary">{log.actor}</span>,
       },
       {
         key: 'action',
@@ -73,7 +82,7 @@ export default function AdminAuditLogsPage() {
   const handleExport = () => {
     const header = 'Time,User,Action,Details,Level';
     const rows = filtered.map(
-      (l) => `"${l.time}","${l.user}","${l.action}","${l.detail}","${l.level}"`
+      (l) => `"${l.time}","${l.actor}","${l.action}","${l.detail}","${l.level}"`
     );
     const csv = [header, ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -116,7 +125,7 @@ export default function AdminAuditLogsPage() {
               <Input
                 id="al-user"
                 type="text"
-                placeholder="Filter by user…"
+                placeholder="Filter by userâ€¦"
                 value={userFilter}
                 onChange={(e) => setUserFilter(e.target.value)}
                 className="h-10 px-3"
@@ -132,7 +141,7 @@ export default function AdminAuditLogsPage() {
                 className="h-10 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
               >
                 <option value="">All Actions</option>
-                {ALL_ACTIONS.map((a) => <option key={a}>{a}</option>)}
+                {allActions.map((a) => <option key={a}>{a}</option>)}
               </select>
             </div>
             {(fromDate || toDate || userFilter || actionFilter) && (
@@ -151,17 +160,24 @@ export default function AdminAuditLogsPage() {
           </div>
 
           <Card>
-            <Table
-              data={filtered}
-              columns={auditColumns}
-              caption="Audit logs table showing time, user, action, and details."
-            />
-            <p className="px-4 pt-3 text-xs text-text-muted border-t border-card-border">
-              {filtered.length} of {mockAuditLogs.length} entries
-            </p>
+            {isLoading ? (
+              <div className="py-12 text-center text-text-muted text-sm">Loading audit logsâ€¦</div>
+            ) : (
+              <>
+                <Table
+                  data={filtered}
+                  columns={auditColumns}
+                  caption="Audit logs table showing time, user, action, and details."
+                />
+                <p className="px-4 pt-3 text-xs text-text-muted border-t border-card-border">
+                  {filtered.length} of {logs.length} entries
+                </p>
+              </>
+            )}
           </Card>
         </div>
       </DashboardShell>
     </RoleLayout>
   );
 }
+

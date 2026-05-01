@@ -8,14 +8,7 @@ export interface Patient {
   status: 'critical' | 'warning' | 'normal';
   assignedDoctor?: string;
   assignedDoctorName?: string;
-  admissionDate: string;
-  roomNumber?: string;
   contactNumber?: string;
-  emergencyContact?: {
-    name: string;
-    phone: string;
-    relationship: string;
-  };
   devices: string[]; // Array of device IDs
   lastUpdated: string;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
@@ -10,7 +10,8 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Table, type Column } from '@/components/ui/Table';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/notifications/ToastProvider';
-import { mockDevices, mockPatients } from '@/lib/api/mock/mockData';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
+import { usePatientStore } from '@/lib/stores/patientStore';
 import type { Device } from '@/lib/types/device';
 import { useDebounce } from '@/hooks/useDebounce';
 
@@ -27,6 +28,9 @@ const TYPE_LABELS: Record<string, string> = {
 
 export default function AdminDevicesPage() {
   const toast = useToast();
+  const { devices: allDevices, fetchDevices } = useDeviceStore();
+  const { patients, fetchPatients } = usePatientStore();
+  useEffect(() => { fetchDevices(); fetchPatients(); }, [fetchDevices, fetchPatients]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [typeFilter,   setTypeFilter]   = useState<TypeFilter>('all');
   const [search,       setSearch]       = useState('');
@@ -45,19 +49,19 @@ export default function AdminDevicesPage() {
 
   const filtered = useMemo(
     () =>
-      mockDevices.filter((d) => {
+      allDevices.filter((d) => {
         const matchSearch = d.id.toLowerCase().includes(debouncedSearch.toLowerCase()) || d.name.toLowerCase().includes(debouncedSearch.toLowerCase());
         const matchStatus = statusFilter === 'all' || d.status === statusFilter;
         const matchType   = typeFilter   === 'all' || d.type === typeFilter;
         return matchSearch && matchStatus && matchType;
       }),
-    [debouncedSearch, statusFilter, typeFilter]
+    [debouncedSearch, statusFilter, typeFilter, allDevices]
   );
 
   const getPatientName = (patientId?: string) =>
-    patientId ? mockPatients.find((p) => p.id === patientId)?.name ?? patientId : '—';
+    patientId ? patients.find((p) => p.id === patientId)?.name ?? patientId : '—';
 
-  const uniqueTypes = Array.from(new Set(mockDevices.map((d) => d.type)));
+  const uniqueTypes = Array.from(new Set(allDevices.map((d) => d.type)));
 
   const handleRegister = () => {
     try {
@@ -231,7 +235,7 @@ export default function AdminDevicesPage() {
             />
             {filtered.length > 0 && (
               <p className="px-4 pt-3 text-xs text-text-muted border-t border-card-border">
-                {filtered.length} of {mockDevices.length} devices shown
+                {filtered.length} of {allDevices.length} devices shown
               </p>
             )}
           </Card>
@@ -260,7 +264,7 @@ export default function AdminDevicesPage() {
                 <label htmlFor="rd-patient" className="ui-label">Assign to Patient (Optional)</label>
                 <select id="rd-patient" value={regPatient} onChange={(e) => setRegPatient(e.target.value)} className="ui-input-base w-full px-4 text-sm">
                   <option value="">None</option>
-                  {mockPatients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
                 <p className="text-sm text-text-muted">You can leave the device unassigned and attach it later from the same management flow.</p>
               </div>
@@ -285,7 +289,7 @@ export default function AdminDevicesPage() {
                   <label htmlFor="cfg-patient" className="ui-label">Assigned Patient</label>
                   <select id="cfg-patient" value={configPatient} onChange={(e) => setConfigPatient(e.target.value)} className="ui-input-base w-full px-4 text-sm">
                     <option value="">Unassigned</option>
-                    {mockPatients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
                   <p className="text-sm text-text-muted">Changing this updates assignment only. Device telemetry and status behavior stay the same.</p>
                 </div>

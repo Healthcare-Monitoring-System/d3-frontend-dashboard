@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+
+// Stable empty array so Zustand selectors never return a new reference
+const EMPTY_VITALS: never[] = [];
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -10,15 +13,15 @@ import { VitalsGrid } from '@/components/medical/VitalsGrid';
 import type { VitalData } from '@/components/medical/VitalsGrid';
 import { VitalSparkCard } from '@/components/charts/VitalSparkCard';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
+import { Skeleton } from '@/components/notifications/Skeleton';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
 import { toVitalData } from '@/lib/utils/vitals';
-import {
-  mockPatients,
-  mockDevices,
-  generateVitalReading,
-  generateHistoricalData,
-} from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
+import { useVitalStore } from '@/lib/stores/vitalStore';
+import { apiClient } from '@/lib/api/client';
+import type { VitalUpdate } from '@/lib/stores/vitalStore';
 
 const STATUS_CONFIG = {
   normal:   { label: 'All Clear',        bg: 'bg-normal-bg',   text: 'text-normal',   dot: 'bg-normal'   },
@@ -28,55 +31,82 @@ const STATUS_CONFIG = {
 
 export default function PatientDashboardPage() {
   const { user } = useAuthStore();
+  const { patients, getById: getPatient, fetchPatients, isLoading: patientsLoading } = usePatientStore();
+  const { devices: allDevices, fetchDevices } = useDeviceStore();
+  useEffect(() => { fetchPatients(); fetchDevices(); }, [fetchPatients, fetchDevices]);
 
   const patient = useMemo(
-    () => mockPatients.find((p) => p.id === user?.id) ?? mockPatients[0],
-    [user]
+    () => (user?.id ? getPatient(user.id) : undefined) ?? patients[0],
+    [user, getPatient, patients]
   );
 
   const devices = useMemo(
-    () => mockDevices.filter((d) => d.assignedPatient === patient.id),
-    [patient.id]
+    () => allDevices.filter((d) => d.assignedPatient === patient?.id),
+    [allDevices, patient?.id]
   );
 
-  const [vitals, setVitals] = useState<VitalData>(
-    () => toVitalData(generateVitalReading(patient.id))
-  );
-
-  // Sparkline state — initialised from 24-hr history (single generateHistoricalData call), then live-appended every 2 s
-  const SPARK_MAX = 50;
-  const [[hrSparkData, spo2SparkData, tempSparkData], setSparkArrays] = useState<[number[], number[], number[]]>(() => {
-    const hist = generateHistoricalData(patient.id, 24).filter((_, i) => i % 4 === 0);
-    return [hist.map((d) => d.pulse_rate), hist.map((d) => d.spo2), hist.map((d) => d.temperature)];
-  });
-
-  // Live vitals + sparkline update every 2 s
+  // Seed historical vitals from API on first load
+  const [seedVitals, setSeedVitals] = useState<VitalUpdate[]>([]);
   useEffect(() => {
-    const interval = setInterval(() => {
-      const raw = generateVitalReading(patient.id);
-      setVitals(toVitalData(raw));
-      setSparkArrays(([hr, spo2, temp]) => [
-        [...hr.slice(-(SPARK_MAX - 1)),   raw.pulse_rate],
-        [...spo2.slice(-(SPARK_MAX - 1)), raw.spo2],
-        [...temp.slice(-(SPARK_MAX - 1)), raw.temperature],
-      ]);
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [patient.id]);
+    if (!patient?.id) return;
+    apiClient.getVitals(patient.id, 50).then(setSeedVitals).catch(() => {});
+  }, [patient?.id]);
 
-  // Today's summary averages (8-hour window)
-  const todayData = useMemo(
-    () => generateHistoricalData(patient.id, 8),
-    [patient.id]
-  );
-  const { avgHR, avgSpO2 } = useMemo(() => ({
-    avgHR:   Math.round(todayData.reduce((s, d) => s + d.pulse_rate, 0) / todayData.length),
-    avgSpO2: Math.round(todayData.reduce((s, d) => s + d.spo2,       0) / todayData.length),
-  }), [todayData]);
+  // Live vitals from Supabase Realtime / Socket.IO (populated by SocketProvider)
+  const liveVital    = useVitalStore((s) => s.vitals[patient?.id ?? '']);
+  const vitalHistory  = useVitalStore((s) => s.history[patient?.id ?? '']) ?? EMPTY_VITALS;
+
+  // Prefer live history from store; fall back to seeded API data
+  const SPARK_MAX = 50;
+  const sparkSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
+  const hrSparkData   = sparkSource.slice(-SPARK_MAX).map((d) => d.pulse_rate);
+  const spo2SparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.spo2);
+  const tempSparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.temperature);
+
+  // Current vitals for VitalsGrid
+  const vitals: VitalData | null = useMemo((): VitalData | null => {
+    const raw = liveVital ?? (seedVitals.length > 0 ? seedVitals[seedVitals.length - 1] : null);
+    return raw ? toVitalData(raw) : null;
+  }, [liveVital, seedVitals]);
+
+  // Averages from available history
+  const avgHR = sparkSource.length > 0
+    ? Math.round(sparkSource.reduce((s, d) => s + d.pulse_rate, 0) / sparkSource.length)
+    : 0;
+  const avgSpO2 = sparkSource.length > 0
+    ? Math.round(sparkSource.reduce((s, d) => s + d.spo2, 0) / sparkSource.length)
+    : 0;
+
+  // ── Loading / empty guards ──────────────────────────────────────────────
+
+  if (patientsLoading && patients.length === 0) {
+    return (
+      <RoleLayout allowedRole="patient">
+        <DashboardShell title="My Dashboard">
+          <div className="space-y-4">
+            <Skeleton className="h-32 w-full rounded-2xl" />
+            <Skeleton className="h-48 w-full rounded-2xl" />
+          </div>
+        </DashboardShell>
+      </RoleLayout>
+    );
+  }
+
+  if (!patient) {
+    return (
+      <RoleLayout allowedRole="patient">
+        <DashboardShell title="My Dashboard">
+          <div className="text-center py-20 text-text-muted">
+            Patient record not found. Please contact support.
+          </div>
+        </DashboardShell>
+      </RoleLayout>
+    );
+  }
 
   const status = STATUS_CONFIG[patient.status];
-  const latestHeartRate = hrSparkData[hrSparkData.length - 1] ?? 0;
-  const latestSpO2 = spo2SparkData[spo2SparkData.length - 1] ?? 0;
+  const latestHeartRate   = hrSparkData[hrSparkData.length - 1] ?? 0;
+  const latestSpO2        = spo2SparkData[spo2SparkData.length - 1] ?? 0;
   const latestTemperature = tempSparkData[tempSparkData.length - 1] ?? 0;
 
   return (
@@ -117,7 +147,7 @@ export default function PatientDashboardPage() {
                 {status.label}
               </Badge>
             </div>
-            <VitalsGrid vitals={vitals} />
+            <VitalsGrid vitals={vitals ?? { pulse_rate: 0, spo2: 0, temperature: 0, motion_data: '{}', timestamp: new Date().toISOString() }} />
           </Card>
 
           <Card aria-labelledby="patient-trends-title">
@@ -239,14 +269,10 @@ export default function PatientDashboardPage() {
                 </div>
               </div>
               <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                <div className="rounded-xl border border-card-border bg-surface px-4 py-3 shadow-xs">
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary">Admitted</p>
-                  <p className="mt-1 font-medium text-text-primary">{patient.admissionDate}</p>
-                </div>
-                {patient.roomNumber && (
+                {patient.contactNumber && (
                   <div className="rounded-xl border border-card-border bg-surface px-4 py-3 shadow-xs">
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary">Room</p>
-                    <p className="mt-1 font-medium text-text-primary">{patient.roomNumber}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary">Contact</p>
+                    <p className="mt-1 font-medium text-text-primary">{patient.contactNumber}</p>
                   </div>
                 )}
               </div>

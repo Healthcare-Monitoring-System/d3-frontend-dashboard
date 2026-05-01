@@ -3,21 +3,107 @@
 /**
  * SocketProvider — client-only component that bootstraps real-time data.
  *
- * In development (no NEXT_PUBLIC_SOCKETIO_URL env var) it runs the mock
- * simulation (`mockSocketIO`).  In production it connects to the real
- * Socket.IO server and wires up event handlers.
+ * Mode selection (checked in order):
+ *  1. NEXT_PUBLIC_SOCKETIO_URL is set  → real Socket.IO server
+ *  2. NEXT_PUBLIC_SUPABASE_URL is set  → Supabase Realtime (postgres_changes)
  */
 
 import { useEffect } from 'react';
-import { startMockSocketIO, stopMockSocketIO } from '@/lib/api/mock/mockSocketIO';
 import { connectSocket, disconnectSocket } from '@/lib/socketio/client';
 import { setupSocketHandlers } from '@/lib/socketio/handlers';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { useVitalStore } from '@/lib/stores/vitalStore';
+import { useAlertStore } from '@/lib/stores/alertStore';
+import { useSocketStore } from '@/lib/stores/socketStore';
+import { supabase } from '@/lib/supabase';
+import type { VitalUpdate } from '@/lib/stores/vitalStore';
 
-// If NEXT_PUBLIC_SOCKETIO_URL is not set we run in mock mode.
-const IS_MOCK_MODE =
-  !process.env.NEXT_PUBLIC_SOCKETIO_URL ||
-  process.env.NEXT_PUBLIC_SOCKETIO_URL.trim() === '';
+const HAS_SOCKETIO = Boolean(process.env.NEXT_PUBLIC_SOCKETIO_URL?.trim());
+const HAS_SUPABASE = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
+
+// ── Supabase row shapes ────────────────────────────────────────────────────
+
+interface VitalsReadingPayload {
+  id: number;
+  patient_id: number;
+  device_id: string | null;
+  ts: string;
+  pulse: number;
+  blood_oxygen: number;
+  temperature: number;
+  overall_status: string | null;
+}
+
+interface AlertPayload {
+  id: number;
+  patient_id: number;
+  ts: string;
+  severity: string;
+  reason: string;
+}
+
+// ── Mappers ────────────────────────────────────────────────────────────────
+
+function mapVital(row: VitalsReadingPayload): VitalUpdate {
+  return {
+    patientId: String(row.patient_id),
+    timestamp: new Date(row.ts).getTime(),
+    temperature: row.temperature,
+    spo2: row.blood_oxygen,
+    pulse_rate: row.pulse,
+    motion_data: { acc: { x: 0, y: 0, z: 0 }, gyro: { x: 0, y: 0, z: 0 } },
+  };
+}
+
+function toSeverity(raw: string): 'critical' | 'warning' | 'info' {
+  if (raw === 'critical') return 'critical';
+  if (raw === 'warning') return 'warning';
+  return 'info';
+}
+
+// ── Supabase Realtime setup ────────────────────────────────────────────────
+
+function startSupabaseRealtime(): () => void {
+  useSocketStore.getState().setConnected(true);
+
+  const channel = supabase
+    .channel('realtime-vitals-alerts')
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'vitals_readings' },
+      (payload) => {
+        const row = payload.new as VitalsReadingPayload;
+        useVitalStore.getState().updateVital(mapVital(row));
+      },
+    )
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'alerts' },
+      (payload) => {
+        const row = payload.new as AlertPayload;
+        useAlertStore.getState().addAlert({
+          patientId: String(row.patient_id),
+          patientName: '',    // resolved lazily — store will show patientId until page refetches
+          message: row.reason,
+          severity: toSeverity(row.severity),
+        });
+      },
+    )
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        useSocketStore.getState().setConnected(true);
+      } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+        useSocketStore.getState().setConnected(false);
+      }
+    });
+
+  return () => {
+    supabase.removeChannel(channel);
+    useSocketStore.getState().setConnected(false);
+  };
+}
+
+// ── Provider ───────────────────────────────────────────────────────────────
 
 interface SocketProviderProps {
   children: React.ReactNode;
@@ -25,20 +111,28 @@ interface SocketProviderProps {
 
 export function SocketProvider({ children }: SocketProviderProps) {
   useEffect(() => {
-    if (IS_MOCK_MODE) {
-      startMockSocketIO();
-      return () => stopMockSocketIO();
+    // Mode 1: real Socket.IO
+    if (HAS_SOCKETIO) {
+      const cleanupHandlers = setupSocketHandlers();
+      const { token } = useAuthStore.getState();
+      if (token) connectSocket(token);
+      return () => {
+        cleanupHandlers();
+        disconnectSocket();
+      };
     }
 
-    // --- Real Socket.IO mode ---
-    const cleanupHandlers = setupSocketHandlers();
-    const { token } = useAuthStore.getState();
-    if (token) connectSocket(token);
+    // Mode 2: Supabase Realtime
+    if (HAS_SUPABASE) {
+      return startSupabaseRealtime();
+    }
 
-    return () => {
-      cleanupHandlers();
-      disconnectSocket();
-    };
+    // Neither Socket.IO nor Supabase configured — real-time updates disabled
+    console.warn(
+      '[SocketProvider] No real-time transport configured. ' +
+        'Set NEXT_PUBLIC_SOCKETIO_URL or NEXT_PUBLIC_SUPABASE_URL.',
+    );
+
   // Run once on mount — deps intentionally empty
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

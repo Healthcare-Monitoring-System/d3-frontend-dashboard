@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -10,20 +10,23 @@ import { Table, type Column } from '@/components/ui/Table';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { PatientCard } from '@/components/medical/PatientCard';
 import { EmptyState } from '@/components/notifications/EmptyState';
-import { mockPatients } from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
 import { useDebounce } from '@/hooks/useDebounce';
 
 type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
 
 export default function DoctorPatientsPage() {
   const router = useRouter();
+  const { patients, fetchPatients } = usePatientStore();
+  useEffect(() => { fetchPatients(); }, [fetchPatients]);
+
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search);
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [view, setView] = useState<'table' | 'cards'>('table');
 
   const filtered = useMemo(() => {
-    return mockPatients.filter((p) => {
+    return patients.filter((p) => {
       const matchSearch =
         p.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
         p.id.toLowerCase().includes(debouncedSearch.toLowerCase());
@@ -33,11 +36,11 @@ export default function DoctorPatientsPage() {
   }, [debouncedSearch, filter]);
 
   const filterCounts = useMemo(() => ({
-    all: mockPatients.length,
-    critical: mockPatients.filter((p) => p.status === 'critical').length,
-    warning: mockPatients.filter((p) => p.status === 'warning').length,
-    normal: mockPatients.filter((p) => p.status === 'normal').length,
-  }), []);
+    all: patients.length,
+    critical: patients.filter((p) => p.status === 'critical').length,
+    warning: patients.filter((p) => p.status === 'warning').length,
+    normal: patients.filter((p) => p.status === 'normal').length,
+  }), [patients]);
 
   const patientColumns = useMemo<Column<(typeof filtered)[number]>[]>(
     () => [
@@ -65,13 +68,6 @@ export default function DoctorPatientsPage() {
         sortable: true,
         className: 'hidden md:table-cell',
         render: (patient) => <span className="text-text-secondary">{patient.condition}</span>,
-      },
-      {
-        key: 'roomNumber',
-        header: 'Room',
-        sortable: true,
-        className: 'hidden lg:table-cell',
-        render: (patient) => <span className="text-text-secondary">{patient.roomNumber}</span>,
       },
       {
         key: 'status',

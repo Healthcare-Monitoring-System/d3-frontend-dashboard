@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
@@ -10,7 +10,8 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Table, type Column } from '@/components/ui/Table';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/notifications/ToastProvider';
-import { mockPatients, mockDoctors } from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDoctorStore } from '@/lib/stores/doctorStore';
 import { useDebounce } from '@/hooks/useDebounce';
 
 type Tab = 'doctors' | 'patients';
@@ -24,6 +25,9 @@ interface EditTarget {
 
 export default function AdminUsersPage() {
   const toast = useToast();
+  const { patients, fetchPatients } = usePatientStore();
+  const { doctors, fetchDoctors } = useDoctorStore();
+  useEffect(() => { fetchPatients(); fetchDoctors(); }, [fetchPatients, fetchDoctors]);
   const [tab, setTab]             = useState<Tab>('doctors');
   const [search, setSearch]       = useState('');
   const debouncedSearch = useDebounce(search);
@@ -40,9 +44,9 @@ export default function AdminUsersPage() {
   const baseRows = useMemo(
     () =>
       tab === 'doctors'
-        ? mockDoctors.map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization, created: d.created ?? '—' }))
-        : mockPatients.map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition,        created: p.admissionDate })),
-    [tab]
+        ? doctors.map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization, created: d.created ?? '\u2014' }))
+        : patients.map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition, created: p.lastUpdated.split('T')[0] })),
+    [tab, patients]
   );
 
   const filtered = useMemo(

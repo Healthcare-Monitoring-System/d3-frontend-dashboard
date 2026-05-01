@@ -1,19 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { mockPatients, mockDoctors } from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDoctorStore } from '@/lib/stores/doctorStore';
 
 export default function AdminAssignmentsPage() {
+  const { patients, fetchPatients } = usePatientStore();
+  const { doctors, fetchDoctors } = useDoctorStore();
+  useEffect(() => { fetchPatients(); fetchDoctors(); }, [fetchPatients, fetchDoctors]);
   const [assignModal, setAssignModal] = useState<{ doctorId: string; doctorName: string } | null>(null);
   const [selectedPatient, setSelectedPatient] = useState('');
 
-  const unassigned = mockPatients.filter((p) => !p.assignedDoctor);
+  const unassigned = patients.filter((p) => !p.assignedDoctor);
 
   const handleAssign = () => {
     // In production: API call
@@ -49,13 +53,13 @@ export default function AdminAssignmentsPage() {
           )}
 
           <div className="grid sm:grid-cols-2 gap-5">
-            {mockDoctors.map((doctor) => {
-              const assignedPatients = mockPatients.filter((p) => p.assignedDoctor === doctor.id);
+            {doctors.map((doctor) => {
+              const assignedPatients = patients.filter((p) => p.assignedDoctor === doctor.id);
               return (
                 <Card key={doctor.id}>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-full bg-linear-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand font-bold">
-                      {doctor.name.charAt(4)}
+                      {doctor.name.charAt(0)}
                     </div>
                     <div>
                       <p className="font-semibold text-text-primary">{doctor.name}</p>
@@ -117,7 +121,7 @@ export default function AdminAssignmentsPage() {
                   className="ui-input-base w-full px-4 text-sm"
                 >
                   <option value="">Choose patient…</option>
-                  {mockPatients.map((p) => (
+                  {patients.map((p) => (
                     <option key={p.id} value={p.id}>{p.name} ({p.status})</option>
                   ))}
                 </select>
