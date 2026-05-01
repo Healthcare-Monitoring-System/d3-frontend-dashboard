@@ -11,14 +11,22 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { PatientCard } from '@/components/medical/PatientCard';
 import { EmptyState } from '@/components/notifications/EmptyState';
 import { usePatientStore } from '@/lib/stores/patientStore';
+import { useAuthStore } from '@/lib/stores/authStore';
 import { useDebounce } from '@/hooks/useDebounce';
 
 type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
 
 export default function DoctorPatientsPage() {
   const router = useRouter();
-  const { patients, fetchPatients } = usePatientStore();
+  const { patients: allPatients, fetchPatients } = usePatientStore();
+  const { user } = useAuthStore();
   useEffect(() => { fetchPatients(); }, [fetchPatients]);
+
+  // Only show patients assigned to this doctor
+  const patients = useMemo(
+    () => user?.domainId ? allPatients.filter((p) => p.assignedDoctor === user.domainId) : allPatients,
+    [allPatients, user?.domainId]
+  );
 
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search);
@@ -33,7 +41,7 @@ export default function DoctorPatientsPage() {
       const matchFilter = filter === 'all' || p.status === filter;
       return matchSearch && matchFilter;
     });
-  }, [debouncedSearch, filter]);
+  }, [debouncedSearch, filter, patients]);
 
   const filterCounts = useMemo(() => ({
     all: patients.length,

@@ -52,6 +52,7 @@ function clearAuthCookies() {
 
 /**
  * Load the user profile from the users Supabase table.
+ * Also resolves the domain table ID (doctors.id or patients.id) for data scoping.
  * Returns null gracefully if the table is not yet seeded.
  */
 async function fetchUserProfile(email: string): Promise<{
@@ -59,6 +60,7 @@ async function fetchUserProfile(email: string): Promise<{
   name: string;
   role: User['role'];
   avatarUrl?: string;
+  domainId?: string;
 } | null> {
   const { data } = await supabase
     .from('users')
@@ -74,11 +76,33 @@ async function fetchUserProfile(email: string): Promise<{
     role: string;
     avatar_url: string | null;
   };
+
+  const role = row.role as User['role'];
+
+  // Resolve the domain table ID so doctor/patient pages can scope queries
+  let domainId: string | undefined;
+  if (role === 'doctor') {
+    const { data: dr } = await supabase
+      .from('doctors')
+      .select('id')
+      .eq('email', email.toLowerCase())
+      .single();
+    if (dr) domainId = String((dr as { id: number }).id);
+  } else if (role === 'patient') {
+    const { data: pt } = await supabase
+      .from('patients')
+      .select('id')
+      .eq('email', email.toLowerCase())
+      .single();
+    if (pt) domainId = String((pt as { id: number }).id);
+  }
+
   return {
     id:        String(row.id),
     name:      row.display_name,
-    role:      row.role as User['role'],
+    role,
     avatarUrl: row.avatar_url ?? undefined,
+    domainId,
   };
 }
 
@@ -98,11 +122,12 @@ export const mockLogin = async (
 
   const user: User = profile
     ? {
-        id:     profile.id,
-        name:   profile.name,
-        email:  normalised,
-        role:   profile.role,
-        avatar: profile.avatarUrl,
+        id:       profile.id,
+        name:     profile.name,
+        email:    normalised,
+        role:     profile.role,
+        avatar:   profile.avatarUrl,
+        domainId: profile.domainId,
       }
     : { id: normalised, name: normalised, email: normalised, role: 'patient' };
 

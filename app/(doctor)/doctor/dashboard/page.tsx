@@ -16,12 +16,7 @@ import { useAlertStore } from '@/lib/stores/alertStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
 
-const RECENT_REPORTS = [
-  { id: 'RPT001', patientId: 'P001', patient: 'John Doe',       patientCode: 'P001', type: 'Weekly Summary',       date: '2026-04-07', size: '2.4 MB' },
-  { id: 'RPT002', patientId: 'P002', patient: 'Mary Smith',     patientCode: 'P002', type: 'Post-Surgery Review',  date: '2026-04-09', size: '1.8 MB' },
-  { id: 'RPT003', patientId: 'P004', patient: 'Emily Davis',    patientCode: 'P004', type: 'Monthly Report',       date: '2026-04-01', size: '3.1 MB' },
-  { id: 'RPT004', patientId: 'P003', patient: 'Robert Johnson', patientCode: 'P003', type: 'Cardiac Assessment',   date: '2026-03-27', size: '2.0 MB' },
-];
+const RECENT_REPORTS: never[] = [];
 
 const STATUS_COLORS = {
   stable: 'var(--color-status-online)',
@@ -77,16 +72,23 @@ const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number
 };
 
 export default function DoctorDashboardPage() {
-  const { patients, fetchPatients } = usePatientStore();
+  const { patients: allPatients, fetchPatients } = usePatientStore();
   useEffect(() => { fetchPatients(); }, [fetchPatients]);
 
-  const critical = useMemo(() => patients.filter((p) => p.status === 'critical'), [patients]);
-  const warning = useMemo(() => patients.filter((p) => p.status === 'warning'), [patients]);
-  const normal = useMemo(() => patients.filter((p) => p.status === 'normal'), [patients]);
-
-  const liveAlerts = useAlertStore((state) => state.alerts);
-  const acknowledge = useAlertStore((state) => state.acknowledge);
   const { user } = useAuthStore();
+
+  // Only show patients assigned to this doctor
+  const patients = useMemo(
+    () => user?.domainId ? allPatients.filter((p) => p.assignedDoctor === user.domainId) : allPatients,
+    [allPatients, user?.domainId]
+  );
+
+  const critical = useMemo(() => patients.filter((p) => p.status === 'critical'), [patients]);
+  const warning  = useMemo(() => patients.filter((p) => p.status === 'warning'),  [patients]);
+  const normal   = useMemo(() => patients.filter((p) => p.status === 'normal'),   [patients]);
+
+  const liveAlerts  = useAlertStore((state) => state.alerts);
+  const acknowledge = useAlertStore((state) => state.acknowledge);
 
   const patientColumns = useMemo<Column<(typeof patients)[number]>[]>(
     () => [
