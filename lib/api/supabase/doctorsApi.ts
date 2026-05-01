@@ -7,7 +7,7 @@ interface DbDoctor {
   id: number;
   display_name: string;
   email: string | null;
-  specialization: string | null;
+  specialization: string | null; // added by migration 004
   avatar_url: string | null;
   created_at: string;
 }
@@ -31,7 +31,7 @@ function toDoctor(row: DbDoctor): Doctor {
 export async function getDoctors(): Promise<Doctor[]> {
   const { data, error } = await supabase
     .from('doctors')
-    .select('id, display_name, email, specialization, avatar_url, created_at')
+    .select('id, display_name, email, avatar_url, created_at')
     .order('display_name');
 
   if (error) throw new Error(error.message);
@@ -42,7 +42,7 @@ export async function getDoctors(): Promise<Doctor[]> {
 export async function getDoctor(id: string): Promise<Doctor | null> {
   const { data, error } = await supabase
     .from('doctors')
-    .select('id, display_name, email, specialization, avatar_url, created_at')
+    .select('id, display_name, email, avatar_url, created_at')
     .eq('id', Number(id))
     .single();
 

@@ -7,22 +7,46 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { useToast } from '@/components/notifications/ToastProvider';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useDoctorStore } from '@/lib/stores/doctorStore';
+import { assignPatientToDoctor, removePatientAssignment } from '@/lib/api/supabase/careTeamApi';
 
 export default function AdminAssignmentsPage() {
+  const toast = useToast();
   const { patients, fetchPatients } = usePatientStore();
   const { doctors, fetchDoctors } = useDoctorStore();
   useEffect(() => { fetchPatients(); fetchDoctors(); }, [fetchPatients, fetchDoctors]);
   const [assignModal, setAssignModal] = useState<{ doctorId: string; doctorName: string } | null>(null);
   const [selectedPatient, setSelectedPatient] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const unassigned = patients.filter((p) => !p.assignedDoctor);
 
-  const handleAssign = () => {
-    // In production: API call
-    setAssignModal(null);
-    setSelectedPatient('');
+  const handleAssign = async () => {
+    if (!assignModal || !selectedPatient) return;
+    setIsSaving(true);
+    try {
+      await assignPatientToDoctor(assignModal.doctorId, selectedPatient);
+      await fetchPatients();
+      setAssignModal(null);
+      setSelectedPatient('');
+      toast.success('Patient assigned', `Patient has been assigned to ${assignModal.doctorName}.`);
+    } catch (err) {
+      toast.error('Assignment failed', (err as Error).message);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleRemove = async (patientId: string, patientName: string) => {
+    try {
+      await removePatientAssignment(patientId);
+      await fetchPatients();
+      toast.success('Assignment removed', `${patientName} has been unassigned.`);
+    } catch (err) {
+      toast.error('Remove failed', (err as Error).message);
+    }
   };
 
   return (
@@ -80,6 +104,7 @@ export default function AdminAssignmentsPage() {
                     type="button"
                     aria-label={`Remove ${p.name} assignment`}
                     title={`Remove ${p.name} assignment`}
+                    onClick={() => handleRemove(p.id, p.name)}
                     className="rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:bg-critical/10 hover:text-critical"
                   >
                     ✕
@@ -129,7 +154,9 @@ export default function AdminAssignmentsPage() {
               </div>
               <div className="flex justify-end gap-3 border-t border-card-border pt-4">
                 <Button variant="secondary" onClick={() => setAssignModal(null)}>Cancel</Button>
-                <Button variant="primary" disabled={!selectedPatient} onClick={handleAssign}>Assign</Button>
+                <Button variant="primary" disabled={!selectedPatient || isSaving} onClick={handleAssign}>
+                  {isSaving ? 'Saving…' : 'Assign'}
+                </Button>
               </div>
             </div>
           </Modal>

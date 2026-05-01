@@ -145,13 +145,6 @@ export default function AdminDevicesPage() {
         ),
       },
       {
-        key: 'signalStrength',
-        header: 'Signal',
-        sortable: true,
-        className: 'hidden lg:table-cell',
-        render: (device) => <span className="text-xs text-text-muted">{device.signalStrength ?? 0}%</span>,
-      },
-      {
         key: 'actions',
         header: 'Actions',
         className: 'text-right',
