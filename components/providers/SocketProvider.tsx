@@ -91,43 +91,73 @@ function toSeverity(raw: string): 'critical' | 'warning' | 'info' {
 function startSupabaseRealtime(): () => void {
   useSocketStore.getState().setConnected(true);
 
-  const channel = supabase
-    .channel('realtime-vitals-alerts')
-    .on(
-      'postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'vitals_readings' },
-      async (payload) => {
-        const row = payload.new as VitalsReadingPayload;
-        const patientId = await resolvePatientId(row);
-        if (!patientId) return;
-        useVitalStore.getState().updateVital({ ...mapVital(row), patientId });
-      },
-    )
-    .on(
-      'postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'alerts' },
-      (payload) => {
-        const row = payload.new as AlertPayload;
-        useAlertStore.getState().addAlert({
-          patientId: String(row.patient_id),
-          patientName: '',    // resolved lazily — store will show patientId until page refetches
-          message: row.reason,
-          severity: toSeverity(row.severity),
-        });
-      },
-    )
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        useSocketStore.getState().setConnected(true);
-      } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
-        useSocketStore.getState().setConnected(false);
-      }
-    });
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
-  return () => {
-    supabase.removeChannel(channel);
-    useSocketStore.getState().setConnected(false);
-  };
+  function subscribe(): () => void {
+    const channel = supabase
+      .channel('realtime-vitals-alerts')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'vitals_readings' },
+        async (payload) => {
+          const row = payload.new as VitalsReadingPayload;
+          const patientId = await resolvePatientId(row);
+          if (!patientId) return;
+          useVitalStore.getState().updateVital({ ...mapVital(row), patientId });
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'alerts' },
+        (payload) => {
+          const row = payload.new as AlertPayload;
+          useAlertStore.getState().addAlert({
+            patientId: String(row.patient_id),
+            patientName: '',
+            message: row.reason,
+            severity: toSeverity(row.severity),
+          });
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'devices' },
+        (payload) => {
+          const updated = payload.new as { device_id: string; connection_status: string };
+          import('@/lib/stores/deviceStore').then(({ useDeviceStore }) => {
+            const prev = useDeviceStore.getState().devices;
+            useDeviceStore.setState({
+              devices: prev.map((d) =>
+                d.id === updated.device_id
+                  ? { ...d, status: updated.connection_status as import('@/lib/types/device').Device['status'] }
+                  : d,
+              ),
+            });
+          });
+        },
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          useSocketStore.getState().setConnected(true);
+          if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          useSocketStore.getState().setConnected(false);
+          // Auto-reconnect after 3 s
+          reconnectTimer = setTimeout(() => {
+            supabase.removeChannel(channel);
+            subscribe();
+          }, 3000);
+        }
+      });
+
+    return () => {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      supabase.removeChannel(channel);
+      useSocketStore.getState().setConnected(false);
+    };
+  }
+
+  return subscribe();
 }
 
 // ── Provider ───────────────────────────────────────────────────────────────

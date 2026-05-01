@@ -85,6 +85,22 @@ export default function PatientOverviewPage({
     );
   }, []);
 
+  const { isLoading: patientsLoading } = usePatientStore();
+
+  if (patientsLoading && !patient) {
+    return (
+      <RoleLayout allowedRole="doctor">
+        <DashboardShell title="Loading…">
+          <div className="space-y-4 animate-pulse">
+            <div className="h-28 rounded-2xl bg-surface-muted" />
+            <div className="h-48 rounded-2xl bg-surface-muted" />
+            <div className="h-48 rounded-2xl bg-surface-muted" />
+          </div>
+        </DashboardShell>
+      </RoleLayout>
+    );
+  }
+
   if (!patient) {
     return (
       <RoleLayout allowedRole="doctor">
