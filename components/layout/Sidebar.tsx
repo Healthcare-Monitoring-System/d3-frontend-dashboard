@@ -16,6 +16,7 @@ import { useSocketStore } from '@/lib/stores/socketStore';
 import { SidebarHexCanvas } from '@/components/layout/SidebarHexCanvas';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
+import { useAlertStore } from '@/lib/stores/alertStore';
 
 
 export interface NavItem {
@@ -123,6 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   const { isConnected } = useSocketStore();
   const { user } = useAuthStore();
   const displayAvatar = user?.avatar;
+  const unacknowledgedCount = useAlertStore((s) => s.unacknowledgedCount);
   const [collapsed, setCollapsed] = React.useState(() => {
     if (typeof window === 'undefined') return false;
     return localStorage.getItem('sidebar-collapsed') === 'true';
@@ -290,6 +292,11 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
         <nav className={cn('relative z-10 flex-1 overflow-y-auto space-y-1.5', collapsed ? 'p-2' : 'p-4')}>
           {navItems.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+            // Inject live unacknowledged count onto Dashboard for doctors
+            const liveBadge =
+              role === 'doctor' && item.href === '/doctor/dashboard' && unacknowledgedCount > 0
+                ? unacknowledgedCount
+                : (item.badge ?? null);
 
             return (
               <Link
@@ -306,16 +313,22 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                 )}
               >
                 {item.icon && (
-                  <span className={cn('shrink-0', isActive && 'text-text-primary')}>
+                  <span className={cn('shrink-0 relative', isActive && 'text-text-primary')}>
                     {item.icon}
+                    {/* Collapsed badge dot */}
+                    {collapsed && liveBadge ? (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center rounded-full bg-critical text-on-critical text-[10px] font-bold leading-none">
+                        {Number(liveBadge) > 9 ? '9+' : liveBadge}
+                      </span>
+                    ) : null}
                   </span>
                 )}
                 {!collapsed && <span className="flex-1">{item.label}</span>}
-                {!collapsed && item.badge && (
+                {!collapsed && liveBadge ? (
                   <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-critical text-on-critical shadow-xs">
-                    {item.badge}
+                    {liveBadge}
                   </span>
-                )}
+                ) : null}
               </Link>
             );
           })}

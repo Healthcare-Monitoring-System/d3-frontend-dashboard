@@ -8,6 +8,14 @@ interface PatientStore {
   error: string | null;
   fetchPatients: () => Promise<void>;
   getById: (id: string) => Patient | undefined;
+  /** Called by vitalStore when a realtime reading arrives with a new overall_status */
+  setPatientStatus: (patientId: string, overall_status: string) => void;
+}
+
+function toStatus(raw: string): Patient['status'] {
+  if (raw === 'critical') return 'critical';
+  if (raw === 'warning') return 'warning';
+  return 'normal';
 }
 
 export const usePatientStore = create<PatientStore>((set, get) => ({
@@ -26,4 +34,11 @@ export const usePatientStore = create<PatientStore>((set, get) => ({
   },
 
   getById: (id) => get().patients.find((p) => p.id === id),
+
+  setPatientStatus: (patientId, overall_status) =>
+    set((state) => ({
+      patients: state.patients.map((p) =>
+        p.id === patientId ? { ...p, status: toStatus(overall_status) } : p
+      ),
+    })),
 }));

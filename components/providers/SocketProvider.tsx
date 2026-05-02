@@ -72,6 +72,7 @@ interface AlertPayload {
   ts: string;
   severity: string;
   reason: string;
+  acknowledged: boolean;
 }
 
 // ── Mappers ────────────────────────────────────────────────────────────────
@@ -83,6 +84,7 @@ function mapVital(row: VitalsReadingPayload): VitalUpdate {
     temperature: row.temperature,
     spo2: row.blood_oxygen,
     pulse_rate: row.pulse,
+    overall_status: row.overall_status,
     motion_data: { acc: { x: 0, y: 0, z: 0 }, gyro: { x: 0, y: 0, z: 0 } },
   };
 }
@@ -99,6 +101,13 @@ const CHANNEL_NAME = 'realtime-vitals-alerts';
 
 function startSupabaseRealtime(): () => void {
   useSocketStore.getState().setConnected(true);
+
+  // ── Load existing unacknowledged alerts from DB on startup ─────────────
+  import('@/lib/api/client').then(({ apiClient }) => {
+    apiClient.getAlerts().then((alerts) => {
+      useAlertStore.getState().setAlerts(alerts);
+    }).catch(() => { /* non-fatal */ });
+  });
 
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -131,6 +140,16 @@ function startSupabaseRealtime(): () => void {
             message: row.reason,
             severity: toSeverity(row.severity),
           });
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'alerts' },
+        (payload) => {
+          const row = payload.new as AlertPayload;
+          if (row.acknowledged) {
+            useAlertStore.getState().acknowledge(String(row.id));
+          }
         },
       )
       .on(
