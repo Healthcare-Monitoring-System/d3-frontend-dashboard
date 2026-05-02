@@ -122,8 +122,9 @@ export default function PatientMonitoringPage({
     try {
       const data = await apiClient.getVitals(id, LIMIT_MAP[range]);
       let chartState: ChartState;
-      if (range === '5m') {
-        const cutoff = Date.now() - RANGE_MS['5m'];
+      if (range === '5m' || range === '1h') {
+        // Filter to exact time window so old rows beyond the range don't appear
+        const cutoff = Date.now() - RANGE_MS[range];
         chartState = vitalsToChartState(data.filter((d) => d.timestamp >= cutoff));
       } else {
         chartState = vitalsToChartState(data);
