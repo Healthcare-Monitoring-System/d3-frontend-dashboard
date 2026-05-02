@@ -11,7 +11,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { VITAL_THRESHOLDS } from '@/lib/types/vital';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { useAuthStore } from '@/lib/stores/authStore';
-import { mockUpdateProfile } from '@/lib/api/mock/mockApi';
+import { updateProfile } from '@/lib/api/supabase/profileApi';
 
 const DEFAULT_THRESHOLDS = {
   hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
@@ -41,7 +41,7 @@ export default function AdminSettingsPage() {
     if (!user) return;
     setIsProfileSaving(true);
     try {
-      const updated = await mockUpdateProfile(user.id, {
+      const updated = await updateProfile(user, {
         name: adminName,
         email: adminEmail,
         avatar: avatar ?? null,

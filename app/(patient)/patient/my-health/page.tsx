@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -10,15 +10,14 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LineChart } from '@/components/charts/LineChart';
 import { AlertItem } from '@/components/medical/AlertItem';
 import { EmptyState } from '@/components/notifications/EmptyState';
+import { Skeleton } from '@/components/notifications/Skeleton';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
-import {
-  mockPatients,
-  mockDevices,
-  generateHistoricalData,
-  mockAlertHistory,
-  mockReports,
-} from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
+import { apiClient } from '@/lib/api/client';
+import type { VitalUpdate } from '@/lib/stores/vitalStore';
+import type { LiveAlert } from '@/lib/stores/alertStore';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
@@ -29,89 +28,82 @@ const DEFAULT_HEALTH_FROM = new Date(new Date().getTime() - 7 * 24 * 60 * 60_000
 
 export default function PatientMyHealthPage() {
   const { user } = useAuthStore();
+  const { patients, getById: getPatient, fetchPatients, isLoading: patientsLoading } = usePatientStore();
+  const { devices: allDevices, fetchDevices } = useDeviceStore();
+  useEffect(() => { fetchPatients(); fetchDevices(); }, [fetchPatients, fetchDevices]);
 
   const patient = useMemo(
-    () => mockPatients.find((p) => p.id === user?.id) ?? mockPatients[0],
-    [user]
+    () => (user?.id ? getPatient(user.id) : undefined) ?? patients[0],
+    [user, getPatient, patients]
   );
 
   const devices = useMemo(
-    () => mockDevices.filter((d) => d.assignedPatient === patient.id),
-    [patient.id]
+    () => allDevices.filter((d) => d.assignedPatient === patient?.id),
+    [allDevices, patient?.id]
   );
 
   const [fromDate, setFromDate] = useState(DEFAULT_HEALTH_FROM);
   const [toDate, setToDate] = useState(DEFAULT_HEALTH_TODAY);
-  const resetDateRange = () => {
+  const resetDateRange = useCallback(() => {
     setFromDate(DEFAULT_HEALTH_FROM);
     setToDate(DEFAULT_HEALTH_TODAY);
-  };
+  }, []);
 
-  const rangeHours = useMemo(() => {
+  // Real vitals history fetched from API
+  const [allVitals, setAllVitals] = useState<VitalUpdate[]>([]);
+  const [vitalsLoading, setVitalsLoading] = useState(false);
+  useEffect(() => {
+    if (!patient?.id) return;
+    setVitalsLoading(true);
+    apiClient.getVitals(patient.id, 500).then(setAllVitals).catch(() => {}).finally(() => setVitalsLoading(false));
+  }, [patient?.id]);
+
+  // Real alerts fetched from API
+  const [allAlerts, setAllAlerts] = useState<LiveAlert[]>([]);
+  useEffect(() => {
+    if (!patient?.id) return;
+    apiClient.getAlerts(patient.id).then(setAllAlerts).catch(() => {});
+  }, [patient?.id]);
+
+  // Filter vitals to date range
+  const historicalData = useMemo(() => {
     const from = new Date(fromDate).getTime();
-    const to = new Date(toDate).getTime();
-    return Math.min(Math.max((to - from) / (1000 * 60 * 60), 1), 720);
-  }, [fromDate, toDate]);
+    const to   = new Date(toDate + 'T23:59:59').getTime();
+    return allVitals.filter((d) => d.timestamp >= from && d.timestamp <= to);
+  }, [allVitals, fromDate, toDate]);
 
-  const historicalData = useMemo(
-    () => generateHistoricalData(patient.id, rangeHours),
-    [patient.id, rangeHours]
-  );
+  const hrData   = useMemo(() => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })), [historicalData]);
+  const spo2Data = useMemo(() => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })), [historicalData]);
+  const tempData = useMemo(() => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature })), [historicalData]);
 
-  const hrData = useMemo(
-    () => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })),
-    [historicalData]
-  );
-  const spo2Data = useMemo(
-    () => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })),
-    [historicalData]
-  );
-  const tempData = useMemo(
-    () => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature })),
-    [historicalData]
-  );
-
+  // Filter alerts to date range
   const filteredAlerts = useMemo(() => {
     const from = new Date(fromDate).getTime();
-    const to = new Date(toDate + 'T23:59:59').getTime();
-    return mockAlertHistory.filter((a) => {
-      const t = a.timestamp.getTime();
+    const to   = new Date(toDate + 'T23:59:59').getTime();
+    return allAlerts.filter((a) => {
+      const t = a.timestamp instanceof Date ? a.timestamp.getTime() : new Date(a.timestamp).getTime();
       return t >= from && t <= to;
     });
-  }, [fromDate, toDate]);
+  }, [allAlerts, fromDate, toDate]);
 
   const deviceLog = useMemo(
     () => devices.flatMap((d) => [{
       id: `${d.id}-connect`,
-      date: '2026-04-01',
+      date: d.lastSync?.slice(0, 10) ?? DEFAULT_HEALTH_TODAY,
       device: d.name,
       action: 'Connected',
-      by: patient.assignedDoctorName ?? 'System',
+      by: patient?.assignedDoctorName ?? 'System',
     }]),
     [devices, patient]
   );
 
-  const reportColumns = useMemo<Column<(typeof mockReports)[number]>[]>(
+  // Reports columns (no reports API yet — table will show empty state)
+  type ReportRow = { id: string; date: string; type: string; generatedBy: string };
+  const reportColumns = useMemo<Column<ReportRow>[]>(
     () => [
-      {
-        key: 'date',
-        header: 'Date',
-        sortable: true,
-        render: (report) => <span className="font-medium text-text-primary">{formatDate(report.date)}</span>,
-      },
-      {
-        key: 'type',
-        header: 'Type',
-        sortable: true,
-        render: (report) => <span className="text-text-secondary">{report.type}</span>,
-      },
-      {
-        key: 'generatedBy',
-        header: 'Generated By',
-        sortable: true,
-        className: 'hidden sm:table-cell',
-        render: (report) => <span className="text-text-secondary">{report.generatedBy}</span>,
-      },
+      { key: 'date',        header: 'Date',         sortable: true, render: (r) => <span className="font-medium text-text-primary">{formatDate(r.date)}</span> },
+      { key: 'type',        header: 'Type',         sortable: true, render: (r) => <span className="text-text-secondary">{r.type}</span> },
+      { key: 'generatedBy', header: 'Generated By', sortable: true, className: 'hidden sm:table-cell', render: (r) => <span className="text-text-secondary">{r.generatedBy}</span> },
       {
         key: 'download',
         header: 'Download',
@@ -131,38 +123,45 @@ export default function PatientMyHealthPage() {
 
   const deviceLogColumns = useMemo<Column<(typeof deviceLog)[number]>[]>(
     () => [
-      {
-        key: 'date',
-        header: 'Date',
-        sortable: true,
-        render: (entry) => <span className="font-medium text-text-primary">{formatDate(entry.date)}</span>,
-      },
-      {
-        key: 'device',
-        header: 'Device',
-        sortable: true,
-        render: (entry) => <span className="text-text-secondary">{entry.device}</span>,
-      },
+      { key: 'date',   header: 'Date',   sortable: true, render: (e) => <span className="font-medium text-text-primary">{formatDate(e.date)}</span> },
+      { key: 'device', header: 'Device', sortable: true, render: (e) => <span className="text-text-secondary">{e.device}</span> },
       {
         key: 'action',
         header: 'Action',
         sortable: true,
-        render: (entry) => (
-          <span className="inline-flex items-center rounded-full bg-normal-bg px-2 py-0.5 text-xs font-medium text-normal">
-            {entry.action}
-          </span>
+        render: (e) => (
+          <span className="inline-flex items-center rounded-full bg-normal-bg px-2 py-0.5 text-xs font-medium text-normal">{e.action}</span>
         ),
       },
-      {
-        key: 'by',
-        header: 'By',
-        sortable: true,
-        className: 'hidden sm:table-cell',
-        render: (entry) => <span className="text-text-secondary">{entry.by}</span>,
-      },
+      { key: 'by', header: 'By', sortable: true, className: 'hidden sm:table-cell', render: (e) => <span className="text-text-secondary">{e.by}</span> },
     ],
     []
   );
+
+  // ── Guards ────────────────────────────────────────────────────────────────
+
+  if (patientsLoading && patients.length === 0) {
+    return (
+      <RoleLayout allowedRole="patient">
+        <DashboardShell title="My Health">
+          <div className="space-y-4">
+            <Skeleton className="h-24 w-full rounded-2xl" />
+            <Skeleton className="h-64 w-full rounded-2xl" />
+          </div>
+        </DashboardShell>
+      </RoleLayout>
+    );
+  }
+
+  if (!patient) {
+    return (
+      <RoleLayout allowedRole="patient">
+        <DashboardShell title="My Health">
+          <div className="text-center py-20 text-text-muted">Patient record not found.</div>
+        </DashboardShell>
+      </RoleLayout>
+    );
+  }
 
   return (
     <RoleLayout allowedRole="patient">
@@ -180,7 +179,7 @@ export default function PatientMyHealthPage() {
                   <p className="font-semibold text-text-primary">{patient.name}</p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <StatusBadge status={patient.status} />
-                    <span className="text-xs text-text-muted">{patient.condition} · Room {patient.roomNumber}</span>
+                    <span className="text-xs text-text-muted">{patient.condition}</span>
                   </div>
                 </div>
               </div>
@@ -217,29 +216,47 @@ export default function PatientMyHealthPage() {
           {/* Historical Trend Charts */}
           <section>
             <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">Historical Trends</h2>
-            <div className="space-y-4">
+            {vitalsLoading ? (
+              <div className="space-y-4">
+                <Skeleton className="h-48 w-full rounded-2xl" />
+                <Skeleton className="h-48 w-full rounded-2xl" />
+                <Skeleton className="h-48 w-full rounded-2xl" />
+              </div>
+            ) : historicalData.length === 0 ? (
               <Card padding="md">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold text-text-primary">Heart Rate</h3>
-                  <span className="text-xs text-text-muted">Normal: 60–100 bpm</span>
-                </div>
-                <LineChart data={hrData} color="var(--color-chart-primary)" showArea height={160} normalRange={{ min: 60, max: 100 }} showDots={false} />
+                <EmptyState
+                  title="No vitals data in this date range"
+                  description="Try widening the date range to see historical readings."
+                  actionLabel="Reset date range"
+                  onAction={resetDateRange}
+                  className="shadow-none"
+                />
               </Card>
-              <Card padding="md">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold text-text-primary">Oxygen Level (SpO2)</h3>
-                  <span className="text-xs text-text-muted">Normal: 94–100%</span>
-                </div>
-                <LineChart data={spo2Data} color="var(--color-chart-secondary)" showArea height={160} normalRange={{ min: 94, max: 100 }} showDots={false} />
-              </Card>
-              <Card padding="md">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold text-text-primary">Temperature</h3>
-                  <span className="text-xs text-text-muted">Normal: 36.5–37.5 °C</span>
-                </div>
-                <LineChart data={tempData} color="var(--color-chart-tertiary)" showArea height={160} normalRange={{ min: 36.5, max: 37.5 }} showDots={false} />
-              </Card>
-            </div>
+            ) : (
+              <div className="space-y-4">
+                <Card padding="md">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-text-primary">Heart Rate</h3>
+                    <span className="text-xs text-text-muted">Normal: 60–100 bpm</span>
+                  </div>
+                  <LineChart data={hrData} color="var(--color-chart-primary)" showArea height={160} normalRange={{ min: 60, max: 100 }} showDots={false} />
+                </Card>
+                <Card padding="md">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-text-primary">Oxygen Level (SpO2)</h3>
+                    <span className="text-xs text-text-muted">Normal: 94–100%</span>
+                  </div>
+                  <LineChart data={spo2Data} color="var(--color-chart-secondary)" showArea height={160} normalRange={{ min: 94, max: 100 }} showDots={false} />
+                </Card>
+                <Card padding="md">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-text-primary">Temperature</h3>
+                    <span className="text-xs text-text-muted">Normal: 36.5–37.5 °C</span>
+                  </div>
+                  <LineChart data={tempData} color="var(--color-chart-tertiary)" showArea height={160} normalRange={{ min: 36.5, max: 37.5 }} showDots={false} />
+                </Card>
+              </div>
+            )}
           </section>
 
           {/* Alerts Timeline */}
@@ -279,11 +296,10 @@ export default function PatientMyHealthPage() {
                 <h2 className="text-lg sm:text-xl font-heading font-semibold text-text-primary">My Reports</h2>
                 <p className="text-sm leading-6 text-text-secondary">Health reports generated by your care team.</p>
               </div>
-              <span className="text-xs text-text-muted font-medium">{mockReports.length} reports</span>
             </div>
             <div className="px-1">
               <Table
-                data={mockReports}
+                data={[] as ReportRow[]}
                 columns={reportColumns}
                 caption="Reports table showing date, report type, generator, and download action."
                 emptyStateTitle="No reports available"

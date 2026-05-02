@@ -9,7 +9,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils/cn';
 import { VitalCard } from '@/components/ui/VitalCard';
-import { getVitalStatus } from '@/lib/api/mock/mockData';
+import { getVitalStatus } from '@/lib/utils/vitalStatus';
 
 export interface VitalData {
   pulse_rate: number | null;

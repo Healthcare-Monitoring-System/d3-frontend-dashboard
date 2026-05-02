@@ -1,6 +1,9 @@
 'use client';
 
-import { use, useState, useEffect } from 'react';
+// Stable empty array — keeps Zustand selector reference-stable when key is absent
+const EMPTY_VITALS: never[] = [];
+
+import { use, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -13,45 +16,17 @@ import { VitalSparkCard } from '@/components/charts/VitalSparkCard';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { AlertItem } from '@/components/medical/AlertItem';
 import { EmptyState } from '@/components/notifications/EmptyState';
-import {
-  mockPatients,
-  mockDevices,
-  generateVitalReading,
-  generateHistoricalData,
-} from '@/lib/api/mock/mockData';
+import { Skeleton } from '@/components/notifications/Skeleton';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
+import { useVitalStore } from '@/lib/stores/vitalStore';
 import { getInitials } from '@/lib/utils/getInitials';
 import { toVitalData } from '@/lib/utils/vitals';
-
-const patientAlerts = [
-  {
-    id: 'a1',
-    message: 'Heart rate exceeded 130 bpm',
-    severity: 'critical' as const,
-    timestamp: new Date(Date.now() - 5 * 60_000),
-    acknowledged: false,
-  },
-  {
-    id: 'a2',
-    message: 'SpO2 dropped below 94%',
-    severity: 'warning' as const,
-    timestamp: new Date(Date.now() - 32 * 60_000),
-    acknowledged: false,
-  },
-  {
-    id: 'a3',
-    message: 'Temperature elevated to 37.9 °C',
-    severity: 'warning' as const,
-    timestamp: new Date(Date.now() - 90 * 60_000),
-    acknowledged: true,
-  },
-  {
-    id: 'a4',
-    message: 'Vitals stabilised after intervention',
-    severity: 'info' as const,
-    timestamp: new Date(Date.now() - 2 * 60 * 60_000),
-    acknowledged: true,
-  },
-];
+import { apiClient } from '@/lib/api/client';
+import { supabase } from '@/lib/supabase';
+import type { VitalUpdate } from '@/lib/stores/vitalStore';
+import type { LiveAlert } from '@/lib/stores/alertStore';
+import type { Device } from '@/lib/types/device';
 
 export default function PatientOverviewPage({
   params,
@@ -60,36 +35,139 @@ export default function PatientOverviewPage({
 }) {
   const { id } = use(params);
 
-  const patient = mockPatients.find((p) => p.id === id);
-  const devices = mockDevices.filter((d) => d.assignedPatient === id);
+  const { getById: getPatient, fetchPatients } = usePatientStore();
+  const { devices: allDevices, fetchDevices } = useDeviceStore();
+  useEffect(() => { fetchPatients(); fetchDevices(); }, [fetchPatients, fetchDevices]);
 
-  const [vitals, setVitals] = useState<VitalData>(
-    () => toVitalData(generateVitalReading(id))
-  );
+  const patient = getPatient(id);
+  const devices = allDevices.filter((d) => d.assignedPatient === id);
 
-  // Sparkline state initialised from 24-hr history, then appended live every 2 s
-  const SPARK_MAX = 50;
-  const [hrSparkData,   setHrSpark]   = useState<number[]>(() =>
-    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.pulse_rate)
-  );
-  const [spo2SparkData, setSpo2Spark] = useState<number[]>(() =>
-    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.spo2)
-  );
-  const [tempSparkData, setTempSpark] = useState<number[]>(() =>
-    generateHistoricalData(id, 24).filter((_, i) => i % 4 === 0).map((d) => d.temperature)
-  );
-
-  // Simulated real-time vitals + sparkline update every 2 s (mock Socket.IO)
+  // Subscribe directly to device status changes for this patient's devices
   useEffect(() => {
-    const interval = setInterval(() => {
-      const raw = generateVitalReading(id);
-      setVitals(toVitalData(raw));
-      setHrSpark((prev)   => [...prev.slice(-(SPARK_MAX - 1)), raw.pulse_rate]);
-      setSpo2Spark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.spo2]);
-      setTempSpark((prev) => [...prev.slice(-(SPARK_MAX - 1)), raw.temperature]);
-    }, 2000);
-    return () => clearInterval(interval);
+    if (devices.length === 0) return;
+    const deviceIds = devices.map((d) => d.id);
+
+    const channel = supabase
+      .channel(`device-status-${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'devices' },
+        (payload) => {
+          const updated = payload.new as { device_id: string; connection_status: string };
+          if (!deviceIds.includes(updated.device_id)) return;
+          useDeviceStore.setState((state) => ({
+            devices: state.devices.map((d) =>
+              d.id === updated.device_id
+                ? { ...d, status: updated.connection_status as Device['status'] }
+                : d,
+            ),
+          }));
+        },
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  // Re-subscribe when the device list changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, devices.length]);
+
+  // Real vitals from store (live) + API seed
+  const liveVital    = useVitalStore((s) => s.vitals[id]);
+  const vitalHistory  = useVitalStore((s) => s.history[id]) ?? EMPTY_VITALS;
+  const [seedVitals, setSeedVitals] = useState<VitalUpdate[]>([]);
+  useEffect(() => {
+    // Fetch 288 rows (≈24 h at 1 reading/min) so the trend cards have enough history
+    apiClient.getVitals(id, 288).then(setSeedVitals).catch(() => {});
   }, [id]);
+
+  const rawSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
+  // Filter out invalid sensor rows (all-zero readings from a disconnected device)
+  const sparkSource = rawSource.filter(
+    (d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0,
+  );
+  // Show only the last 1 minute of readings; fall back to last 5 readings if window is empty
+  const SPARK_WINDOW_MS = 60_000;
+  const cutoff = Date.now() - SPARK_WINDOW_MS;
+  const recentSource = sparkSource.filter((d) => d.timestamp >= cutoff);
+  const displaySource = recentSource.length > 0 ? recentSource : sparkSource.slice(-5);
+  const hrSparkData   = displaySource.map((d) => d.pulse_rate);
+  const spo2SparkData = displaySource.map((d) => d.spo2);
+  const tempSparkData = displaySource.map((d) => d.temperature);
+
+  const vitals: VitalData | null = (() => {
+    // Only show vitals if at least one assigned device is currently connected
+    const hasConnectedDevice = devices.some((d) => d.status === 'connected');
+    if (!hasConnectedDevice) return null;
+
+    const isValidReading = (d: VitalUpdate) => d.pulse_rate > 0 || d.spo2 > 0;
+    const validLive = liveVital && isValidReading(liveVital) ? liveVital : null;
+    const validSeed = sparkSource.filter(isValidReading).slice(-1)[0] ?? null;
+    const raw = validLive ?? validSeed;
+    return raw ? toVitalData(raw) : null;
+  })();
+
+  // Patient alerts — fetched directly from DB by patient_id, kept live via per-patient realtime
+  const [patientAlerts, setPatientAlerts] = useState<LiveAlert[]>([]);
+  useEffect(() => {
+    apiClient.getAlerts(id).then(setPatientAlerts).catch(() => {});
+  }, [id]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`alerts-overview-${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
+        (payload) => {
+          const row = payload.new as { id: number; patient_id: number; ts: string; severity: string; reason: string; acknowledged: boolean };
+          const sev = (row.severity === 'critical' ? 'critical' : row.severity === 'warning' ? 'warning' : 'info') as LiveAlert['severity'];
+          setPatientAlerts((prev) => [{
+            id: String(row.id),
+            patientId: String(row.patient_id),
+            patientName: patient?.name ?? '',
+            message: row.reason,
+            severity: sev,
+            timestamp: new Date(row.ts),
+            acknowledged: row.acknowledged,
+          }, ...prev]);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
+        (payload) => {
+          const row = payload.new as { id: number; acknowledged: boolean };
+          setPatientAlerts((prev) =>
+            prev.map((a) => (a.id === String(row.id) ? { ...a, acknowledged: row.acknowledged } : a)),
+          );
+        },
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [id, patient?.name]);
+
+  const handleAcknowledge = useCallback(async (alertId: string) => {
+    await apiClient.acknowledgeAlert(alertId);
+    setPatientAlerts((prev) =>
+      prev.map((a) => (a.id === alertId ? { ...a, acknowledged: true } : a)),
+    );
+  }, []);
+
+  const { isLoading: patientsLoading } = usePatientStore();
+
+  if (patientsLoading && !patient) {
+    return (
+      <RoleLayout allowedRole="doctor">
+        <DashboardShell title="Loading…">
+          <div className="space-y-4 animate-pulse">
+            <div className="h-28 rounded-2xl bg-surface-muted" />
+            <div className="h-48 rounded-2xl bg-surface-muted" />
+            <div className="h-48 rounded-2xl bg-surface-muted" />
+          </div>
+        </DashboardShell>
+      </RoleLayout>
+    );
+  }
 
   if (!patient) {
     return (
@@ -182,21 +260,9 @@ export default function PatientOverviewPage({
                     </span>
                   </span>
                   <span>
-                    Room:{' '}
-                    <span className="font-medium text-text-primary">
-                      {patient.roomNumber}
-                    </span>
-                  </span>
-                  <span>
                     Doctor:{' '}
                     <span className="font-medium text-text-primary">
                       {patient.assignedDoctorName}
-                    </span>
-                  </span>
-                  <span>
-                    Admitted:{' '}
-                    <span className="font-medium text-text-primary">
-                      {patient.admissionDate}
                     </span>
                   </span>
                 </div>
@@ -227,18 +293,37 @@ export default function PatientOverviewPage({
                   Live readings update automatically and use the same status treatment as the dashboard cards.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-normal/20 bg-normal-bg px-3 py-1 text-xs font-medium text-normal">
-                <span className="h-2 w-2 rounded-full bg-status-normal animate-pulse" />
-                Live
-              </span>
+              {vitals ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-normal/20 bg-normal-bg px-3 py-1 text-xs font-medium text-normal">
+                  <span className="h-2 w-2 rounded-full bg-status-normal animate-pulse" />
+                  Live
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/20 bg-warning-bg px-3 py-1 text-xs font-medium text-warning">
+                  <span className="h-2 w-2 rounded-full bg-status-warning" />
+                  Device Disconnected
+                </span>
+              )}
             </div>
-            <VitalsGrid vitals={vitals} />
+            {vitals ? (
+              <VitalsGrid vitals={vitals} />
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-1">
+                {['Heart Rate', 'Blood Oxygen', 'Temperature', 'Motion'].map((label) => (
+                  <div key={label} className="rounded-xl border border-card-border bg-surface px-4 py-4">
+                    <p className="text-xs text-text-muted mb-2">{label}</p>
+                    <p className="text-2xl font-bold text-text-muted">—</p>
+                    <p className="text-xs text-text-muted mt-1">No signal</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <Card padding="md">
             <CardHeader
-              title="24-Hour Trends"
-              description="Trend cards balance live values with short historical context for fast triage."
+              title="Recent Trends (last 1 min)"
+              description="Live spark trends from the most recent 60 seconds of readings."
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
               {[
@@ -292,19 +377,27 @@ export default function PatientOverviewPage({
                   title="Recent Alerts"
                   description="The latest alert stream, grouped with the same surface and spacing rules as other detail sections."
                 />
-                <div className="space-y-2">
-                  {patientAlerts.map((alert) => (
-                    <AlertItem
-                      key={alert.id}
-                      patientName={patient.name}
-                      message={alert.message}
-                      severity={alert.severity}
-                      timestamp={alert.timestamp}
-                      acknowledged={alert.acknowledged}
-                      onAcknowledge={() => {}}
-                    />
-                  ))}
-                </div>
+                {patientAlerts.length === 0 ? (
+                  <EmptyState
+                    title="No alerts"
+                    description="No alerts recorded for this patient yet."
+                    className="shadow-none"
+                  />
+                ) : (
+                  <div className="space-y-2">
+                    {patientAlerts.map((alert) => (
+                      <AlertItem
+                        key={alert.id}
+                        patientName={patient.name}
+                        message={alert.message}
+                        severity={alert.severity}
+                        timestamp={alert.timestamp}
+                        acknowledged={alert.acknowledged}
+                        onAcknowledge={() => handleAcknowledge(alert.id)}
+                      />
+                    ))}
+                  </div>
+                )}
                 <div className="mt-3 pt-3 border-t border-card-border">
                   <Link
                     href={`/doctor/patients/${id}/history`}

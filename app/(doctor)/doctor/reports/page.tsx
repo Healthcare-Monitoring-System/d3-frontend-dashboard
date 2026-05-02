@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
@@ -15,11 +15,7 @@ import {
   SkeletonTable,
 } from '@/components/notifications/Skeleton';
 import { EmptyState } from '@/components/notifications/EmptyState';
-import {
-  mockPatients,
-  mockAlertHistory,
-  generateHistoricalData,
-} from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
 import {
   computeReportData,
   formatReportPeriod,
@@ -27,6 +23,7 @@ import {
   type ReportOptions,
   type AlertEntry,
 } from '@/lib/utils/reportGenerator';
+import { apiClient } from '@/lib/api/client';
 
 // == Dynamic import to keep @react-pdf/renderer out of SSR ====================
 const PDFDownloadButton = dynamic(
@@ -44,13 +41,8 @@ const PDFDownloadButton = dynamic(
   },
 );
 
-// == Recent reports mock data =================================================
-const RECENT_REPORTS = [
-  { id: 'RPT001', patientId: 'P001', patient: 'John Doe',       type: 'Weekly Summary',       date: '2026-04-07', size: '2.4 MB' },
-  { id: 'RPT002', patientId: 'P002', patient: 'Mary Smith',     type: 'Post-Surgery Review',  date: '2026-04-09', size: '1.8 MB' },
-  { id: 'RPT003', patientId: 'P004', patient: 'Emily Davis',    type: 'Monthly Report',       date: '2026-04-01', size: '3.1 MB' },
-  { id: 'RPT004', patientId: 'P003', patient: 'Robert Johnson', type: 'Cardiac Assessment',   date: '2026-03-27', size: '2.0 MB' },
-];
+// == Recent reports entry type ================================================
+type RecentReport = { id: string; patientId: string; patient: string; type: string; date: string; size: string };
 
 const DEFAULT_REPORT_TODAY = new Date().toISOString().slice(0, 10);
 const DEFAULT_REPORT_FROM = new Date(new Date().getTime() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10);
@@ -112,7 +104,7 @@ function ReportPreview({
               { label: 'Patient', value: patient.name },
               { label: 'ID', value: patient.id },
               { label: 'Condition', value: patient.condition },
-              { label: 'Room', value: patient.roomNumber ?? 'N/A' },
+              { label: 'Contact', value: patient.contactNumber ?? 'N/A' },
             ].map(({ label, value }) => (
               <div key={label}>
                 <p className="text-xs text-text-muted mb-0.5">{label}</p>
@@ -223,6 +215,8 @@ function ReportPreview({
 // == Main Page ================================================================
 
 export default function DoctorReportsPage() {
+  const { patients, fetchPatients } = usePatientStore();
+  useEffect(() => { fetchPatients(); }, [fetchPatients]);
   const toast = useToast();
   const [selectedPatient, setSelectedPatient] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -237,6 +231,7 @@ export default function DoctorReportsPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [activeRecentReportId, setActiveRecentReportId] = useState<string | null>(null);
+  const [recentReports, setRecentReports] = useState<RecentReport[]>([]);
 
   const reportFilters = useMemo(
     () => [
@@ -250,8 +245,8 @@ export default function DoctorReportsPage() {
   );
 
   const selectedPatientObj = useMemo(
-    () => mockPatients.find((p) => p.id === selectedPatient),
-    [selectedPatient],
+    () => patients.find((p) => p.id === selectedPatient),
+    [patients, selectedPatient],
   );
 
   const isReady = !!selectedPatient && (includeHR || includeSpo2 || includeTemp);
@@ -265,13 +260,20 @@ export default function DoctorReportsPage() {
     try {
       setIsGenerating(true);
       setReportData(null);
-      await new Promise((r) => setTimeout(r, 700));
 
-      const historicalData = generateHistoricalData(selectedPatient, 24);
-      const alerts: AlertEntry[] = mockAlertHistory.map((a) => ({
-        ...a,
+      const [historicalData, rawAlerts] = await Promise.all([
+        apiClient.getVitals(selectedPatient, 288),
+        apiClient.getAlerts(selectedPatient),
+      ]);
+
+      const alerts: AlertEntry[] = rawAlerts.map((a) => ({
+        id: a.id,
+        message: a.message,
+        severity: a.severity,
         timestamp: a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp),
+        acknowledged: a.acknowledged,
       }));
+
       const options: ReportOptions = { includeHR, includeSpo2, includeTemp, includeAlerts, includeCharts };
       const data = computeReportData(
         selectedPatientObj, historicalData, alerts,
@@ -279,6 +281,24 @@ export default function DoctorReportsPage() {
       );
 
       setReportData(data);
+      // Add to recent reports session list
+      const sections = [
+        ...(includeHR ? ['HR'] : []),
+        ...(includeSpo2 ? ['SpO2'] : []),
+        ...(includeTemp ? ['Temp'] : []),
+        ...(includeAlerts ? ['Alerts'] : []),
+      ].join(', ') || 'Full';
+      setRecentReports((prev) => [
+        {
+          id: `${selectedPatient}-${Date.now()}`,
+          patientId: selectedPatient,
+          patient: selectedPatientObj.name,
+          type: `${sections} Report`,
+          date: new Date().toISOString().slice(0, 10),
+          size: `${data.vitals.length} readings`,
+        },
+        ...prev,
+      ]);
       toast.success('Report generated', `${data.patient.name}'s report is ready to preview or download.`);
     } catch {
       toast.error('Report generation failed', 'The report could not be generated. Try again.');
@@ -288,19 +308,27 @@ export default function DoctorReportsPage() {
   };
 
   const handleRecentDownload = async (patientId: string) => {
-    const patient = mockPatients.find((p) => p.id === patientId);
+    const patient = patients.find((p) => p.id === patientId);
     if (!patient) {
       toast.error('Report unavailable', 'The selected report could not be opened.');
       return;
     }
     try {
       setActiveRecentReportId(patientId);
-      await new Promise((r) => setTimeout(r, 250));
-      const hist = generateHistoricalData(patientId, 24);
-      const alerts: AlertEntry[] = mockAlertHistory.map((a) => ({
-        ...a,
+
+      const [hist, rawAlerts] = await Promise.all([
+        apiClient.getVitals(patientId, 288),
+        apiClient.getAlerts(patientId),
+      ]);
+
+      const alerts: AlertEntry[] = rawAlerts.map((a) => ({
+        id: a.id,
+        message: a.message,
+        severity: a.severity,
         timestamp: a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp),
+        acknowledged: a.acknowledged,
       }));
+
       const data = computeReportData(
         patient, hist, alerts, '', '',
         { includeHR: true, includeSpo2: true, includeTemp: true, includeAlerts: true, includeCharts: true },
@@ -315,7 +343,7 @@ export default function DoctorReportsPage() {
     }
   };
 
-  const recentReportColumns: Column<(typeof RECENT_REPORTS)[number]>[] = [
+  const recentReportColumns: Column<RecentReport>[] = [
     {
       key: 'patient',
       header: 'Patient',
@@ -394,7 +422,7 @@ export default function DoctorReportsPage() {
                   className="w-full h-11 px-3 rounded-xl border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
                 >
                   <option value="">Select patient...</option>
-                  {mockPatients.map((p) => (
+                  {patients.map((p) => (
                     <option key={p.id} value={p.id}>{p.name} ({p.id})</option>
                   ))}
                 </select>
@@ -529,7 +557,7 @@ export default function DoctorReportsPage() {
                 <h2 className="text-lg sm:text-xl font-heading font-semibold text-text-primary">Recent Reports</h2>
                 <p className="text-sm leading-6 text-text-secondary">Previously generated patient health reports.</p>
               </div>
-              <span className="text-xs text-text-muted font-medium">{RECENT_REPORTS.length} reports</span>
+              <span className="text-xs text-text-muted font-medium">{recentReports.length} reports</span>
             </div>
 
             {/* Desktop */}
@@ -540,7 +568,7 @@ export default function DoctorReportsPage() {
                 </div>
               ) : (
                 <Table
-                  data={RECENT_REPORTS}
+                  data={recentReports}
                   columns={recentReportColumns}
                   caption="Recent reports table showing patient, report type, date, size, and action."
                 />
@@ -549,7 +577,7 @@ export default function DoctorReportsPage() {
 
             {/* Mobile */}
             <div className="sm:hidden divide-y divide-card-border">
-              {RECENT_REPORTS.map((r) => (
+              {recentReports.map((r) => (
                 <div key={r.id} className="px-5 py-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="font-medium text-text-primary truncate">{r.patient}</p>

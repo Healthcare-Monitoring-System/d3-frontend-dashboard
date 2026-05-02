@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState, useMemo } from 'react';
 import {
   BarChart,
   Bar,
@@ -13,26 +14,55 @@ import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { StatCard } from '@/components/ui/StatCard';
-import { mockPatients, mockDevices, mockDoctors } from '@/lib/api/mock/mockData';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
+import { useDoctorStore } from '@/lib/stores/doctorStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
-
-// Mock 7-day alert activity (counts per day)
-const activityData = [
-  { day: 'Mon', alerts: 4, logins: 12 },
-  { day: 'Tue', alerts: 7, logins: 15 },
-  { day: 'Wed', alerts: 2, logins: 10 },
-  { day: 'Thu', alerts: 9, logins: 18 },
-  { day: 'Fri', alerts: 5, logins: 14 },
-  { day: 'Sat', alerts: 1, logins: 6 },
-  { day: 'Sun', alerts: 3, logins: 8 },
-];
+import { supabase } from '@/lib/supabase';
 
 export default function AdminDashboardPage() {
-  const connected = mockDevices.filter((d) => d.status === 'connected').length;
-  const critical = mockPatients.filter((p) => p.status === 'critical').length;
-  const totalUsers = mockDoctors.length + mockPatients.length;
-  const disconnected = mockDevices.length - connected;
+  const { patients, fetchPatients } = usePatientStore();
+  const { devices, fetchDevices } = useDeviceStore();
+  const { doctors, fetchDoctors } = useDoctorStore();
+  useEffect(() => { fetchPatients(); fetchDevices(); fetchDoctors(); }, [fetchPatients, fetchDevices, fetchDoctors]);
+
+  const [activityData, setActivityData] = useState<{ day: string; alerts: number }[]>([]);
+
+  useEffect(() => {
+    const since = new Date();
+    since.setDate(since.getDate() - 6);
+    since.setHours(0, 0, 0, 0);
+
+    supabase
+      .from('alerts')
+      .select('ts')
+      .gte('ts', since.toISOString())
+      .then(({ data }) => {
+        if (!data) return;
+        // Build a map day-label → count for the last 7 days
+        const days: { label: string; iso: string }[] = Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(since);
+          d.setDate(d.getDate() + i);
+          return {
+            label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+            iso:   d.toISOString().slice(0, 10),
+          };
+        });
+        const counts: Record<string, number> = {};
+        for (const { iso } of days) counts[iso] = 0;
+        for (const row of data as { ts: string }[]) {
+          const day = row.ts.slice(0, 10);
+          if (day in counts) counts[day]++;
+        }
+        setActivityData(days.map(({ label, iso }) => ({ day: label, alerts: counts[iso] })));
+      });
+  }, []);
+
+  const connected = devices.filter((d) => d.status === 'connected').length;
+  const critical = patients.filter((p) => p.status === 'critical').length;
+  const totalUsers = doctors.length + patients.length;
+  const disconnected = devices.length - connected;
   const { user } = useAuthStore();
 
   return (
@@ -71,7 +101,7 @@ export default function AdminDashboardPage() {
             />
             <StatCard
               label="Devices Online"
-              value={`${connected}/${mockDevices.length}`}
+              value={`${connected}/${devices.length}`}
               sub={`${disconnected} offline or disconnected`}
               color="text-normal"
               icon={
@@ -84,7 +114,7 @@ export default function AdminDashboardPage() {
             <StatCard
               label="Total Users"
               value={totalUsers}
-              sub={`${mockDoctors.length} doctors, ${mockPatients.length} patients`}
+              sub={`${doctors.length} doctors, ${patients.length} patients`}
               color="text-text-primary"
               icon={
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
@@ -95,10 +125,10 @@ export default function AdminDashboardPage() {
               }
             />
             <StatCard
-              label="System Uptime"
-              value="99.8%"
-              sub="steady over the last 30 days"
-              color="text-normal"
+              label="Device Uptime"
+              value={devices.length > 0 ? `${Math.round((connected / devices.length) * 100)}%` : '—'}
+              sub={`${connected} of ${devices.length} devices connected`}
+              color={connected === devices.length ? 'text-normal' : connected > 0 ? 'text-warning' : 'text-critical'}
               icon={
                 <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
@@ -112,8 +142,8 @@ export default function AdminDashboardPage() {
             <Card aria-labelledby="activity-chart-title" className="overflow-hidden">
               <div className="mb-4 sm:mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                  <h2 id="activity-chart-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">7-Day Activity</h2>
-                  <p className="text-sm leading-6 text-text-secondary">Compare overall logins with alert volume to spot operational pressure quickly.</p>
+                  <h2 id="activity-chart-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">7-Day Alert Activity</h2>
+                  <p className="text-sm leading-6 text-text-secondary">Alerts triggered each day over the last 7 days.</p>
                 </div>
                 <div className="inline-flex w-fit items-center gap-2 rounded-full border border-card-border bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary shadow-xs self-start" aria-label="Live dataset status">
                   <span aria-hidden="true" className="h-2 w-2 rounded-full bg-normal" />
@@ -122,7 +152,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <p id="activity-chart-summary" className="sr-only">
-                Bar chart showing 7-day activity. Logins range from 6 on Saturday to 18 on Thursday. Alerts peak at 9 on Thursday and are lowest at 1 on Saturday.
+                Bar chart showing alerts triggered per day over the last 7 days.
               </p>
               <div
                 role="img"
@@ -133,12 +163,11 @@ export default function AdminDashboardPage() {
                 <ResponsiveContainer width="100%" height={220} minWidth={0} minHeight={0}>
                   <BarChart data={activityData} barCategoryGap="30%" accessibilityLayer>
                     <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--color-chart-axis)' }} axisLine={false} tickLine={false} />
                     <Tooltip
                       contentStyle={{ background: 'var(--color-chart-background)', border: '1px solid var(--color-card-border)', borderRadius: 16, fontSize: 12, boxShadow: 'var(--shadow-md)' }}
                       cursor={{ fill: 'var(--color-surface-hover)' }}
                     />
-                    <Bar dataKey="logins" name="Logins" fill="var(--color-sky)" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="alerts" name="Alerts" radius={[4, 4, 0, 0]}>
                       {activityData.map((entry) => (
                         <Cell
@@ -151,8 +180,8 @@ export default function AdminDashboardPage() {
                 </ResponsiveContainer>
               </div>
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <span className="inline-flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1.5 text-xs font-medium text-text-secondary"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-sky inline-block" /> Logins</span>
                 <span className="inline-flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1.5 text-xs font-medium text-text-secondary"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-normal inline-block" /> Alerts (low)</span>
+                <span className="inline-flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1.5 text-xs font-medium text-text-secondary"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-warning inline-block" /> Alerts (medium)</span>
                 <span className="inline-flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1.5 text-xs font-medium text-text-secondary"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-critical inline-block" /> Alerts (high)</span>
               </div>
             </Card>
@@ -165,8 +194,8 @@ export default function AdminDashboardPage() {
               </div>
               <div className="space-y-3 sm:space-y-4">
                 {(['critical', 'warning', 'normal'] as const).map((status) => {
-                  const count = mockPatients.filter((p) => p.status === status).length;
-                  const pct = Math.round((count / mockPatients.length) * 100);
+                  const count = patients.filter((p) => p.status === status).length;
+                  const pct = Math.round((count / (patients.length || 1)) * 100);
                   return (
                     <div key={status} className="rounded-lg sm:rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 sm:py-4 shadow-xs">
                       <div className="mb-2 flex items-center justify-between gap-3 text-sm">
@@ -217,7 +246,7 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-card-border">
-                  {mockDevices.slice(0, 6).map((d) => (
+                  {devices.slice(0, 6).map((d) => (
                     <tr key={d.id} className="transition-colors hover:bg-surface-alt">
                       <td className="px-4 py-4">
                         <div className="space-y-1">

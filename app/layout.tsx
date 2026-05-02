@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { DM_Sans, Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import { ScrollToTop } from "@/components/ui/ScrollToTop";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -42,13 +41,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full">
         {/* Ambient background bubbles */}
         <div className="ui-bg-bubble ui-bg-bubble-1" aria-hidden="true" />
         <div className="ui-bg-bubble ui-bg-bubble-2" aria-hidden="true" />
         <div className="ui-bg-bubble ui-bg-bubble-3" aria-hidden="true" />
         <Providers>{children}</Providers>
-        <ScrollToTop />
       </body>
     </html>
   );
