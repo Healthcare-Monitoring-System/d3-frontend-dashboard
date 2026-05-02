@@ -183,8 +183,9 @@ function LoginForm() {
               aria-selected={mode === 'signin'}
               onClick={() => { setError(''); router.replace('/login?tab=signin'); }}
               className={`ui-auth-tab ${mode === 'signin' ? 'ui-auth-tab-active' : ''}`}
-              style={{ 
-              color: mode !== 'signin' ? 'var(--color-login-button-inactive)' : undefined }}
+              style={{
+                color: mode !== 'signin' ? 'var(--color-login-button-inactive)' : undefined
+              }}
             >
               Sign In
             </button>
@@ -194,8 +195,9 @@ function LoginForm() {
               aria-selected={mode === 'signup'}
               onClick={() => { setSuError(''); router.replace('/login?tab=signup'); }}
               className={`ui-auth-tab ${mode === 'signup' ? 'ui-auth-tab-active' : ''}`}
-              style={{ 
-              color: mode !== 'signup' ? 'var(--color-login-button-inactive)' : undefined }}
+              style={{
+                color: mode !== 'signup' ? 'var(--color-login-button-inactive)' : undefined
+              }}
             >
               Sign Up
             </button>
@@ -394,6 +396,13 @@ export default function LoginPage() {
       }
     >
       <LoginForm />
+
+      {/* just for testing  */}
+      <div>
+        <a href={`${process.env.NEXT_PUBLIC_KEYCLOAK_URL}/realms/${process.env.NEXT_PUBLIC_KEYCLOAK_REALM}/protocol/openid-connect/auth?client_id=${process.env.NEXT_PUBLIC_KEYCLOAK_CLIENT_ID}&response_type=code&scope=${process.env.NEXT_PUBLIC_KEYCLOAK_SCOPES}&redirect_uri=${process.env.NEXT_PUBLIC_KEYCLOAK_REDIRECT_URI}`} className="text-blue-500 hover:text-blue-700">
+          Login with KeyCloak
+        </a>
+      </div>
     </Suspense>
   );
 }
