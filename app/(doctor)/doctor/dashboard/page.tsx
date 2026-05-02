@@ -87,8 +87,10 @@ export default function DoctorDashboardPage() {
   const warning  = useMemo(() => patients.filter((p) => p.status === 'warning'),  [patients]);
   const normal   = useMemo(() => patients.filter((p) => p.status === 'normal'),   [patients]);
 
-  const liveAlerts  = useAlertStore((state) => state.alerts);
+  const allAlerts   = useAlertStore((state) => state.alerts);
   const acknowledge = useAlertStore((state) => state.acknowledge);
+  // Hide alerts that have no patient association (null patient_id)
+  const liveAlerts  = useMemo(() => allAlerts.filter((a) => a.patientId), [allAlerts]);
 
   const patientColumns = useMemo<Column<(typeof patients)[number]>[]>(
     () => [

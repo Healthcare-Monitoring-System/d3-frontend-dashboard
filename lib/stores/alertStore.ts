@@ -19,6 +19,8 @@ interface AlertStore {
   /** Count of unacknowledged alerts — kept in sync by every mutating action */
   unacknowledgedCount: number;
   addAlert: (data: AlertPayload) => void;
+  /** Insert a full LiveAlert (preserves real DB id and timestamp) */
+  insertAlert: (alert: LiveAlert) => void;
   acknowledge: (id: string) => void;
   /** Replace the full list (called on initial load from DB) */
   setAlerts: (alerts: LiveAlert[]) => void;
@@ -40,6 +42,17 @@ export const useAlertStore = create<AlertStore>((set) => ({
         },
         ...state.alerts,
       ].slice(0, 50);
+      return {
+        alerts: updated,
+        unacknowledgedCount: updated.filter((a) => !a.acknowledged).length,
+      };
+    }),
+
+  insertAlert: (alert) =>
+    set((state) => {
+      // Deduplicate: don't add if same DB id already present
+      if (state.alerts.some((a) => a.id === alert.id)) return state;
+      const updated = [alert, ...state.alerts].slice(0, 50);
       return {
         alerts: updated,
         unacknowledgedCount: updated.filter((a) => !a.acknowledged).length,

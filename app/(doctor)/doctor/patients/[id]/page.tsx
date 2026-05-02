@@ -106,14 +106,12 @@ export default function PatientOverviewPage({
     return raw ? toVitalData(raw) : null;
   })();
 
-  // Real patient alerts — fetched on mount then kept live via realtime
+  // Patient alerts — fetched directly from DB by patient_id, kept live via per-patient realtime
   const [patientAlerts, setPatientAlerts] = useState<LiveAlert[]>([]);
-  const fetchAlerts = useCallback(() => {
+  useEffect(() => {
     apiClient.getAlerts(id).then(setPatientAlerts).catch(() => {});
   }, [id]);
-  useEffect(() => { fetchAlerts(); }, [fetchAlerts]);
 
-  // Realtime: push new alerts for this patient and sync acknowledged state
   useEffect(() => {
     const channel = supabase
       .channel(`alerts-overview-${id}`)
@@ -123,18 +121,15 @@ export default function PatientOverviewPage({
         (payload) => {
           const row = payload.new as { id: number; patient_id: number; ts: string; severity: string; reason: string; acknowledged: boolean };
           const sev = (row.severity === 'critical' ? 'critical' : row.severity === 'warning' ? 'warning' : 'info') as LiveAlert['severity'];
-          setPatientAlerts((prev) => [
-            {
-              id: String(row.id),
-              patientId: String(row.patient_id),
-              patientName: patient?.name ?? '',
-              message: row.reason,
-              severity: sev,
-              timestamp: new Date(row.ts),
-              acknowledged: row.acknowledged,
-            },
-            ...prev,
-          ]);
+          setPatientAlerts((prev) => [{
+            id: String(row.id),
+            patientId: String(row.patient_id),
+            patientName: patient?.name ?? '',
+            message: row.reason,
+            severity: sev,
+            timestamp: new Date(row.ts),
+            acknowledged: row.acknowledged,
+          }, ...prev]);
         },
       )
       .on(

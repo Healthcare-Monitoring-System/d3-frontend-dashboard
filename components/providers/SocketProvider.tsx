@@ -14,6 +14,7 @@ import { setupSocketHandlers } from '@/lib/socketio/handlers';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useVitalStore } from '@/lib/stores/vitalStore';
 import { useAlertStore } from '@/lib/stores/alertStore';
+import { usePatientStore } from '@/lib/stores/patientStore';
 import { useSocketStore } from '@/lib/stores/socketStore';
 import { supabase } from '@/lib/supabase';
 import type { VitalUpdate } from '@/lib/stores/vitalStore';
@@ -133,11 +134,17 @@ function startSupabaseRealtime(): () => void {
         { event: 'INSERT', schema: 'public', table: 'alerts' },
         (payload) => {
           const row = payload.new as AlertPayload;
-          useAlertStore.getState().addAlert({
-            patientId: String(row.patient_id),
-            patientName: '',
+          const patientId = String(row.patient_id);
+          const patientName =
+            usePatientStore.getState().patients.find((p) => p.id === patientId)?.name ?? '';
+          useAlertStore.getState().insertAlert({
+            id: String(row.id),
+            patientId,
+            patientName,
             message: row.reason,
             severity: toSeverity(row.severity),
+            timestamp: new Date(row.ts),
+            acknowledged: row.acknowledged,
           });
         },
       )

@@ -13,7 +13,6 @@ import { AlertItem } from '@/components/medical/AlertItem';
 import { EmptyState } from '@/components/notifications/EmptyState';
 import {
   SkeletonChart,
-  SkeletonTable,
 } from '@/components/notifications/Skeleton';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { apiClient } from '@/lib/api/client';
@@ -76,7 +75,7 @@ export default function PatientHistoryPage({
   const [allAlerts, setAllAlerts] = useState<LiveAlert[]>([]);
   const [deviceLog, setDeviceLog] = useState<DeviceLogEntry[]>([]);
 
-  // ── fetch vitals + alerts ──────────────────────────────────────────────
+  // ── fetch vitals + alerts from DB filtered by patient_id ────────────
   const fetchData = useCallback(async () => {
     if (!patient) return;
     setVitalsLoading(true);
@@ -92,6 +91,7 @@ export default function PatientHistoryPage({
   }, [patient]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
   // ── realtime: new alerts for this patient ──────────────────────────────
   useEffect(() => {
     const channel = supabase
@@ -102,18 +102,15 @@ export default function PatientHistoryPage({
         (payload) => {
           const row = payload.new as { id: number; patient_id: number; ts: string; severity: string; reason: string; acknowledged: boolean };
           const sev = (row.severity === 'critical' ? 'critical' : row.severity === 'warning' ? 'warning' : 'info') as LiveAlert['severity'];
-          setAllAlerts((prev) => [
-            {
-              id: String(row.id),
-              patientId: String(row.patient_id),
-              patientName: patient?.name ?? '',
-              message: row.reason,
-              severity: sev,
-              timestamp: new Date(row.ts),
-              acknowledged: row.acknowledged,
-            },
-            ...prev,
-          ]);
+          setAllAlerts((prev) => [{
+            id: String(row.id),
+            patientId: String(row.patient_id),
+            patientName: patient?.name ?? '',
+            message: row.reason,
+            severity: sev,
+            timestamp: new Date(row.ts),
+            acknowledged: row.acknowledged,
+          }, ...prev]);
         },
       )
       .on(
