@@ -72,6 +72,7 @@ interface AlertPayload {
   ts: string;
   severity: string;
   reason: string;
+  acknowledged: boolean;
 }
 
 // ── Mappers ────────────────────────────────────────────────────────────────
@@ -99,6 +100,13 @@ const CHANNEL_NAME = 'realtime-vitals-alerts';
 
 function startSupabaseRealtime(): () => void {
   useSocketStore.getState().setConnected(true);
+
+  // ── Pre-load existing alerts from DB on startup ────────────────────────
+  import('@/lib/api/client').then(({ apiClient }) => {
+    apiClient.getAlerts().then((alerts) => {
+      useAlertStore.getState().setAlerts(alerts);
+    }).catch(() => { /* non-fatal — realtime will fill in new ones */ });
+  });
 
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -131,6 +139,16 @@ function startSupabaseRealtime(): () => void {
             message: row.reason,
             severity: toSeverity(row.severity),
           });
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'alerts' },
+        (payload) => {
+          const row = payload.new as AlertPayload;
+          if (row.acknowledged) {
+            useAlertStore.getState().acknowledge(String(row.id));
+          }
         },
       )
       .on(

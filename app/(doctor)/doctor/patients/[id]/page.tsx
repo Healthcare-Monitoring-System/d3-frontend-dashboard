@@ -106,12 +106,50 @@ export default function PatientOverviewPage({
     return raw ? toVitalData(raw) : null;
   })();
 
-  // Real patient alerts
+  // Real patient alerts — fetched on mount then kept live via realtime
   const [patientAlerts, setPatientAlerts] = useState<LiveAlert[]>([]);
   const fetchAlerts = useCallback(() => {
     apiClient.getAlerts(id).then(setPatientAlerts).catch(() => {});
   }, [id]);
   useEffect(() => { fetchAlerts(); }, [fetchAlerts]);
+
+  // Realtime: push new alerts for this patient and sync acknowledged state
+  useEffect(() => {
+    const channel = supabase
+      .channel(`alerts-overview-${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
+        (payload) => {
+          const row = payload.new as { id: number; patient_id: number; ts: string; severity: string; reason: string; acknowledged: boolean };
+          const sev = (row.severity === 'critical' ? 'critical' : row.severity === 'warning' ? 'warning' : 'info') as LiveAlert['severity'];
+          setPatientAlerts((prev) => [
+            {
+              id: String(row.id),
+              patientId: String(row.patient_id),
+              patientName: patient?.name ?? '',
+              message: row.reason,
+              severity: sev,
+              timestamp: new Date(row.ts),
+              acknowledged: row.acknowledged,
+            },
+            ...prev,
+          ]);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
+        (payload) => {
+          const row = payload.new as { id: number; acknowledged: boolean };
+          setPatientAlerts((prev) =>
+            prev.map((a) => (a.id === String(row.id) ? { ...a, acknowledged: row.acknowledged } : a)),
+          );
+        },
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [id, patient?.name]);
 
   const handleAcknowledge = useCallback(async (alertId: string) => {
     await apiClient.acknowledgeAlert(alertId);

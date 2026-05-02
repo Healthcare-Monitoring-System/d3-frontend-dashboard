@@ -12,6 +12,7 @@ import { PatientCard } from '@/components/medical/PatientCard';
 import { EmptyState } from '@/components/notifications/EmptyState';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { useAlertStore } from '@/lib/stores/alertStore';
 import { useDebounce } from '@/hooks/useDebounce';
 
 type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
@@ -20,6 +21,7 @@ export default function DoctorPatientsPage() {
   const router = useRouter();
   const { patients: allPatients, fetchPatients } = usePatientStore();
   const { user } = useAuthStore();
+  const alerts = useAlertStore((s) => s.alerts);
   useEffect(() => { fetchPatients(); }, [fetchPatients]);
 
   // Only show patients assigned to this doctor
@@ -27,6 +29,15 @@ export default function DoctorPatientsPage() {
     () => user?.domainId ? allPatients.filter((p) => p.assignedDoctor === user.domainId) : allPatients,
     [allPatients, user?.domainId]
   );
+
+  /** Unacknowledged alert count per patient id */
+  const alertsByPatient = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const a of alerts) {
+      if (!a.acknowledged) map[a.patientId] = (map[a.patientId] ?? 0) + 1;
+    }
+    return map;
+  }, [alerts]);
 
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search);
@@ -81,7 +92,16 @@ export default function DoctorPatientsPage() {
         key: 'status',
         header: 'Status',
         sortable: true,
-        render: (patient) => <StatusBadge status={patient.status} />,
+        render: (patient) => (
+          <div className="flex items-center gap-2">
+            <StatusBadge status={patient.status} />
+            {alertsByPatient[patient.id] ? (
+              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-critical text-on-critical leading-none">
+                {alertsByPatient[patient.id] > 9 ? '9+' : alertsByPatient[patient.id]}
+              </span>
+            ) : null}
+          </div>
+        ),
       },
       {
         key: 'lastUpdated',
@@ -98,7 +118,7 @@ export default function DoctorPatientsPage() {
         render: () => <span className="text-xs font-medium text-sky-dark">View →</span>,
       },
     ],
-    []
+    [alertsByPatient]
   );
 
   return (

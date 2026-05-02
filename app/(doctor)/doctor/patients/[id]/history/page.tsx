@@ -31,6 +31,8 @@ function formatDate(iso: string): string {
 }
 
 const DEFAULT_HISTORY_TODAY = new Date().toISOString().slice(0, 10);
+const DEFAULT_ALERT_FROM  = new Date(Date.now() - 7  * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const DEFAULT_REPORT_FROM = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 // Placeholder report row type (no reports storage API yet)
 interface ReportRow { id: string; date: string; type: string; generatedBy: string; }
@@ -50,14 +52,19 @@ export default function PatientHistoryPage({
 }) {
   const { id } = use(params);
 
-  const [selectedDate, setSelectedDate] = useState(DEFAULT_HISTORY_TODAY);
-  const [isFiltering, startFiltering] = useTransition();
+  // ── Vitals section: single-day picker ───────────────────────────────────────
+  const [vitalsDate, setVitalsDate] = useState(DEFAULT_HISTORY_TODAY);
+  const [isVitalsFiltering, startVitalsFiltering] = useTransition();
 
-  // Derived from/to for the selected day
-  const fromDate = selectedDate;
-  const toDate = selectedDate;
+  // ── Alerts section: date-range picker ────────────────────────────────────
+  const [alertFrom, setAlertFrom] = useState(DEFAULT_ALERT_FROM);
+  const [alertTo,   setAlertTo]   = useState(DEFAULT_HISTORY_TODAY);
+  const resetAlertRange = () => { setAlertFrom(DEFAULT_ALERT_FROM); setAlertTo(DEFAULT_HISTORY_TODAY); };
 
-  const resetDateRange = () => startFiltering(() => setSelectedDate(DEFAULT_HISTORY_TODAY));
+  // ── Reports section: date-range picker ───────────────────────────────────
+  const [reportFrom, setReportFrom] = useState(DEFAULT_REPORT_FROM);
+  const [reportTo,   setReportTo]   = useState(DEFAULT_HISTORY_TODAY);
+  const resetReportRange = () => { setReportFrom(DEFAULT_REPORT_FROM); setReportTo(DEFAULT_HISTORY_TODAY); };
 
   const { getById: getPatient, fetchPatients } = usePatientStore();
   useEffect(() => { fetchPatients(); }, [fetchPatients]);
@@ -85,7 +92,50 @@ export default function PatientHistoryPage({
   }, [patient]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+  // ── realtime: new alerts for this patient ──────────────────────────────
+  useEffect(() => {
+    const channel = supabase
+      .channel(`alerts-history-${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
+        (payload) => {
+          const row = payload.new as { id: number; patient_id: number; ts: string; severity: string; reason: string; acknowledged: boolean };
+          const sev = (row.severity === 'critical' ? 'critical' : row.severity === 'warning' ? 'warning' : 'info') as LiveAlert['severity'];
+          setAllAlerts((prev) => [
+            {
+              id: String(row.id),
+              patientId: String(row.patient_id),
+              patientName: patient?.name ?? '',
+              message: row.reason,
+              severity: sev,
+              timestamp: new Date(row.ts),
+              acknowledged: row.acknowledged,
+            },
+            ...prev,
+          ]);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
+        (payload) => {
+          const row = payload.new as { id: number; acknowledged: boolean };
+          setAllAlerts((prev) =>
+            prev.map((a) => (a.id === String(row.id) ? { ...a, acknowledged: row.acknowledged } : a)),
+          );
+        },
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [id, patient?.name]);
 
+  const handleAcknowledge = useCallback(async (alertId: string) => {
+    await apiClient.acknowledgeAlert(alertId);
+    setAllAlerts((prev) =>
+      prev.map((a) => (a.id === alertId ? { ...a, acknowledged: true } : a)),
+    );
+  }, []);
   // ── device assignment log: fetch from DB + realtime subscription ───────
   const buildDeviceLog = useCallback(async () => {
     const { data, error } = await supabase
@@ -146,15 +196,15 @@ export default function PatientHistoryPage({
     return () => { supabase.removeChannel(channel); };
   }, [id, buildDeviceLog]);
 
-  // Filter vitals to date range
+  // Filter vitals to selected day
   const historicalData = useMemo(() => {
-    const from = new Date(fromDate).getTime();
-    const to = new Date(toDate + 'T23:59:59').getTime();
+    const from = new Date(vitalsDate).getTime();
+    const to   = new Date(vitalsDate + 'T23:59:59').getTime();
     return allVitals.filter((d) => {
       const t = new Date(d.timestamp).getTime();
       return t >= from && t <= to;
     });
-  }, [allVitals, fromDate, toDate]);
+  }, [allVitals, vitalsDate]);
 
   const hrData = useMemo(
     () => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })),
@@ -169,15 +219,15 @@ export default function PatientHistoryPage({
     [historicalData]
   );
 
-  // Filter alerts to date range
+  // Filter alerts to alert date range
   const filteredAlerts = useMemo(() => {
-    const from = new Date(fromDate).getTime();
-    const to = new Date(toDate + 'T23:59:59').getTime();
+    const from = new Date(alertFrom).getTime();
+    const to   = new Date(alertTo + 'T23:59:59').getTime();
     return allAlerts.filter((a) => {
       const t = new Date(a.timestamp).getTime();
       return t >= from && t <= to;
     });
-  }, [allAlerts, fromDate, toDate]);
+  }, [allAlerts, alertFrom, alertTo]);
 
   const reportColumns = useMemo<Column<ReportRow>[]>(
     () => [
@@ -301,7 +351,7 @@ export default function PatientHistoryPage({
             Back to Overview
           </Link>
 
-          {/* Patient mini-header + date range */}
+          {/* Patient mini-header */}
           <Card padding="md">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -320,42 +370,36 @@ export default function PatientHistoryPage({
                   </div>
                 </div>
               </div>
-
-              {/* Single date picker */}
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium text-text-muted whitespace-nowrap">
-                    Date
-                  </label>
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    max={DEFAULT_HISTORY_TODAY}
-                    onChange={(e) => startFiltering(() => setSelectedDate(e.target.value))}
-                    className="h-9 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
-                    aria-busy={isFiltering}
-                  />
-                </div>
-                <button
-                  onClick={() => startFiltering(() => setSelectedDate(DEFAULT_HISTORY_TODAY))}
-                  className="text-xs text-sky hover:text-navy font-medium transition-colors"
-                >
-                  Today
-                </button>
-                <Link href="/doctor/reports">
-                  <Button variant="outline" size="sm">
-                    Generate Report
-                  </Button>
-                </Link>
-              </div>
+              <Link href="/doctor/reports">
+                <Button variant="outline" size="sm">Generate Report</Button>
+              </Link>
             </div>
           </Card>
 
           {/* Historical Trend Charts */}
           <section>
-            <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">
-              Trends for {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
-            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <h2 className="text-lg font-heading font-semibold text-text-primary">
+                Trends for {new Date(vitalsDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+              </h2>
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">Date</label>
+                <input
+                  type="date"
+                  value={vitalsDate}
+                  max={DEFAULT_HISTORY_TODAY}
+                  onChange={(e) => startVitalsFiltering(() => setVitalsDate(e.target.value))}
+                  className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                  aria-busy={isVitalsFiltering}
+                />
+                <button
+                  onClick={() => startVitalsFiltering(() => setVitalsDate(DEFAULT_HISTORY_TODAY))}
+                  className="text-xs text-sky hover:text-navy font-medium transition-colors whitespace-nowrap"
+                >
+                  Today
+                </button>
+              </div>
+            </div>
             <div className="space-y-4">
               {/* Heart Rate */}
               <Card padding="md">
@@ -367,7 +411,7 @@ export default function PatientHistoryPage({
                     Normal: 60–100 bpm
                   </span>
                 </div>
-                {isFiltering ? (
+                {isVitalsFiltering ? (
                   <SkeletonChart height={160} />
                 ) : (
                   <LineChart
@@ -391,7 +435,7 @@ export default function PatientHistoryPage({
                     Normal: 94–100%
                   </span>
                 </div>
-                {isFiltering ? (
+                {isVitalsFiltering ? (
                   <SkeletonChart height={160} />
                 ) : (
                   <LineChart
@@ -415,7 +459,7 @@ export default function PatientHistoryPage({
                     Normal: 36.5–37.5 °C
                   </span>
                 </div>
-                {isFiltering ? (
+                {isVitalsFiltering ? (
                   <SkeletonChart height={160} />
                 ) : (
                   <LineChart
@@ -433,20 +477,41 @@ export default function PatientHistoryPage({
 
           {/* Alerts Timeline */}
           <section>
-            <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">
-              Alerts Timeline
-            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <h2 className="text-lg font-heading font-semibold text-text-primary">Alerts Timeline</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">From</label>
+                <input
+                  type="date"
+                  value={alertFrom}
+                  max={alertTo}
+                  onChange={(e) => setAlertFrom(e.target.value)}
+                  className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                />
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">To</label>
+                <input
+                  type="date"
+                  value={alertTo}
+                  min={alertFrom}
+                  max={DEFAULT_HISTORY_TODAY}
+                  onChange={(e) => setAlertTo(e.target.value)}
+                  className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                />
+                <button
+                  onClick={resetAlertRange}
+                  className="text-xs text-sky hover:text-navy font-medium transition-colors whitespace-nowrap"
+                >
+                  Last 7 days
+                </button>
+              </div>
+            </div>
             <Card padding="md">
-              {isFiltering ? (
-                <div role="status" aria-live="polite">
-                  <SkeletonTable rows={3} columns={1} />
-                </div>
-              ) : filteredAlerts.length === 0 ? (
+              {filteredAlerts.length === 0 ? (
                 <EmptyState
-                  title="No alerts in the selected date range"
-                  description="Try widening the history window to review older incidents."
-                  actionLabel="Reset date range"
-                  onAction={resetDateRange}
+                  title="No alerts in this date range"
+                  description="Try widening the range to review older incidents."
+                  actionLabel="Reset to last 7 days"
+                  onAction={resetAlertRange}
                   className="shadow-none"
                 />
               ) : (
@@ -459,7 +524,7 @@ export default function PatientHistoryPage({
                       severity={alert.severity}
                       timestamp={alert.timestamp}
                       acknowledged={alert.acknowledged}
-                      onAcknowledge={() => {}}
+                      onAcknowledge={() => handleAcknowledge(alert.id)}
                     />
                   ))}
                 </div>
@@ -469,11 +534,36 @@ export default function PatientHistoryPage({
 
           {/* Reports List */}
           <section>
-            <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">
-              Reports
-            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <h2 className="text-lg font-heading font-semibold text-text-primary">Reports</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">From</label>
+                <input
+                  type="date"
+                  value={reportFrom}
+                  max={reportTo}
+                  onChange={(e) => setReportFrom(e.target.value)}
+                  className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                />
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">To</label>
+                <input
+                  type="date"
+                  value={reportTo}
+                  min={reportFrom}
+                  max={DEFAULT_HISTORY_TODAY}
+                  onChange={(e) => setReportTo(e.target.value)}
+                  className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                />
+                <button
+                  onClick={resetReportRange}
+                  className="text-xs text-sky hover:text-navy font-medium transition-colors whitespace-nowrap"
+                >
+                  Last 30 days
+                </button>
+              </div>
+            </div>
             <Table
-              data={isFiltering ? [] : ([] as ReportRow[])}
+              data={[] as ReportRow[]}
               columns={reportColumns}
               caption="Reports table showing report date, type, generator, and download action."
               emptyStateTitle="No reports available"
@@ -489,7 +579,7 @@ export default function PatientHistoryPage({
               Device Change Log
             </h2>
             <Table
-              data={isFiltering ? [] : deviceLog}
+              data={deviceLog}
               columns={deviceLogColumns}
               caption="Device change log table showing date, device, action, and actor."
               emptyStateTitle="No device changes recorded"
