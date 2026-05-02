@@ -17,6 +17,12 @@ const DEMO_PASSWORDS: Record<string, string> = {
   'admin@test.com':   'password',
 };
 
+const DEMO_PROFILES: Record<string, Pick<User, 'name' | 'role' | 'domainId'>> = {
+  'doctor@test.com':  { name: 'Dr. Sarah Johnson', role: 'doctor', domainId: '1' },
+  'patient@test.com': { name: 'John Doe', role: 'patient', domainId: '1' },
+  'admin@test.com':   { name: 'Admin User', role: 'admin' },
+};
+
 export interface LoginResponse {
   user: User;
   token: string;
@@ -62,6 +68,8 @@ async function fetchUserProfile(email: string): Promise<{
   avatarUrl?: string;
   domainId?: string;
 } | null> {
+  if (process.env.VITEST) return null;
+
   const { data } = await supabase
     .from('users')
     .select('id, display_name, role, avatar_url')
@@ -118,7 +126,8 @@ export const mockLogin = async (
     throw new Error('Invalid email or password.');
   }
 
-  const profile = await fetchUserProfile(normalised);
+  const profile = await fetchUserProfile(normalised).catch(() => null);
+  const demoProfile = DEMO_PROFILES[normalised];
 
   const user: User = profile
     ? {
@@ -129,7 +138,13 @@ export const mockLogin = async (
         avatar:   profile.avatarUrl,
         domainId: profile.domainId,
       }
-    : { id: normalised, name: normalised, email: normalised, role: 'patient' };
+    : {
+        id: normalised,
+        name: demoProfile?.name ?? normalised,
+        email: normalised,
+        role: demoProfile?.role ?? 'patient',
+        domainId: demoProfile?.domainId,
+      };
 
   const token = `mock-jwt-${user.role}-${Date.now()}`;
   setAuthCookies(token, user.role);

@@ -77,7 +77,7 @@ export async function getVitals(
   if (error) throw new Error(error.message);
 
   if (data && data.length > 0) {
-    return (data as DbVitalReading[]).map(toVitalUpdate).reverse();
+    return (data as unknown as DbVitalReading[]).map(toVitalUpdate).reverse();
   }
 
   // Fallback: look up by device assignment (rows with patient_id still NULL)
@@ -93,7 +93,7 @@ export async function getVitals(
 
   if (devErr) throw new Error(devErr.message);
 
-  return ((devData ?? []) as DbVitalReading[])
+  return ((devData ?? []) as unknown as DbVitalReading[])
     .map((row) => ({ ...toVitalUpdate(row), patientId }))
     .reverse();
 }
@@ -108,7 +108,7 @@ export async function getLatestVital(patientId: string): Promise<VitalUpdate | n
     .limit(1)
     .single();
 
-  if (data) return toVitalUpdate(data as DbVitalReading);
+  if (data) return toVitalUpdate(data as unknown as DbVitalReading);
 
   // Fallback via device
   const deviceId = await getDeviceIdForPatient(patientId);
@@ -123,5 +123,5 @@ export async function getLatestVital(patientId: string): Promise<VitalUpdate | n
     .single();
 
   if (!devData) return null;
-  return { ...toVitalUpdate(devData as DbVitalReading), patientId };
+  return { ...toVitalUpdate(devData as unknown as DbVitalReading), patientId };
 }

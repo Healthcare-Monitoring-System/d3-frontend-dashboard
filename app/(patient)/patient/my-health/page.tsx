@@ -54,8 +54,25 @@ export default function PatientMyHealthPage() {
   const [vitalsLoading, setVitalsLoading] = useState(false);
   useEffect(() => {
     if (!patient?.id) return;
-    setVitalsLoading(true);
-    apiClient.getVitals(patient.id, 500).then(setAllVitals).catch(() => {}).finally(() => setVitalsLoading(false));
+
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setVitalsLoading(true);
+      apiClient
+        .getVitals(patient.id, 500)
+        .then((vitals) => {
+          if (!cancelled) setAllVitals(vitals);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setVitalsLoading(false);
+        });
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [patient?.id]);
 
   // Real alerts fetched from API
