@@ -2,11 +2,7 @@ import { create } from 'zustand';
 import type { D1VitalData } from '@/lib/types/vital';
 
 /** Shape of a single vital update — matches generateVitalReading() output. */
-export type VitalUpdate = D1VitalData & {
-  patientId: string;
-  /** D2 AI/ML overall status — forwarded as-is, never modified by frontend */
-  overall_status?: string | null;
-};
+export type VitalUpdate = D1VitalData & { patientId: string };
 
 interface VitalStore {
   /** Latest reading per patient  (patientId → reading) */
@@ -24,25 +20,16 @@ export const useVitalStore = create<VitalStore>((set) => ({
   history: {},
 
   updateVital: (data) =>
-    set((state) => {
-      // Propagate D2 overall_status to patientStore so status badges stay live
-      if (data.overall_status) {
-        // Lazy import to avoid circular deps at module level
-        import('@/lib/stores/patientStore').then(({ usePatientStore }) => {
-          usePatientStore.getState().setPatientStatus(data.patientId, data.overall_status!);
-        });
-      }
-      return {
-        vitals: { ...state.vitals, [data.patientId]: data },
-        history: {
-          ...state.history,
-          [data.patientId]: [
-            ...(state.history[data.patientId] ?? []),
-            data,
-          ].slice(-300),
-        },
-      };
-    }),
+    set((state) => ({
+      vitals: { ...state.vitals, [data.patientId]: data },
+      history: {
+        ...state.history,
+        [data.patientId]: [
+          ...(state.history[data.patientId] ?? []),
+          data,
+        ].slice(-300),
+      },
+    })),
 
   clearHistory: (patientId) =>
     set((state) => ({

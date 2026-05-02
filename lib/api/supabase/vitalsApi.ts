@@ -53,7 +53,6 @@ function toVitalUpdate(row: DbVitalReading): VitalUpdate {
     temperature: row.temperature,
     spo2: row.blood_oxygen,
     pulse_rate: row.pulse,
-    overall_status: row.overall_status,
     motion_data: {
       acc: { x: 0, y: 0, z: 0 },
       gyro: { x: 0, y: 0, z: 0 },

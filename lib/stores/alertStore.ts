@@ -16,22 +16,17 @@ export type AlertPayload = Omit<LiveAlert, 'id' | 'timestamp' | 'acknowledged'>;
 interface AlertStore {
   /** Newest-first list of live alerts, capped at 50 */
   alerts: LiveAlert[];
-  /** Count of unacknowledged alerts (for bell badge) */
-  unacknowledgedCount: number;
   addAlert: (data: AlertPayload) => void;
   acknowledge: (id: string) => void;
-  /** Replace all alerts (used on initial load from DB) */
-  setAlerts: (alerts: LiveAlert[]) => void;
   clear: () => void;
 }
 
 export const useAlertStore = create<AlertStore>((set) => ({
   alerts: [],
-  unacknowledgedCount: 0,
 
   addAlert: (data) =>
-    set((state) => {
-      const updated = [
+    set((state) => ({
+      alerts: [
         {
           ...data,
           id: `alert-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -39,29 +34,15 @@ export const useAlertStore = create<AlertStore>((set) => ({
           acknowledged: false,
         },
         ...state.alerts,
-      ].slice(0, 50);
-      return {
-        alerts: updated,
-        unacknowledgedCount: updated.filter((a) => !a.acknowledged).length,
-      };
-    }),
+      ].slice(0, 50),
+    })),
 
   acknowledge: (id) =>
-    set((state) => {
-      const updated = state.alerts.map((a) =>
+    set((state) => ({
+      alerts: state.alerts.map((a) =>
         a.id === id ? { ...a, acknowledged: true } : a,
-      );
-      return {
-        alerts: updated,
-        unacknowledgedCount: updated.filter((a) => !a.acknowledged).length,
-      };
-    }),
+      ),
+    })),
 
-  setAlerts: (alerts) =>
-    set({
-      alerts,
-      unacknowledgedCount: alerts.filter((a) => !a.acknowledged).length,
-    }),
-
-  clear: () => set({ alerts: [], unacknowledgedCount: 0 }),
+  clear: () => set({ alerts: [] }),
 }));
