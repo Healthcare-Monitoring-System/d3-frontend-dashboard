@@ -21,13 +21,14 @@ export default function DoctorPatientsPage() {
   const router = useRouter();
   const { patients: allPatients, fetchPatients } = usePatientStore();
   const { user } = useAuthStore();
+  const doctorId = user?.domainId;
   const alerts = useAlertStore((s) => s.alerts);
   useEffect(() => { fetchPatients(); }, [fetchPatients]);
 
   // Only show patients assigned to this doctor
   const patients = useMemo(
-    () => user?.domainId ? allPatients.filter((p) => p.assignedDoctor === user.domainId) : allPatients,
-    [allPatients, user?.domainId]
+    () => doctorId ? allPatients.filter((p) => p.assignedDoctor === doctorId) : allPatients,
+    [allPatients, doctorId]
   );
 
   /** Unacknowledged alert count per patient id */

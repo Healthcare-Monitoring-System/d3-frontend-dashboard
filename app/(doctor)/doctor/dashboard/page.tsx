@@ -16,7 +16,15 @@ import { useAlertStore } from '@/lib/stores/alertStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
 
-const RECENT_REPORTS: never[] = [];
+type RecentReport = {
+  patient: string;
+  patientCode: string;
+  type: string;
+  date: string;
+  size: string;
+};
+
+const RECENT_REPORTS: RecentReport[] = [];
 
 const STATUS_COLORS = {
   stable: 'var(--color-status-online)',
@@ -76,11 +84,12 @@ export default function DoctorDashboardPage() {
   useEffect(() => { fetchPatients(); }, [fetchPatients]);
 
   const { user } = useAuthStore();
+  const doctorId = user?.domainId;
 
   // Only show patients assigned to this doctor
   const patients = useMemo(
-    () => user?.domainId ? allPatients.filter((p) => p.assignedDoctor === user.domainId) : allPatients,
-    [allPatients, user?.domainId]
+    () => doctorId ? allPatients.filter((p) => p.assignedDoctor === doctorId) : allPatients,
+    [allPatients, doctorId]
   );
 
   const critical = useMemo(() => patients.filter((p) => p.status === 'critical'), [patients]);

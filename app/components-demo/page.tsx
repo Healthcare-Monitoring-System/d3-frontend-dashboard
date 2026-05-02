@@ -31,11 +31,32 @@ import { AlertItem } from '@/components/medical/AlertItem';
 import { LineChart } from '@/components/charts/LineChart';
 import { TimeRangeSelector, TimeRange } from '@/components/charts/TimeRangeSelector';
 import { SparkLine } from '@/components/charts/SparkLine';
-import { ToastContainer } from '@/components/notifications/ToastContainer';
+import { ToastContainer, type ToastMessage } from '@/components/notifications/ToastContainer';
 import { SoundSettings } from '@/components/notifications/SoundSettings';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
-import { Skeleton, SkeletonCard, SkeletonTable, SkeletonChart } from '@/components/notifications/Skeleton';
-import { EmptyState, EmptyPatientList, EmptyAlertList, EmptyDeviceList } from '@/components/notifications/EmptyState';
+import { SkeletonCard, SkeletonTable, SkeletonChart } from '@/components/notifications/Skeleton';
+import { EmptyPatientList, EmptyAlertList, EmptyDeviceList } from '@/components/notifications/EmptyState';
+
+const SAMPLE_BASE_MS = Date.parse('2026-05-02T12:00:00.000Z');
+const SAMPLE_NOW = new Date(SAMPLE_BASE_MS);
+const SAMPLE_ONE_HOUR_AGO = new Date(SAMPLE_BASE_MS - 60 * 60_000);
+const SAMPLE_TWO_HOURS_AGO = new Date(SAMPLE_BASE_MS - 2 * 60 * 60_000);
+const SAMPLE_THIRTY_MINUTES_AGO = new Date(SAMPLE_BASE_MS - 30 * 60_000);
+
+const SAMPLE_VITALS = {
+  pulse_rate: 78,
+  spo2: 98,
+  temperature: 36.8,
+  motion_data: 'Active',
+  timestamp: SAMPLE_NOW.toISOString(),
+};
+
+const SAMPLE_CHART_DATA = Array.from({ length: 12 }, (_, i) => ({
+  timestamp: new Date(SAMPLE_BASE_MS - (11 - i) * 300000).toISOString(),
+  value: 70 + ((i * 7) % 20),
+}));
+
+const SAMPLE_SPARKLINE_DATA = Array.from({ length: 24 }, (_, i) => 70 + ((i * 5) % 30));
 
 export default function ComponentShowcase() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -46,7 +67,7 @@ export default function ComponentShowcase() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [volume, setVolume] = useState(70);
   const [isOnline, setIsOnline] = useState(true);
-  const [toasts, setToasts] = useState<any[]>([]);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Sample data
   const tableData = [
@@ -60,21 +81,6 @@ export default function ComponentShowcase() {
     { label: 'Settings', value: 'settings' },
     { label: 'Logout', value: 'logout' },
   ];
-
-  const vitalsData = {
-    pulse_rate: 78,
-    spo2: 98,
-    temperature: 36.8,
-    motion_data: 'Active',
-    timestamp: new Date().toISOString(),
-  };
-
-  const chartData = Array.from({ length: 12 }, (_, i) => ({
-    timestamp: new Date(Date.now() - (11 - i) * 300000).toISOString(),
-    value: 70 + Math.random() * 20,
-  }));
-
-  const sparklineData = Array.from({ length: 24 }, () => 70 + Math.random() * 30);
 
   const addToast = (variant: 'success' | 'error' | 'warning' | 'info') => {
     const messages = {
@@ -247,7 +253,7 @@ export default function ComponentShowcase() {
         {/* Section: Vitals */}
         <section className="space-y-4">
           <h2 className="text-2xl font-heading font-semibold text-text-primary">Vitals Display</h2>
-          <VitalsGrid vitals={vitalsData} />
+          <VitalsGrid vitals={SAMPLE_VITALS} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <VitalCard
               label="Heart Rate"
@@ -276,7 +282,7 @@ export default function ComponentShowcase() {
                 age: 45,
                 gender: 'M',
                 status: 'normal',
-                lastUpdate: new Date(),
+                lastUpdate: SAMPLE_NOW,
               }}
             />
             <PatientCard
@@ -286,7 +292,7 @@ export default function ComponentShowcase() {
                 age: 32,
                 gender: 'F',
                 status: 'warning',
-                lastUpdate: new Date(Date.now() - 3600000),
+                lastUpdate: SAMPLE_ONE_HOUR_AGO,
               }}
             />
           </div>
@@ -295,14 +301,14 @@ export default function ComponentShowcase() {
               deviceName="Smart Watch Pro"
               deviceType="Wearable Device"
               status="online"
-              lastSync={new Date()}
+              lastSync={SAMPLE_NOW}
               batteryLevel={85}
             />
             <DeviceStatusCard
               deviceName="BP Monitor"
               deviceType="Blood Pressure Monitor"
               status="offline"
-              lastSync={new Date(Date.now() - 7200000)}
+              lastSync={SAMPLE_TWO_HOURS_AGO}
               batteryLevel={15}
             />
           </div>
@@ -315,21 +321,21 @@ export default function ComponentShowcase() {
             <AlertItem
               severity="critical"
               message="Heart rate exceeded 120 bpm"
-              timestamp={new Date()}
+              timestamp={SAMPLE_NOW}
               patientName="John Doe (P-2024-001)"
               onAcknowledge={() => alert('Alert acknowledged')}
             />
             <AlertItem
               severity="warning"
               message="Blood pressure reading is slightly elevated"
-              timestamp={new Date(Date.now() - 1800000)}
+              timestamp={SAMPLE_THIRTY_MINUTES_AGO}
               patientName="Jane Smith (P-2024-002)"
               acknowledged
             />
             <AlertItem
               severity="info"
               message="Daily vitals report available"
-              timestamp={new Date(Date.now() - 3600000)}
+              timestamp={SAMPLE_ONE_HOUR_AGO}
             />
           </div>
         </section>
@@ -341,7 +347,7 @@ export default function ComponentShowcase() {
             <TimeRangeSelector value={timeRange} onChange={setTimeRange} />
           </div>
           <LineChart
-            data={chartData}
+            data={SAMPLE_CHART_DATA}
             title="Heart Rate Trends"
             yAxisLabel="BPM"
             color="var(--color-navy)"
@@ -353,15 +359,15 @@ export default function ComponentShowcase() {
             <div className="grid sm:grid-cols-3 gap-6">
               <div>
                 <div className="text-sm text-text-muted mb-2">Heart Rate</div>
-                <SparkLine data={sparklineData} color="var(--color-chart-primary)" />
+                <SparkLine data={SAMPLE_SPARKLINE_DATA} color="var(--color-chart-primary)" />
               </div>
               <div>
                 <div className="text-sm text-text-muted mb-2">SpO2</div>
-                <SparkLine data={sparklineData.map((v) => v + 20)} color="var(--color-chart-quaternary)" />
+                <SparkLine data={SAMPLE_SPARKLINE_DATA.map((v) => v + 20)} color="var(--color-chart-quaternary)" />
               </div>
               <div>
                 <div className="text-sm text-text-muted mb-2">Temperature</div>
-                <SparkLine data={sparklineData.map((v) => 36 + v / 50)} color="var(--color-chart-tertiary)" />
+                <SparkLine data={SAMPLE_SPARKLINE_DATA.map((v) => 36 + v / 50)} color="var(--color-chart-tertiary)" />
               </div>
             </div>
           </Card>

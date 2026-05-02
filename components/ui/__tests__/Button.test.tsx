@@ -12,13 +12,13 @@ describe('Button', () => {
   it('applies primary variant classes by default', () => {
     render(<Button>Primary</Button>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-sky');
+    expect(btn).toHaveClass('ui-button-primary');
   });
 
   it('applies danger variant classes', () => {
     render(<Button variant="danger">Delete</Button>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-critical');
+    expect(btn).toHaveClass('ui-button-danger');
   });
 
   it('applies size classes', () => {
