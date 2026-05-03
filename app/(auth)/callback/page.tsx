@@ -1,33 +1,34 @@
 "use client";
 
 import { useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 export default function AuthPage() {
   const searchParams = useSearchParams();
   const code = searchParams.get('code');
+  const state = searchParams.get('state');
+  const router = useRouter();
 
   useEffect(() => {
-    if (code) {
-      fetch(`${process.env.NEXT_PUBLIC_KEYCLOAK_URL}/api/auth/callback`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code }),
-      })
-        .then((res) => {
-          if (res.ok) {
-            console.log('Authentication successful!');
-            // Optionally redirect to dashboard or home page
-            window.location.href = '/';
-          } else {
-            console.error('Authentication failed');
-          }
-        })
-        .catch((err) => {
-          console.error('Error during authentication:', err);
+    if (!code) return;
+
+    (async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/callback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, state }),
         });
-    }
-  }, [code]);
+        if (res.ok) {
+          router.replace('/dashboard');
+        } else {
+          console.error('Authentication failed:', await res.text());
+        }
+      } catch (err) {
+        console.error('Error during authentication:', err);
+      }
+    })();
+  }, [code, state, router]);
 
   return (
 

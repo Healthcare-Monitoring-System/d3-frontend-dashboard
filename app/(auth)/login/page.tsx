@@ -402,6 +402,9 @@ export default function LoginPage() {
         <a href={`${process.env.NEXT_PUBLIC_KEYCLOAK_URL}/realms/${process.env.NEXT_PUBLIC_KEYCLOAK_REALM}/protocol/openid-connect/auth?client_id=${process.env.NEXT_PUBLIC_KEYCLOAK_CLIENT_ID}&response_type=code&scope=${process.env.NEXT_PUBLIC_KEYCLOAK_SCOPES}&redirect_uri=${process.env.NEXT_PUBLIC_KEYCLOAK_REDIRECT_URI}`} className="text-blue-500 hover:text-blue-700">
           Login with KeyCloak
         </a>
+
+        <a href={`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`} className="btn">Sign in with Keycloak backend</a>
+
       </div>
     </Suspense>
   );
