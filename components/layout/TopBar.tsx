@@ -16,7 +16,7 @@ import { useSocketStore } from '@/lib/stores/socketStore';
 
 export interface TopBarProps {
   title?: string;
-  role: 'doctor' | 'patient' | 'admin';
+  role: 'doctor' | 'patient' | 'admin' | 'h_admin';
   userName?: string;
   onLogout?: () => void;
   className?: string;

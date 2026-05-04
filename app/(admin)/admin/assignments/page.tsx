@@ -10,7 +10,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useToast } from '@/components/notifications/ToastProvider';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useDoctorStore } from '@/lib/stores/doctorStore';
-import { assignPatientToDoctor, removePatientAssignment } from '@/lib/api/supabase/careTeamApi';
+import { addCareTeamMember, removeCareTeamMember } from '@/lib/api/backend/careTeamApi';
 
 export default function AdminAssignmentsPage() {
   const toast = useToast();
@@ -27,7 +27,7 @@ export default function AdminAssignmentsPage() {
     if (!assignModal || !selectedPatient) return;
     setIsSaving(true);
     try {
-      await assignPatientToDoctor(assignModal.doctorId, selectedPatient);
+      await addCareTeamMember(selectedPatient, assignModal.doctorId, 'primary');
       await fetchPatients();
       setAssignModal(null);
       setSelectedPatient('');
@@ -41,7 +41,12 @@ export default function AdminAssignmentsPage() {
 
   const handleRemove = async (patientId: string, patientName: string) => {
     try {
-      await removePatientAssignment(patientId);
+      // Find the primary doctor for this patient and remove from care team
+      const patient = patients.find((p) => p.id === patientId);
+      const doctorId = patient?.assignedDoctor ?? patient?.assignedDoctors?.[0]?.id;
+      if (doctorId) {
+        await removeCareTeamMember(patientId, doctorId);
+      }
       await fetchPatients();
       toast.success('Assignment removed', `${patientName} has been unassigned.`);
     } catch (err) {

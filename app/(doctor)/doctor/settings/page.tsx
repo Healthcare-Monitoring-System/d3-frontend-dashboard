@@ -13,7 +13,7 @@ import { useThemeStore } from '@/lib/stores/themeStore';
 import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playTestSound } from '@/lib/utils/sound';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
-import { updateProfile } from '@/lib/api/supabase/profileApi';
+import { updateProfile } from '@/lib/api/backend/profileApi';
 
 export default function DoctorSettingsPage() {
   const { user, setUser } = useAuthStore();
@@ -35,12 +35,12 @@ export default function DoctorSettingsPage() {
     if (!user) return;
     setIsSaving(true);
     try {
-      const updated = await updateProfile(user, {
-        name,
-        email,
-        avatar: avatar ?? null,
+      await updateProfile(user.id, {
+        firstName: name.split(' ')[0],
+        lastName: name.split(' ').slice(1).join(' ') || undefined,
+        avatarUrl: avatar ?? null,
       });
-      setUser(updated);
+      setUser({ ...user, name, avatar: avatar ?? undefined });
       toast.success('Settings saved', 'Your doctor settings were updated successfully.');
     } catch {
       toast.error('Save failed', 'Could not update your profile. Please try again.');

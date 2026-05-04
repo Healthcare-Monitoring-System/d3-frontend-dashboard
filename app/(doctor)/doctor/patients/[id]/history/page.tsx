@@ -16,7 +16,6 @@ import {
 } from '@/components/notifications/Skeleton';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { apiClient } from '@/lib/api/client';
-import { supabase } from '@/lib/supabase';
 import type { VitalUpdate } from '@/lib/stores/vitalStore';
 import type { LiveAlert } from '@/lib/stores/alertStore';
 import { getInitials } from '@/lib/utils/getInitials';
@@ -92,40 +91,13 @@ export default function PatientHistoryPage({
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  // ── realtime: new alerts for this patient ──────────────────────────────
+  // Poll for new alerts every 30 s
   useEffect(() => {
-    const channel = supabase
-      .channel(`alerts-history-${id}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
-        (payload) => {
-          const row = payload.new as { id: number; patient_id: number; ts: string; severity: string; reason: string; acknowledged: boolean };
-          const sev = (row.severity === 'critical' ? 'critical' : row.severity === 'warning' ? 'warning' : 'info') as LiveAlert['severity'];
-          setAllAlerts((prev) => [{
-            id: String(row.id),
-            patientId: String(row.patient_id),
-            patientName: patient?.name ?? '',
-            message: row.reason,
-            severity: sev,
-            timestamp: new Date(row.ts),
-            acknowledged: row.acknowledged,
-          }, ...prev]);
-        },
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
-        (payload) => {
-          const row = payload.new as { id: number; acknowledged: boolean };
-          setAllAlerts((prev) =>
-            prev.map((a) => (a.id === String(row.id) ? { ...a, acknowledged: row.acknowledged } : a)),
-          );
-        },
-      )
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [id, patient?.name]);
+    const timer = setInterval(() => {
+      apiClient.getAlerts(id).then(setAllAlerts).catch(() => {});
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [id]);
 
   const handleAcknowledge = useCallback(async (alertId: string) => {
     await apiClient.acknowledgeAlert(alertId);
@@ -133,65 +105,13 @@ export default function PatientHistoryPage({
       prev.map((a) => (a.id === alertId ? { ...a, acknowledged: true } : a)),
     );
   }, []);
-  // ── device assignment log: fetch from DB + realtime subscription ───────
+  // Device log: fetch from backend API (assignment history endpoint — deferred)
   const buildDeviceLog = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('patient_device_assignments')
-      .select('id, device_id, valid_from, valid_to')
-      .eq('patient_id', Number(id))
-      .order('valid_from', { ascending: false });
-
-    if (error || !data) return;
-
-    const entries: DeviceLogEntry[] = [];
-    for (const row of data as { id: number; device_id: string; valid_from: string; valid_to: string | null }[]) {
-      // "Assigned" row
-      entries.push({
-        id: `${row.id}-assign`,
-        date: row.valid_from,
-        device: row.device_id,
-        action: 'Assigned',
-        by: 'System',
-      });
-      // "Unassigned" row if valid_to is set
-      if (row.valid_to) {
-        entries.push({
-          id: `${row.id}-unassign`,
-          date: row.valid_to,
-          device: row.device_id,
-          action: 'Unassigned',
-          by: 'System',
-        });
-      }
-    }
-    // Sort newest first
-    entries.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    setDeviceLog(entries);
+    // TODO: add GET /patients/:id/device-assignments to backend
+    setDeviceLog([]);
   }, [id]);
 
-  useEffect(() => {
-    buildDeviceLog();
-
-    // Realtime: watch for assignment changes for this patient
-    const channel = supabase
-      .channel(`device-log-${id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'patient_device_assignments',
-          filter: `patient_id=eq.${id}`,
-        },
-        () => {
-          // Re-fetch on any change
-          buildDeviceLog();
-        },
-      )
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  }, [id, buildDeviceLog]);
+  useEffect(() => { buildDeviceLog(); }, [buildDeviceLog]);
 
   // Filter vitals to selected day
   const historicalData = useMemo(() => {

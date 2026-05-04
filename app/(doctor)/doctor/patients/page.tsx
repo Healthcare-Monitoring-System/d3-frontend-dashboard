@@ -108,7 +108,7 @@ export default function DoctorPatientsPage() {
         header: 'Last Updated',
         sortable: true,
         render: (patient) => (
-          <span className="text-xs text-text-muted">{new Date(patient.lastUpdated).toLocaleTimeString()}</span>
+          <span className="text-xs text-text-muted">{patient.lastUpdated ? new Date(patient.lastUpdated).toLocaleTimeString() : '—'}</span>
         ),
       },
       {

@@ -12,7 +12,7 @@ import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/notifications/ToastProvider';
 import { useDeviceStore } from '@/lib/stores/deviceStore';
 import { usePatientStore } from '@/lib/stores/patientStore';
-import { registerDevice, assignDevice, unassignDevice, removeDevice as removeDeviceApi } from '@/lib/api/supabase/devicesApi';
+import { registerDevice, assignDevice, unassignDevice, removeDevice as removeDeviceApi } from '@/lib/api/backend/devicesApi';
 import type { Device } from '@/lib/types/device';
 import { useDebounce } from '@/hooks/useDebounce';
 
@@ -289,7 +289,7 @@ export default function AdminDevicesPage() {
                   <div><span className="text-text-muted">Type</span><p className="font-medium text-text-primary capitalize">{TYPE_LABELS[configDevice.type] ?? configDevice.type}</p></div>
                   <div><span className="text-text-muted">Firmware</span><p className="font-medium text-text-primary">{configDevice.firmware}</p></div>
                   <div><span className="text-text-muted">Battery</span><p className={`font-medium ${(configDevice.batteryLevel ?? 0) > 50 ? 'text-normal' : (configDevice.batteryLevel ?? 0) > 20 ? 'text-warning' : 'text-critical'}`}>{configDevice.batteryLevel}%</p></div>
-                  <div><span className="text-text-muted">Signal</span><p className="font-medium text-text-primary">{configDevice.signalStrength}%</p></div>
+                  <div><span className="text-text-muted">Signal</span><p className="font-medium text-text-primary">—</p></div>
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="cfg-patient" className="ui-label">Assigned Patient</label>

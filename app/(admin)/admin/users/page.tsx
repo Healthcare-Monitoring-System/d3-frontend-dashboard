@@ -44,8 +44,8 @@ export default function AdminUsersPage() {
   const baseRows = useMemo(
     () =>
       tab === 'doctors'
-        ? doctors.map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization, created: d.created ?? '\u2014' }))
-        : patients.map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition, created: p.lastUpdated.split('T')[0] })),
+        ? doctors.map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization ?? '', created: d.created ?? '—' }))
+        : patients.map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition, created: (p.lastUpdated ?? '').split('T')[0] })),
     [tab, patients, doctors]
   );
 

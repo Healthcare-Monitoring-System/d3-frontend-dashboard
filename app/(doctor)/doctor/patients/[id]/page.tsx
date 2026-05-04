@@ -23,7 +23,6 @@ import { useVitalStore } from '@/lib/stores/vitalStore';
 import { getInitials } from '@/lib/utils/getInitials';
 import { toVitalData } from '@/lib/utils/vitals';
 import { apiClient } from '@/lib/api/client';
-import { supabase } from '@/lib/supabase';
 import type { VitalUpdate } from '@/lib/stores/vitalStore';
 import type { LiveAlert } from '@/lib/stores/alertStore';
 import type { Device } from '@/lib/types/device';
@@ -42,34 +41,11 @@ export default function PatientOverviewPage({
   const patient = getPatient(id);
   const devices = allDevices.filter((d) => d.assignedPatient === id);
 
-  // Subscribe directly to device status changes for this patient's devices
+  // Poll device status every 30 s (real-time handled by Socket.IO / backend)
   useEffect(() => {
-    if (devices.length === 0) return;
-    const deviceIds = devices.map((d) => d.id);
-
-    const channel = supabase
-      .channel(`device-status-${id}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'devices' },
-        (payload) => {
-          const updated = payload.new as { device_id: string; connection_status: string };
-          if (!deviceIds.includes(updated.device_id)) return;
-          useDeviceStore.setState((state) => ({
-            devices: state.devices.map((d) =>
-              d.id === updated.device_id
-                ? { ...d, status: updated.connection_status as Device['status'] }
-                : d,
-            ),
-          }));
-        },
-      )
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  // Re-subscribe when the device list changes
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, devices.length]);
+    const timer = setInterval(() => { fetchDevices(); }, 30_000);
+    return () => clearInterval(timer);
+  }, [fetchDevices]);
 
   // Real vitals from store (live) + API seed
   const liveVital    = useVitalStore((s) => s.vitals[id]);
@@ -112,39 +88,13 @@ export default function PatientOverviewPage({
     apiClient.getAlerts(id).then(setPatientAlerts).catch(() => {});
   }, [id]);
 
+  // Poll patient alerts every 30 s
   useEffect(() => {
-    const channel = supabase
-      .channel(`alerts-overview-${id}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
-        (payload) => {
-          const row = payload.new as { id: number; patient_id: number; ts: string; severity: string; reason: string; acknowledged: boolean };
-          const sev = (row.severity === 'critical' ? 'critical' : row.severity === 'warning' ? 'warning' : 'info') as LiveAlert['severity'];
-          setPatientAlerts((prev) => [{
-            id: String(row.id),
-            patientId: String(row.patient_id),
-            patientName: patient?.name ?? '',
-            message: row.reason,
-            severity: sev,
-            timestamp: new Date(row.ts),
-            acknowledged: row.acknowledged,
-          }, ...prev]);
-        },
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'alerts', filter: `patient_id=eq.${id}` },
-        (payload) => {
-          const row = payload.new as { id: number; acknowledged: boolean };
-          setPatientAlerts((prev) =>
-            prev.map((a) => (a.id === String(row.id) ? { ...a, acknowledged: row.acknowledged } : a)),
-          );
-        },
-      )
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [id, patient?.name]);
+    const timer = setInterval(() => {
+      apiClient.getAlerts(id).then(setPatientAlerts).catch(() => {});
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [id]);
 
   const handleAcknowledge = useCallback(async (alertId: string) => {
     await apiClient.acknowledgeAlert(alertId);

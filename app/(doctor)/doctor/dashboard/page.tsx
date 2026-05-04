@@ -130,7 +130,7 @@ export default function DoctorDashboardPage() {
         className: 'hidden sm:table-cell',
         render: (patient) => (
           <span className="text-text-muted text-sm">
-            {new Date(patient.lastUpdated).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            {patient.lastUpdated ? new Date(patient.lastUpdated).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}
           </span>
         ),
       },

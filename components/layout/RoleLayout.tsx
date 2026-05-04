@@ -12,7 +12,7 @@ import { useAuthStore } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
 
 interface RoleLayoutProps {
-  allowedRole: 'doctor' | 'patient' | 'admin';
+  allowedRole: 'doctor' | 'patient' | 'admin' | 'h_admin';
   children: React.ReactNode;
 }
 
