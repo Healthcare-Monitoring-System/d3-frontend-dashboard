@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 
-export default function AuthPage() {
+function CallbackHandler() {
     const searchParams = useSearchParams();
     const code = searchParams.get('code');
     const state = searchParams.get('state');
@@ -19,7 +19,6 @@ export default function AuthPage() {
                     credentials: "include",
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ code, state }),
-
                 });
                 if (res.ok) {
                     router.replace('/');
@@ -33,15 +32,25 @@ export default function AuthPage() {
     }, [code, state, router]);
 
     return (
-
-        // Change this to load screen or something else instead of just showing the code in the URL
         <main style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
-            <h1>URL Parameter Tracker</h1>
+            <h1>Processing sign-in…</h1>
             {code ? (
-                <p>Code found: <strong>{code}</strong> (check console)</p>
+                <p>Code found: <strong>{code}</strong></p>
             ) : (
                 <p>No code found in the URL query.</p>
             )}
         </main>
+    );
+}
+
+export default function AuthPage() {
+    return (
+        <Suspense fallback={
+            <main style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
+                <h1>Processing…</h1>
+            </main>
+        }>
+            <CallbackHandler />
+        </Suspense>
     );
 }
