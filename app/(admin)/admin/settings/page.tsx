@@ -42,16 +42,19 @@ export default function AdminSettingsPage() {
     if (!user) return;
     setIsProfileSaving(true);
     try {
+      // Only send avatarUrl to backend if it's a real URL (not a local data: URL)
+      const avatarUrl = avatar && !avatar.startsWith('data:') ? avatar : null;
       await updateProfile(user.id, {
-        firstName: adminFirstName,
-        lastName: adminLastName,
-        avatarUrl: avatar ?? null,
+        firstName: adminFirstName.trim() || undefined,
+        lastName:  adminLastName.trim()  || undefined,
+        avatarUrl,
       });
       const fullName = `${adminFirstName} ${adminLastName}`.trim();
       setUser({ ...user, name: fullName, firstName: adminFirstName, lastName: adminLastName, avatar: avatar ?? undefined });
       toast.success('Profile saved', 'Your administrator profile was updated successfully.');
-    } catch {
-      toast.error('Save failed', 'Could not update your profile. Please try again.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      toast.error('Save failed', msg);
     } finally {
       setIsProfileSaving(false);
     }

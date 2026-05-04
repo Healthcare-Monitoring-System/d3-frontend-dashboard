@@ -39,17 +39,20 @@ export default function PatientSettingsPage() {
     if (!user) return;
     setIsSaving(true);
     try {
+      // Only send avatarUrl to backend if it's a real URL (not a local data: URL)
+      const avatarUrl = avatar && !avatar.startsWith('data:') ? avatar : null;
       await updateProfile(user.id, {
-        firstName,
-        lastName,
-        avatarUrl: avatar ?? null,
-        contactNo: contactNo || undefined,
+        firstName: firstName.trim() || undefined,
+        lastName:  lastName.trim()  || undefined,
+        avatarUrl,
+        contactNo: contactNo.trim() || undefined,
       });
       const fullName = `${firstName} ${lastName}`.trim();
       setUser({ ...user, name: fullName, firstName, lastName, contactNo, avatar: avatar ?? undefined });
       toast.success('Settings saved', 'Your patient profile changes were saved successfully.');
-    } catch {
-      toast.error('Save failed', 'Could not update your profile. Please try again.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      toast.error('Save failed', msg);
     } finally {
       setIsSaving(false);
     }
