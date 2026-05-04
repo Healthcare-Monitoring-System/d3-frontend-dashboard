@@ -15,8 +15,11 @@ import { useDoctorStore } from '@/lib/stores/doctorStore';
 import { useDebounce } from '@/hooks/useDebounce';
 import { createUser, deleteUser, updateProfile } from '@/lib/api/backend/profileApi';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { apiFetch } from '@/lib/api/backend/http';
 
 type Tab = 'doctors' | 'patients';
+
+interface OrgOption { id: string; name: string; }
 
 interface EditTarget {
   id: string;
@@ -33,6 +36,11 @@ export default function AdminUsersPage() {
   const [tab, setTab]             = useState<Tab>('doctors');
   const [search, setSearch]       = useState('');
   const debouncedSearch = useDebounce(search);
+  const [orgFilter, setOrgFilter] = useState('');
+  const [orgs, setOrgs]           = useState<OrgOption[]>([]);
+  useEffect(() => {
+    apiFetch<OrgOption[]>('/organizations').then(setOrgs).catch(() => {});
+  }, []);
   const [showCreate, setShowCreate] = useState(false);
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -49,8 +57,8 @@ export default function AdminUsersPage() {
   const baseRows = useMemo(
     () =>
       tab === 'doctors'
-        ? doctors.map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization ?? '', created: d.created ?? '—' }))
-        : patients.map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition, created: (p.lastUpdated ?? '').split('T')[0] })),
+        ? doctors.map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization ?? '', organizationName: d.organizationName ?? '—', created: d.created ?? '—' }))
+        : patients.map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition, organizationName: p.organizationName ?? '—', created: (p.lastUpdated ?? '').split('T')[0] })),
     [tab, patients, doctors]
   );
 
@@ -58,10 +66,11 @@ export default function AdminUsersPage() {
     () =>
       baseRows.filter(
         (r) =>
-          r.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-          r.email.toLowerCase().includes(debouncedSearch.toLowerCase())
+          (r.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+           r.email.toLowerCase().includes(debouncedSearch.toLowerCase())) &&
+          (!orgFilter || r.organizationName === orgFilter),
       ),
-    [baseRows, debouncedSearch]
+    [baseRows, debouncedSearch, orgFilter]
   );
 
   const userColumns = useMemo<Column<(typeof filtered)[number]>[]>(
@@ -90,6 +99,13 @@ export default function AdminUsersPage() {
         sortable: true,
         className: 'hidden md:table-cell',
         render: (user) => <span className="text-text-secondary">{user.extra}</span>,
+      },
+      {
+        key: 'organizationName',
+        header: 'Organization',
+        sortable: true,
+        className: 'hidden lg:table-cell',
+        render: (user) => <span className="text-text-secondary">{user.organizationName}</span>,
       },
       {
         key: 'created',
@@ -211,9 +227,18 @@ export default function AdminUsersPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 }
-                className="h-10 sm:w-64"
+                className="h-10 sm:w-56"
                 fullWidth
               />
+              <select
+                value={orgFilter}
+                onChange={(e) => setOrgFilter(e.target.value)}
+                className="ui-input-base h-10 px-3 text-sm min-w-[140px]"
+                aria-label="Filter by organization"
+              >
+                <option value="">All Orgs</option>
+                {orgs.map((o) => <option key={o.id} value={o.name}>{o.name}</option>)}
+              </select>
               <Button variant="primary" size="sm" className="w-full" onClick={() => setShowCreate(true)}>
                 + Create New
               </Button>

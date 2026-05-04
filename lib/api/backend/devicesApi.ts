@@ -24,14 +24,17 @@ export async function updateDevice(
   });
 }
 
+export async function getDeviceTypes(): Promise<string[]> {
+  return apiFetch<string[]>('/devices/types');
+}
+
 export async function registerDevice(
-  deviceId: string,
   deviceType?: string,
   patientId?: string,
 ): Promise<Device> {
   return apiFetch<Device>('/devices', {
     method: 'POST',
-    body: JSON.stringify({ deviceId, deviceType, patientId }),
+    body: JSON.stringify({ deviceType, patientId }),
   });
 }
 

@@ -13,6 +13,7 @@ export interface Patient {
   contactNumber?: string;
   avatarUrl?: string | null;
   organizationId?: string | null;
+  organizationName?: string | null;
   // Status / clinical
   condition: string;
   status: 'critical' | 'warning' | 'normal';

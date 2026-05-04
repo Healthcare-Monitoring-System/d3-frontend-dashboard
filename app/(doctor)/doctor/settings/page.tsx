@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card, CardFooter, CardHeader } from '@/components/ui/Card';
@@ -27,6 +27,16 @@ export default function DoctorSettingsPage() {
   const [email] = useState(user?.email ?? '');
   const [contactNo, setContactNo] = useState(user?.contactNo ?? '');
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
+
+  // Sync state when Zustand rehydrates from localStorage after page refresh
+  useEffect(() => {
+    if (!user) return;
+    setName(user.name ?? '');
+    setFirstName(user.firstName ?? user.name?.split(' ')[0] ?? '');
+    setLastName(user.lastName ?? user.name?.split(' ').slice(1).join(' ') ?? '');
+    setContactNo(user.contactNo ?? '');
+    setAvatar(user.avatar);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isSaving, setIsSaving] = useState(false);
 
   // Age computed from birthDay (read-only display)

@@ -15,6 +15,7 @@ export interface Doctor {
   gender?: 'male' | 'female' | null;
   contactNo?: string | null;
   organizationId?: string | null;
+  organizationName?: string | null;
   isOnline?: boolean;
   // Backward-compat alias used by existing components
   display_name?: string;

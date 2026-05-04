@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card, CardFooter, CardHeader } from '@/components/ui/Card';
@@ -30,6 +30,14 @@ export default function AdminSettingsPage() {
   const [adminLastName, setAdminLastName] = useState(user?.lastName ?? user?.name?.split(' ').slice(1).join(' ') ?? '');
   const [adminEmail] = useState(user?.email ?? '');
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
+
+  // Sync state when Zustand rehydrates from localStorage after page refresh
+  useEffect(() => {
+    if (!user) return;
+    setAdminFirstName(user.firstName ?? user.name?.split(' ')[0] ?? '');
+    setAdminLastName(user.lastName ?? user.name?.split(' ').slice(1).join(' ') ?? '');
+    setAvatar(user.avatar);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isProfileSaving, setIsProfileSaving] = useState(false);
 
   const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
