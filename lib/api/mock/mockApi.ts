@@ -15,12 +15,19 @@ const DEMO_PASSWORDS: Record<string, string> = {
   'doctor@test.com':  'password',
   'patient@test.com': 'password',
   'admin@test.com':   'password',
+  'hospitaladmin@demo.com': 'password123',
 };
 
-const DEMO_PROFILES: Record<string, Pick<User, 'name' | 'role' | 'domainId'>> = {
+const DEMO_PROFILES: Record<string, Pick<User, 'name' | 'role' | 'domainId' | 'hospitalId' | 'hospitalName'>> = {
   'doctor@test.com':  { name: 'Dr. Sarah Johnson', role: 'doctor', domainId: '1' },
   'patient@test.com': { name: 'John Doe', role: 'patient', domainId: '1' },
   'admin@test.com':   { name: 'Admin User', role: 'admin' },
+  'hospitaladmin@demo.com': {
+    name: 'Demo Hospital Admin',
+    role: 'hospital_admin',
+    hospitalId: '1',
+    hospitalName: 'Demo General Hospital',
+  },
 };
 
 export interface LoginResponse {
@@ -67,6 +74,8 @@ async function fetchUserProfile(email: string): Promise<{
   role: User['role'];
   avatarUrl?: string;
   domainId?: string;
+  hospitalId?: string;
+  hospitalName?: string;
 } | null> {
   if (process.env.VITEST) return null;
 
@@ -105,13 +114,34 @@ async function fetchUserProfile(email: string): Promise<{
     if (pt) domainId = String((pt as { id: number }).id);
   }
 
+  const demoFallback = DEMO_PROFILES[email];
+
   return {
     id:        String(row.id),
     name:      row.display_name,
     role,
     avatarUrl: row.avatar_url ?? undefined,
     domainId,
+    hospitalId: role === 'hospital_admin' ? demoFallback?.hospitalId : undefined,
+    hospitalName: role === 'hospital_admin' ? demoFallback?.hospitalName : undefined,
   };
+}
+
+async function ensureDemoUserInSupabase(email: string) {
+  if (process.env.VITEST) return;
+  const profile = DEMO_PROFILES[email];
+  if (!profile) return;
+
+  await supabase
+    .from('users')
+    .upsert(
+      {
+        email,
+        display_name: profile.name,
+        role: profile.role,
+      },
+      { onConflict: 'email' }
+    );
 }
 
 export const mockLogin = async (
@@ -126,6 +156,8 @@ export const mockLogin = async (
     throw new Error('Invalid email or password.');
   }
 
+  await ensureDemoUserInSupabase(normalised).catch(() => null);
+
   const profile = await fetchUserProfile(normalised).catch(() => null);
   const demoProfile = DEMO_PROFILES[normalised];
 
@@ -137,6 +169,8 @@ export const mockLogin = async (
         role:     profile.role,
         avatar:   profile.avatarUrl,
         domainId: profile.domainId,
+        hospitalId: profile.hospitalId,
+        hospitalName: profile.hospitalName,
       }
     : {
         id: normalised,
@@ -144,6 +178,8 @@ export const mockLogin = async (
         email: normalised,
         role: demoProfile?.role ?? 'patient',
         domainId: demoProfile?.domainId,
+        hospitalId: demoProfile?.hospitalId,
+        hospitalName: demoProfile?.hospitalName,
       };
 
   const token = `mock-jwt-${user.role}-${Date.now()}`;

@@ -5,8 +5,10 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'doctor' | 'patient' | 'admin';
+  role: 'doctor' | 'patient' | 'admin' | 'hospital_admin';
   avatar?: string;
+  hospitalId?: string;
+  hospitalName?: string;
   /** The row ID from the domain table (doctors.id or patients.id).
    *  Used to scope data queries to only the logged-in user's records. */
   domainId?: string;

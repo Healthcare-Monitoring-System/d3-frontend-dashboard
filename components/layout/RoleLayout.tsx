@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * RoleLayout — client guard wrapper.
@@ -6,13 +6,13 @@
  * Redirects to /login if not authenticated, or to own dashboard if wrong role.
  */
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuthStore } from '@/lib/stores/authStore';
-import { ROLE_HOME } from '@/lib/utils/constants';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/lib/stores/authStore";
+import { ROLE_HOME } from "@/lib/utils/constants";
 
 interface RoleLayoutProps {
-  allowedRole: 'doctor' | 'patient' | 'admin';
+  allowedRole: "doctor" | "patient" | "admin" | "hospital_admin";
   children: React.ReactNode;
 }
 
@@ -29,11 +29,11 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
   useEffect(() => {
     if (!mounted) return;
     if (!isAuthenticated || !user) {
-      router.replace('/login');
+      router.replace("/login");
       return;
     }
     if (user.role !== allowedRole) {
-      router.replace(ROLE_HOME[user.role] ?? '/login');
+      router.replace(ROLE_HOME[user.role] ?? "/login");
     }
   }, [mounted, isAuthenticated, user, allowedRole, router]);
 
