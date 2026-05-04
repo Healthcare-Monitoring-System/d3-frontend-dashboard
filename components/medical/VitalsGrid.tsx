@@ -17,6 +17,9 @@ export interface VitalData {
   temperature: number | null;
   motion_data: string | null;
   timestamp: string;
+  // Extended from InfluxDB
+  isFalling?: boolean;
+  isMoving?: boolean;
 }
 
 export interface VitalsGridProps {
@@ -30,22 +33,29 @@ const getStatus = (type: 'pulse_rate' | 'spo2' | 'temperature', value: number | 
   return getVitalStatus(type, value);
 };
 
-// Parse motion_data JSON string into a readable label
-const parseMotionData = (motion: string | null): string => {
+// Parse motion state from is_falling/is_moving booleans (InfluxDB) or from
+// the synthetic motion_data acc object (fallback for legacy/D1 data).
+const parseMotionData = (
+  motion: string | null,
+  isFalling?: boolean,
+  isMoving?: boolean,
+): string => {
+  if (isFalling) return 'Falling!';
+  if (isMoving)  return 'Active';
   if (!motion) return 'Still';
   try {
     const parsed = typeof motion === 'string' ? JSON.parse(motion) : motion;
     const acc = parsed?.acc;
-    if (!acc) return 'Active';
-    // Calculate acceleration magnitude (excluding gravity on z-axis)
+    if (!acc) return 'Still';
     const x = Math.abs(acc.x ?? 0);
     const y = Math.abs(acc.y ?? 0);
     const magnitude = Math.sqrt(x * x + y * y);
+    if (magnitude > 1.5) return 'Falling!';
     if (magnitude > 0.5) return 'Active';
     if (magnitude > 0.15) return 'Moving';
     return 'Still';
   } catch {
-    return 'Active';
+    return 'Still';
   }
 };
 
@@ -86,9 +96,9 @@ export const VitalsGrid: React.FC<VitalsGridProps> = React.memo(({ vitals, class
     },
     {
       label: 'Motion',
-      value: parseMotionData(vitals.motion_data),
+      value: parseMotionData(vitals.motion_data, vitals.isFalling, vitals.isMoving),
       unit: '',
-      status: 'normal',
+      status: vitals.isFalling ? 'critical' : vitals.isMoving ? 'warning' : ('normal' as 'normal' | 'warning' | 'critical'),
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />

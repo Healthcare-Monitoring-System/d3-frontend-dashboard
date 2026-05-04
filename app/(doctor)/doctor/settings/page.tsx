@@ -22,9 +22,17 @@ export default function DoctorSettingsPage() {
   const toast = useToast();
 
   const [name, setName] = useState(user?.name ?? '');
-  const [email, setEmail] = useState(user?.email ?? '');
+  const [firstName, setFirstName] = useState(user?.firstName ?? user?.name?.split(' ')[0] ?? '');
+  const [lastName, setLastName] = useState(user?.lastName ?? user?.name?.split(' ').slice(1).join(' ') ?? '');
+  const [email] = useState(user?.email ?? '');
+  const [contactNo, setContactNo] = useState(user?.contactNo ?? '');
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Age computed from birthDay (read-only display)
+  const age = user?.birthDay
+    ? Math.floor((Date.now() - new Date(user.birthDay).getTime()) / (365.25 * 24 * 60 * 60 * 1000))
+    : undefined;
 
   const [criticalAlerts, setCriticalAlerts] = useState(true);
   const [warningAlerts, setWarningAlerts] = useState(true);
@@ -36,11 +44,13 @@ export default function DoctorSettingsPage() {
     setIsSaving(true);
     try {
       await updateProfile(user.id, {
-        firstName: name.split(' ')[0],
-        lastName: name.split(' ').slice(1).join(' ') || undefined,
+        firstName,
+        lastName,
         avatarUrl: avatar ?? null,
+        contactNo: contactNo || undefined,
       });
-      setUser({ ...user, name, avatar: avatar ?? undefined });
+      const fullName = `${firstName} ${lastName}`.trim();
+      setUser({ ...user, name: fullName, firstName, lastName, contactNo, avatar: avatar ?? undefined });
       toast.success('Settings saved', 'Your doctor settings were updated successfully.');
     } catch {
       toast.error('Save failed', 'Could not update your profile. Please try again.');
@@ -68,23 +78,49 @@ export default function DoctorSettingsPage() {
               <div className="border-t border-card-border" />
               <div className="grid gap-4 md:grid-cols-2">
                 <Input
-                  id="doc-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  label="Full Name"
-                  helperText="Used in patient assignment and report attribution."
+                  id="doc-firstName"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  label="First Name"
+                  fullWidth
+                />
+                <Input
+                  id="doc-lastName"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  label="Last Name"
                   fullWidth
                 />
                 <Input
                   id="doc-email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   label="Email Address"
-                  helperText="Daily digests and account recovery messages go here."
+                  helperText="Contact your administrator to change your email."
                   fullWidth
+                  disabled
+                  readOnly
                 />
+                {age !== undefined && (
+                  <Input
+                    id="doc-age"
+                    value={`${age} years`}
+                    label="Age"
+                    fullWidth
+                    disabled
+                    readOnly
+                  />
+                )}
               </div>
+              <Input
+                id="doc-contactNo"
+                type="tel"
+                value={contactNo}
+                onChange={(e) => setContactNo(e.target.value)}
+                label="Contact Number"
+                helperText="Your care team uses this for follow-up."
+                fullWidth
+              />
               <CardFooter className="flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                 <div className="text-sm text-text-muted">
                   Changes update only your displayed profile information.

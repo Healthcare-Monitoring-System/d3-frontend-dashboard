@@ -41,11 +41,15 @@ interface BackendLoginResponse {
   user: {
     id: string;
     name: string;
+    firstName?: string;
+    lastName?: string;
     email: string;
     role: User['role'];
     avatar?: string;
     domainId?: string;
     organizationId?: string;
+    contactNo?: string | null;
+    birthDay?: string | null;
   };
   token: string;
 }

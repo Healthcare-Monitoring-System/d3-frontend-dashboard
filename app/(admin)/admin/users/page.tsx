@@ -13,6 +13,8 @@ import { useToast } from '@/components/notifications/ToastProvider';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useDoctorStore } from '@/lib/stores/doctorStore';
 import { useDebounce } from '@/hooks/useDebounce';
+import { createUser, deleteUser, updateProfile } from '@/lib/api/backend/profileApi';
+import { useAuthStore } from '@/lib/stores/authStore';
 
 type Tab = 'doctors' | 'patients';
 
@@ -34,6 +36,9 @@ export default function AdminUsersPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+
+  const { user: authUser } = useAuthStore();
+  const [isSaving, setIsSaving] = useState(false);
 
   // New-user form state
   const [newName,  setNewName]  = useState('');
@@ -118,32 +123,62 @@ export default function AdminUsersPage() {
     [tab]
   );
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
+    if (!newName || !newEmail) return;
+    setIsSaving(true);
     try {
+      const parts = newName.trim().split(' ');
+      await createUser({
+        firstName: parts[0] ?? newName,
+        lastName: parts.slice(1).join(' ') || '-',
+        email: newEmail,
+        role: newRole,
+        condition: newRole === 'patient' ? newExtra : undefined,
+        specialization: newRole === 'doctor' ? newExtra : undefined,
+        organizationId: authUser?.organizationId,
+      });
       setShowCreate(false);
       setNewName(''); setNewEmail(''); setNewExtra('');
-      toast.success('User created', `${newName || 'New user'} was created successfully.`);
-    } catch {
-      toast.error('User creation failed', 'The user could not be created. Try again.');
+      if (newRole === 'doctor') fetchDoctors(); else fetchPatients();
+      toast.success('User created', `${newName} was created successfully.`);
+    } catch (err) {
+      toast.error('User creation failed', (err as Error).message || 'Try again.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const handleEdit = () => {
+  const handleEdit = async () => {
+    if (!editTarget) return;
+    setIsSaving(true);
     try {
-      const editedName = editTarget?.name ?? 'User';
+      const parts = editTarget.name.trim().split(' ');
+      await updateProfile(editTarget.id, {
+        firstName: parts[0] ?? editTarget.name,
+        lastName: parts.slice(1).join(' ') || '-',
+      });
       setEditTarget(null);
-      toast.success('User updated', `${editedName} was updated successfully.`);
-    } catch {
-      toast.error('Update failed', 'The user changes could not be saved. Try again.');
+      if (tab === 'doctors') fetchDoctors(); else fetchPatients();
+      toast.success('User updated', `${editTarget.name} was updated successfully.`);
+    } catch (err) {
+      toast.error('Update failed', (err as Error).message || 'Try again.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
+    if (!deleteConfirm) return;
+    setIsSaving(true);
     try {
+      await deleteUser(deleteConfirm);
       setDeleteConfirm(null);
+      if (tab === 'doctors') fetchDoctors(); else fetchPatients();
       toast.success('User removed', 'The selected user was removed successfully.');
-    } catch {
-      toast.error('Delete failed', 'The user could not be removed. Try again.');
+    } catch (err) {
+      toast.error('Delete failed', (err as Error).message || 'Try again.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -225,7 +260,7 @@ export default function AdminUsersPage() {
               />
               <div className="flex justify-end gap-3 border-t border-card-border pt-4">
                 <Button variant="secondary" onClick={() => setShowCreate(false)}>Cancel</Button>
-                <Button variant="primary" disabled={!newName || !newEmail} onClick={handleCreate}>Create User</Button>
+                <Button variant="primary" disabled={!newName || !newEmail} isLoading={isSaving} onClick={handleCreate}>Create User</Button>
               </div>
             </div>
           </Modal>
@@ -241,7 +276,7 @@ export default function AdminUsersPage() {
                 <Input id="eu-extra" type="text" defaultValue={editTarget.extra} onChange={(e) => setEditTarget({ ...editTarget, extra: e.target.value })} label={tab === 'doctors' ? 'Specialization' : 'Condition'} helperText={tab === 'doctors' ? 'Used on assignment and patient detail screens.' : 'Used on patient overview and reporting surfaces.'} fullWidth />
                 <div className="flex justify-end gap-3 border-t border-card-border pt-4">
                   <Button variant="secondary" onClick={() => setEditTarget(null)}>Cancel</Button>
-                  <Button variant="primary" onClick={handleEdit}>Save Changes</Button>
+                  <Button variant="primary" isLoading={isSaving} onClick={handleEdit}>Save Changes</Button>
                 </div>
               </div>
             )}
@@ -252,7 +287,7 @@ export default function AdminUsersPage() {
             <p className="text-text-muted mb-5">Are you sure you want to delete this user? This action cannot be undone.</p>
             <div className="flex justify-end gap-3">
               <Button variant="secondary" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
-              <Button variant="danger" onClick={handleDelete}>Delete</Button>
+              <Button variant="danger" isLoading={isSaving} onClick={handleDelete}>Delete</Button>
             </div>
           </Modal>
         </div>

@@ -26,8 +26,9 @@ export default function AdminSettingsPage() {
   const { user, setUser } = useAuthStore();
   const toast = useToast();
 
-  const [adminName, setAdminName] = useState(user?.name ?? '');
-  const [adminEmail, setAdminEmail] = useState(user?.email ?? '');
+  const [adminFirstName, setAdminFirstName] = useState(user?.firstName ?? user?.name?.split(' ')[0] ?? '');
+  const [adminLastName, setAdminLastName] = useState(user?.lastName ?? user?.name?.split(' ').slice(1).join(' ') ?? '');
+  const [adminEmail] = useState(user?.email ?? '');
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
   const [isProfileSaving, setIsProfileSaving] = useState(false);
 
@@ -42,11 +43,12 @@ export default function AdminSettingsPage() {
     setIsProfileSaving(true);
     try {
       await updateProfile(user.id, {
-        firstName: adminName.split(' ')[0],
-        lastName: adminName.split(' ').slice(1).join(' ') || undefined,
+        firstName: adminFirstName,
+        lastName: adminLastName,
         avatarUrl: avatar ?? null,
       });
-      setUser({ ...user, name: adminName, avatar: avatar ?? undefined });
+      const fullName = `${adminFirstName} ${adminLastName}`.trim();
+      setUser({ ...user, name: fullName, firstName: adminFirstName, lastName: adminLastName, avatar: avatar ?? undefined });
       toast.success('Profile saved', 'Your administrator profile was updated successfully.');
     } catch {
       toast.error('Save failed', 'Could not update your profile. Please try again.');
@@ -80,27 +82,35 @@ export default function AdminSettingsPage() {
             <form onSubmit={handleProfileSave} className="space-y-5">
               <AvatarUpload
                 value={avatar}
-                name={adminName || user?.name || 'Ad'}
+                name={`${adminFirstName} ${adminLastName}`.trim() || user?.name || 'Ad'}
                 onChange={setAvatar}
               />
               <div className="border-t border-card-border" />
               <div className="grid gap-4 md:grid-cols-2">
                 <Input
-                  id="admin-name"
-                  value={adminName}
-                  onChange={(e) => setAdminName(e.target.value)}
-                  label="Full Name"
+                  id="admin-firstName"
+                  value={adminFirstName}
+                  onChange={(e) => setAdminFirstName(e.target.value)}
+                  label="First Name"
                   helperText="Shown in audit logs and system reports."
+                  fullWidth
+                />
+                <Input
+                  id="admin-lastName"
+                  value={adminLastName}
+                  onChange={(e) => setAdminLastName(e.target.value)}
+                  label="Last Name"
                   fullWidth
                 />
                 <Input
                   id="admin-email"
                   type="email"
                   value={adminEmail}
-                  onChange={(e) => setAdminEmail(e.target.value)}
                   label="Email Address"
-                  helperText="Used for system alerts and account recovery."
+                  helperText="Contact your system administrator to change email."
                   fullWidth
+                  disabled
+                  readOnly
                 />
               </div>
               <CardFooter className="flex justify-end">

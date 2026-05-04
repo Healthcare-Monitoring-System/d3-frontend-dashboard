@@ -4,6 +4,8 @@ import { persist } from 'zustand/middleware';
 export interface User {
   id: string;
   name: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   role: 'doctor' | 'patient' | 'admin' | 'h_admin';
   avatar?: string;
@@ -15,6 +17,8 @@ export interface User {
   condition?: string; // For patients
   username?: string;
   age?: number;
+  contactNo?: string | null;
+  birthDay?: string | null;
 }
 
 interface AuthState {

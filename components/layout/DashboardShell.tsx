@@ -26,7 +26,15 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleLogout = async () => {
+    const email = useAuthStore.getState().user?.email;
     await mockLogout();
+    if (email) {
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      }).catch(() => {});
+    }
     useAuthStore.getState().logout();
     window.location.href = '/login';
   };

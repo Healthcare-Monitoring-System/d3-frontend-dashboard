@@ -28,7 +28,7 @@ import { getDoctors } from '@/lib/api/backend/doctorsApi';
 
 export const apiClient = {
   // Patients
-  getPatients: (): Promise<Patient[]> => getPatients(),
+  getPatients: (doctorId?: string): Promise<Patient[]> => getPatients(doctorId),
   getPatient:  (id: string): Promise<Patient | null> => getPatient(id),
 
   // Vitals — history by patientId (backend resolves active device)

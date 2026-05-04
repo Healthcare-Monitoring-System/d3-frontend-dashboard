@@ -19,6 +19,15 @@ export interface D1VitalData {
       z: number;
     };
   };
+  // Extended fields from InfluxDB / backend
+  isFalling?: boolean;
+  isMoving?: boolean;
+  deviceId?: string;
+  hrStatus?: string | null;
+  spo2Status?: string | null;
+  tempStatus?: string | null;
+  overallStatus?: string | null;
+  riskScore?: number | null;
 }
 
 /**

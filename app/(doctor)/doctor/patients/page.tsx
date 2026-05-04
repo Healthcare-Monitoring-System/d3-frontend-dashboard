@@ -19,16 +19,10 @@ type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
 
 export default function DoctorPatientsPage() {
   const router = useRouter();
-  const { patients: allPatients, fetchPatients } = usePatientStore();
+  const { patients, fetchPatients } = usePatientStore();
   const { user } = useAuthStore();
   const alerts = useAlertStore((s) => s.alerts);
-  useEffect(() => { fetchPatients(); }, [fetchPatients]);
-
-  // Only show patients assigned to this doctor
-  const patients = useMemo(
-    () => user?.domainId ? allPatients.filter((p) => p.assignedDoctor === user.domainId) : allPatients,
-    [allPatients, user?.domainId]
-  );
+  useEffect(() => { fetchPatients(user?.domainId ?? undefined); }, [fetchPatients, user?.domainId]);
 
   /** Unacknowledged alert count per patient id */
   const alertsByPatient = useMemo(() => {

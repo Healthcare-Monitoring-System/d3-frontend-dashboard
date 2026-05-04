@@ -20,13 +20,19 @@ export default function PatientSettingsPage() {
   const { theme, setTheme } = useThemeStore();
   const toast = useToast();
 
-  const [name, setName] = useState(user?.name ?? '');
-  const [email, setEmail] = useState(user?.email ?? '');
-  const [phone, setPhone] = useState('+1 234 567 8900');
+  const [firstName, setFirstName] = useState(user?.firstName ?? user?.name?.split(' ')[0] ?? '');
+  const [lastName, setLastName] = useState(user?.lastName ?? user?.name?.split(' ').slice(1).join(' ') ?? '');
+  const [email] = useState(user?.email ?? '');
+  const [contactNo, setContactNo] = useState(user?.contactNo ?? '');
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
   const { soundEnabled: soundAlerts, alertVolume: volume, setSoundEnabled: setSoundAlerts, setAlertVolume: setVolume } = useSettingsStore();
   const [emailNotifs, setEmailNotifs] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Age computed from birthDay (read-only display)
+  const age = user?.birthDay
+    ? Math.floor((Date.now() - new Date(user.birthDay).getTime()) / (365.25 * 24 * 60 * 60 * 1000))
+    : undefined;
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,11 +40,13 @@ export default function PatientSettingsPage() {
     setIsSaving(true);
     try {
       await updateProfile(user.id, {
-        firstName: name.split(' ')[0],
-        lastName: name.split(' ').slice(1).join(' ') || undefined,
+        firstName,
+        lastName,
         avatarUrl: avatar ?? null,
+        contactNo: contactNo || undefined,
       });
-      setUser({ ...user, name, avatar: avatar ?? undefined });
+      const fullName = `${firstName} ${lastName}`.trim();
+      setUser({ ...user, name: fullName, firstName, lastName, contactNo, avatar: avatar ?? undefined });
       toast.success('Settings saved', 'Your patient profile changes were saved successfully.');
     } catch {
       toast.error('Save failed', 'Could not update your profile. Please try again.');
@@ -60,34 +68,51 @@ export default function PatientSettingsPage() {
             <form onSubmit={handleSave} className="space-y-5">
               <AvatarUpload
                 value={avatar}
-                name={name || user?.name || ''}
+                name={`${firstName} ${lastName}`.trim() || user?.name || ''}
                 onChange={setAvatar}
               />
               <div className="border-t border-card-border" />
               <div className="grid gap-4 md:grid-cols-2">
                 <Input
-                  id="settings-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  label="Full Name"
-                  helperText="This name appears on your patient profile."
+                  id="settings-firstName"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  label="First Name"
+                  fullWidth
+                />
+                <Input
+                  id="settings-lastName"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  label="Last Name"
                   fullWidth
                 />
                 <Input
                   id="settings-email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   label="Email Address"
-                  helperText="Used for account notices and daily summaries."
+                  helperText="Contact your administrator to change your email."
                   fullWidth
+                  disabled
+                  readOnly
                 />
+                {age !== undefined && (
+                  <Input
+                    id="settings-age"
+                    value={`${age} years`}
+                    label="Age"
+                    fullWidth
+                    disabled
+                    readOnly
+                  />
+                )}
               </div>
               <Input
-                id="settings-phone"
+                id="settings-contactNo"
                 type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                value={contactNo}
+                onChange={(e) => setContactNo(e.target.value)}
                 label="Contact Number"
                 helperText="Your care team can use this for follow-up when needed."
                 fullWidth

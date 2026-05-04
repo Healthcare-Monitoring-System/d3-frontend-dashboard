@@ -72,16 +72,13 @@ const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number
 };
 
 export default function DoctorDashboardPage() {
-  const { patients: allPatients, fetchPatients } = usePatientStore();
-  useEffect(() => { fetchPatients(); }, [fetchPatients]);
-
+  const { fetchPatients, patients } = usePatientStore();
   const { user } = useAuthStore();
 
-  // Only show patients assigned to this doctor
-  const patients = useMemo(
-    () => user?.domainId ? allPatients.filter((p) => p.assignedDoctor === user.domainId) : allPatients,
-    [allPatients, user?.domainId]
-  );
+  // Fetch only patients assigned to this doctor via care_team (backend filters by doctorId)
+  useEffect(() => {
+    fetchPatients(user?.domainId ?? undefined);
+  }, [fetchPatients, user?.domainId]);
 
   const critical = useMemo(() => patients.filter((p) => p.status === 'critical'), [patients]);
   const warning  = useMemo(() => patients.filter((p) => p.status === 'warning'),  [patients]);
