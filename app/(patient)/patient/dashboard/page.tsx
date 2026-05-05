@@ -6,7 +6,6 @@ import { useState, useEffect, useMemo } from 'react';
 const EMPTY_VITALS: never[] = [];
 import Link from 'next/link';
 import { DashboardShell } from '@/components/layout/DashboardShell';
-import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { VitalsGrid } from '@/components/medical/VitalsGrid';
@@ -81,26 +80,26 @@ export default function PatientDashboardPage() {
 
   if (patientsLoading && patients.length === 0) {
     return (
-      <RoleLayout allowedRole="patient">
+      <>
         <DashboardShell title="My Dashboard">
           <div className="space-y-4">
             <Skeleton className="h-32 w-full rounded-2xl" />
             <Skeleton className="h-48 w-full rounded-2xl" />
           </div>
         </DashboardShell>
-      </RoleLayout>
+      </>
     );
   }
 
   if (!patient) {
     return (
-      <RoleLayout allowedRole="patient">
+      <>
         <DashboardShell title="My Dashboard">
           <div className="text-center py-20 text-text-muted">
             Patient record not found. Please contact support.
           </div>
         </DashboardShell>
-      </RoleLayout>
+      </>
     );
   }
 
@@ -110,7 +109,7 @@ export default function PatientDashboardPage() {
   const latestTemperature = tempSparkData[tempSparkData.length - 1] ?? 0;
 
   return (
-    <RoleLayout allowedRole="patient">
+    <>
       <DashboardShell title="My Dashboard">
         <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section aria-labelledby="patient-overview-title" className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
@@ -308,6 +307,6 @@ export default function PatientDashboardPage() {
           </div>
         </div>
       </DashboardShell>
-    </RoleLayout>
+    </>
   );
 }

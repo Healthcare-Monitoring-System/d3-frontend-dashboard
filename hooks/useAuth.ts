@@ -8,6 +8,7 @@
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { ROLE_HOME } from '@/lib/utils/constants';
 
 function clearClientAuthCookies() {
   document.cookie = 'auth-token=; path=/; max-age=0';
