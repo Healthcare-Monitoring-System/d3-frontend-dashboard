@@ -33,6 +33,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="ui-auth-shell">
+      <div>This div does noting</div>
       <Card className="ui-auth-card" padding="lg">
         <div className="ui-auth-header">
           <div className="ui-auth-badge">
