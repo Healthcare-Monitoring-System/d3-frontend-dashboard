@@ -295,7 +295,7 @@ export default function DoctorReportsPage() {
           patient: selectedPatientObj.name,
           type: `${sections} Report`,
           date: new Date().toISOString().slice(0, 10),
-          size: `${data.vitals.length} readings`,
+          size: `${data.totalReadings} readings`,
         },
         ...prev,
       ]);

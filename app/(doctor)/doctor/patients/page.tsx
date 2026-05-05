@@ -22,6 +22,7 @@ export default function DoctorPatientsPage() {
   const { patients, fetchPatients } = usePatientStore();
   const { user } = useAuthStore();
   const alerts = useAlertStore((s) => s.alerts);
+
   useEffect(() => { fetchPatients(user?.domainId ?? undefined); }, [fetchPatients, user?.domainId]);
 
   /** Unacknowledged alert count per patient id */

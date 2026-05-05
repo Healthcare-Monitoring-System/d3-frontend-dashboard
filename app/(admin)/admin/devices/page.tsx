@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
@@ -57,8 +57,11 @@ export default function AdminDevicesPage() {
     [debouncedSearch, statusFilter, typeFilter, allDevices]
   );
 
-  const getPatientName = (patientId?: string) =>
-    patientId ? patients.find((p) => p.id === patientId)?.name ?? patientId : '—';
+  const getPatientName = useCallback(
+    (patientId?: string) =>
+      patientId ? patients.find((p) => p.id === patientId)?.name ?? patientId : '—',
+    [patients]
+  );
 
   const uniqueTypes = Array.from(new Set(allDevices.map((d) => d.type)));
 
@@ -176,7 +179,7 @@ export default function AdminDevicesPage() {
         ),
       },
     ],
-    []
+    [getPatientName]
   );
 
   return (

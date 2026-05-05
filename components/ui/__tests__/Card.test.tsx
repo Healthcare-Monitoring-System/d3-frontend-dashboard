@@ -10,13 +10,14 @@ describe('Card', () => {
 
   it('applies default variant classes', () => {
     const { container } = render(<Card>Test</Card>);
-    expect(container.firstChild).toHaveClass('rounded-2xl');
+    expect(container.firstChild).toHaveClass('rounded-xl');
   });
 
   it('applies bordered variant', () => {
     const { container } = render(<Card variant="bordered">Test</Card>);
     const el = container.firstChild as HTMLElement;
-    expect(el.className).toContain('border-2');
+    expect(el).toHaveClass('bg-surface');
+    expect(el).toHaveClass('border');
   });
 
   it('applies padding sizes', () => {

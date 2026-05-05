@@ -183,8 +183,9 @@ function LoginForm() {
               aria-selected={mode === 'signin'}
               onClick={() => { setError(''); router.replace('/login?tab=signin'); }}
               className={`ui-auth-tab ${mode === 'signin' ? 'ui-auth-tab-active' : ''}`}
-              style={{ 
-              color: mode !== 'signin' ? 'var(--color-login-button-inactive)' : undefined }}
+              style={{
+                color: mode !== 'signin' ? 'var(--color-login-button-inactive)' : undefined
+              }}
             >
               Sign In
             </button>
@@ -194,8 +195,9 @@ function LoginForm() {
               aria-selected={mode === 'signup'}
               onClick={() => { setSuError(''); router.replace('/login?tab=signup'); }}
               className={`ui-auth-tab ${mode === 'signup' ? 'ui-auth-tab-active' : ''}`}
-              style={{ 
-              color: mode !== 'signup' ? 'var(--color-login-button-inactive)' : undefined }}
+              style={{
+                color: mode !== 'signup' ? 'var(--color-login-button-inactive)' : undefined
+              }}
             >
               Sign Up
             </button>
@@ -385,6 +387,39 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+
+  // logout logic
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
+        method: 'GET',
+        credentials: "include",
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (res.ok) {
+        const ct = res.headers.get('content-type') || '';
+        if (ct.includes('application/json')) {
+          const data = await res.json();
+          const redirectUrl = data?.url;
+          if (redirectUrl) {
+            // navigate the browser to Keycloak logout (may be external)
+            window.location.href = redirectUrl;
+            return;
+          }
+        }
+        router.replace('/');
+      } else {
+        console.error('Authentication failed:', await res.text());
+      }
+
+    } catch (err) {
+      console.error('Error during authentication:', err);
+    }
+  };
+
   return (
     <Suspense
       fallback={
@@ -394,6 +429,18 @@ export default function LoginPage() {
       }
     >
       <LoginForm />
+
+      {/* just for testing  */}
+      <div>
+        <a href={`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`} className="btn p-2">
+          Sign in with Keycloak backend
+        </a>
+
+        <button onClick={handleLogout} className="btn">
+          Logout (backend)
+        </button>
+
+      </div>
     </Suspense>
   );
 }

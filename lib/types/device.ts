@@ -4,6 +4,7 @@ export interface Device {
   name: string;
   status: 'connected' | 'disconnected' | 'error';
   batteryLevel?: number; // 0-100
+  signalStrength?: number; // 0-100
   lastSync?: string;
   assignedPatient?: string;
   firmware?: string;

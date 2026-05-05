@@ -43,11 +43,11 @@ describe('vitalStore', () => {
     expect(history[1].pulse_rate).toBe(80);
   });
 
-  it('caps history at 100 entries', () => {
-    for (let i = 0; i < 110; i++) {
+  it('caps history at 300 entries', () => {
+    for (let i = 0; i < 310; i++) {
       useVitalStore.getState().updateVital(makeVital('P001', 60 + i));
     }
-    expect(useVitalStore.getState().history['P001']).toHaveLength(100);
+    expect(useVitalStore.getState().history['P001']).toHaveLength(300);
   });
 
   it('clearHistory empties a patient history', () => {

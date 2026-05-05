@@ -16,7 +16,15 @@ import { useAlertStore } from '@/lib/stores/alertStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
 
-const RECENT_REPORTS: never[] = [];
+type RecentReport = {
+  patient: string;
+  patientCode: string;
+  type: string;
+  date: string;
+  size: string;
+};
+
+const RECENT_REPORTS: RecentReport[] = [];
 
 const STATUS_COLORS = {
   stable: 'var(--color-status-online)',
