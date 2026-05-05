@@ -1,6 +1,62 @@
 # D3 Frontend Dashboard Deployment
 
 ## Quick Deploy Instructions
+## ✅ Deployment Verification Commands
+
+### From Server (ssh root@139.59.66.194)
+
+**1. Check Pod Status**
+```bash
+kubectl get pods -n d2 -l app=d3-frontend
+# Expected: NAME STATUS READY should show "1/1 Running"
+```
+
+**2. Check Deployment & Service**
+```bash
+kubectl get deployment d3-frontend -n d2
+kubectl get service d3-frontend -n d2
+# Expected: deployment should show "1/1" ready, service should have ClusterIP assigned
+```
+
+**3. View Pod Logs**
+```bash
+kubectl logs -n d2 -l app=d3-frontend --tail=20
+# Expected: Should show "▲ Next.js [...] ✓ Ready"
+```
+
+**4. Check Pod Conditions**
+```bash
+kubectl describe pod -n d2 -l app=d3-frontend | grep -A 5 "Conditions:"
+# Expected: All conditions should be True
+```
+
+**5. Verify Image**
+```bash
+kubectl get deployment d3-frontend -n d2 -o jsonpath='{.spec.template.spec.containers[0].image}'
+# Expected: ghcr.io/healthcare-monitoring-system/d3-frontend-dashboard:main
+```
+
+**6. Test Connectivity**
+```bash
+kubectl port-forward -n d2 svc/d3-frontend 3000:3000 &
+curl http://localhost:3000
+# Expected: HTML response from Next.js app
+```
+
+**7. Check Service Endpoints**
+```bash
+kubectl get endpoints d3-frontend -n d2
+# Expected: Should list pod IPs on port 3000
+```
+
+**8. Full Resource Overview**
+```bash
+kubectl get all -n d2 | grep d3-frontend
+# Expected: Shows deployment, service, replicaset, pod
+```
+
+---
+
 
 1. **Ensure deploy key is added to the repo:**
    - Add the SSH key to: https://github.com/Healthcare-Monitoring-System/d3-frontend-dashboard/settings/keys
