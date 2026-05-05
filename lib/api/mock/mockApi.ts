@@ -246,7 +246,8 @@ export const mockSignUp = async (payload: SignUpPayload): Promise<LoginResponse>
   return { user, token };
 };
 
-export const mockForgotPassword = async (): Promise<void> => {
+export const mockForgotPassword = async (_email: string): Promise<void> => {
+  void _email;
   await delay(600);
   // Don't reveal whether the email exists (security best practice)
 };
