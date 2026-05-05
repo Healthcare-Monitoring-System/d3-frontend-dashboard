@@ -9,6 +9,7 @@ import React from "react";
 import { Dropdown, DropdownItem } from "@/components/ui/Dropdown";
 import { cn } from "@/lib/utils/cn";
 import { getInitials } from "@/lib/utils/getInitials";
+import Image from "next/image";
 
 export interface UserMenuProps {
   user: {
@@ -123,7 +124,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
       {/* Avatar */}
       <div className="relative">
         {user.avatar ? (
-          <img
+          <Image
             src={user.avatar}
             alt={user.name}
             className="w-10 h-10 rounded-full object-cover border-2 border-sky"

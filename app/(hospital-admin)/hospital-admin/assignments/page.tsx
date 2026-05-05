@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { RoleLayout } from "@/components/layout/RoleLayout";
 import { Card } from "@/components/ui/Card";
@@ -103,7 +103,7 @@ export default function HospitalAdminAssignmentsPage() {
     );
   };
 
-  const handleRemoveAssignment = (patientRowId: string) => {
+  const handleRemoveAssignment = useCallback((patientRowId: string) => {
     const patient = patientRows.find((item) => item.id === patientRowId);
     if (!patient) return;
 
@@ -123,7 +123,7 @@ export default function HospitalAdminAssignmentsPage() {
       prev.filter((item) => item.patientId !== patientRowId),
     );
     toast.success("Assignment removed", `${patient.name} is now unassigned.`);
-  };
+  }, [patientRows, toast]);
 
   const assignmentColumns = useMemo<Column<(typeof assignmentRows)[number]>[]>(
     () => [
@@ -182,7 +182,7 @@ export default function HospitalAdminAssignmentsPage() {
         ),
       },
     ],
-    [assignmentRows],
+    [handleRemoveAssignment],
   );
 
   return (

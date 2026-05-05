@@ -16,7 +16,6 @@ import { VitalSparkCard } from '@/components/charts/VitalSparkCard';
 import { DeviceStatusCard } from '@/components/medical/DeviceStatusCard';
 import { AlertItem } from '@/components/medical/AlertItem';
 import { EmptyState } from '@/components/notifications/EmptyState';
-import { Skeleton } from '@/components/notifications/Skeleton';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useDeviceStore } from '@/lib/stores/deviceStore';
 import { useVitalStore } from '@/lib/stores/vitalStore';

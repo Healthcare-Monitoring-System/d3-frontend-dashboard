@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { RoleLayout } from "@/components/layout/RoleLayout";
 import { Card } from "@/components/ui/Card";
@@ -49,7 +49,7 @@ export default function HospitalAdminAlertsPage() {
     });
   }, [ackFilter, alerts, fromDate, severity, toDate]);
 
-  const acknowledge = (id: string) => {
+  const acknowledge = useCallback((id: string) => {
     setAlerts((prev) =>
       prev.map((alert) =>
         alert.id === id ? { ...alert, acknowledged: true } : alert,
@@ -59,7 +59,7 @@ export default function HospitalAdminAlertsPage() {
       "Alert acknowledged",
       "The alert has been marked as acknowledged.",
     );
-  };
+  }, [toast]);
 
   const columns = useMemo<Column<(typeof filteredAlerts)[number]>[]>(
     () => [
@@ -139,7 +139,7 @@ export default function HospitalAdminAlertsPage() {
         ),
       },
     ],
-    [filteredAlerts],
+    [acknowledge],
   );
 
   return (

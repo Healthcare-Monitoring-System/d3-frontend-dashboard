@@ -102,7 +102,7 @@ export default function HospitalAdminPatientsPage() {
         key: "actions",
         header: "Action",
         className: "text-right",
-        render: (patient) => (
+        render: () => (
           <div className="flex justify-end gap-2">
             <button className="text-xs font-medium text-sky-dark transition-colors hover:text-navy">
               Assign

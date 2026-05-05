@@ -17,6 +17,7 @@ import { SidebarHexCanvas } from "@/components/layout/SidebarHexCanvas";
 import { useAuthStore } from "@/lib/stores/authStore";
 import { getInitials } from "@/lib/utils/getInitials";
 import { useAlertStore } from "@/lib/stores/alertStore";
+import Image from "next/image";
 
 export interface NavItem {
   label: string;
@@ -749,7 +750,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
               >
                 <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center shrink-0 overflow-hidden border border-card-border">
                   {displayAvatar ? (
-                    <img
+                    <Image
                       src={displayAvatar}
                       alt={userName}
                       className="w-full h-full object-cover"
@@ -771,7 +772,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
               <div className="flex items-center gap-3 px-3 py-3 rounded-xl border border-card-border bg-surface/70 backdrop-blur-sm shadow-xs">
                 <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center shrink-0 overflow-hidden">
                   {displayAvatar ? (
-                    <img
+                    <Image
                       src={displayAvatar}
                       alt={userName}
                       className="w-full h-full object-cover"

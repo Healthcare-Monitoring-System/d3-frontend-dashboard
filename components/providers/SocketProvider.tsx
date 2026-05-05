@@ -230,7 +230,6 @@ export function SocketProvider({ children }: SocketProviderProps) {
     );
 
   // Run once on mount — deps intentionally empty
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return <>{children}</>;
