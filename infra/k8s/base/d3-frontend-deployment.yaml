@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d3-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: d3-frontend
+  template:
+    metadata:
+      labels:
+        app: d3-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/healthcare-monitoring-system/d3-frontend-dashboard:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NEXT_PUBLIC_API_URL
+              value: "http://backend-api:8000/api"
+            - name: NEXT_PUBLIC_SOCKET_URL
+              value: "http://backend-api:8000"
+            - name: NEXT_PUBLIC_SOCKETIO_URL
+              value: "http://backend-api:8000"
+          envFrom:
+            - configMapRef:
+                name: d2-config
+            - secretRef:
+                name: d2-secrets
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 30
