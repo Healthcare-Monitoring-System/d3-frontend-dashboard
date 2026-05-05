@@ -5,7 +5,7 @@
  * Shared across all role-based dashboards.
  */
 
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
@@ -31,12 +31,21 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
   const { user } = useAuthStore();
   const { isConnected, isReconnecting } = useSocketStore();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const cookieRole = decodeURIComponent(getCookieValue('auth-role') ?? '');
-  const displayUser = user ?? (
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Only read cookies and build a fallback display user after the component
+  // has mounted on the client. This keeps the initial HTML identical between
+  // server and client and avoids hydration mismatches.
+  const cookieRole = mounted ? decodeURIComponent(getCookieValue('auth-role') ?? '') : '';
+  const displayUser = (mounted && user) ? user : (mounted && (
     cookieRole === 'doctor' || cookieRole === 'patient' || cookieRole === 'admin'
       ? { name: 'MediCare User', role: cookieRole as 'doctor' | 'patient' | 'admin' }
       : null
-  );
+  ));
 
   const handleLogout = async () => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
