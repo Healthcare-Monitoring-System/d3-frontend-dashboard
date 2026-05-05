@@ -46,6 +46,15 @@ export const ROUTES = {
     DASHBOARD: '/admin/dashboard',
     USERS: '/admin/users',
   },
+  HOSPITAL_ADMIN: {
+    DASHBOARD: '/hospital-admin/dashboard',
+    DOCTORS: '/hospital-admin/doctors',
+    PATIENTS: '/hospital-admin/patients',
+    ASSIGNMENTS: '/hospital-admin/assignments',
+    DEVICES: '/hospital-admin/devices',
+    ALERTS: '/hospital-admin/alerts',
+    SETTINGS: '/hospital-admin/settings',
+  },
 } as const;
 
 export const VITAL_UPDATE_INTERVAL = 2000;
@@ -70,6 +79,7 @@ export const USER_ROLES = {
   DOCTOR: "doctor",
   PATIENT: "patient",
   ADMIN: "admin",
+  HOSPITAL_ADMIN: 'hospital_admin',
 } as const;
 
 export const VALIDATION = {
@@ -90,4 +100,5 @@ export const ROLE_HOME: Record<string, string> = {
   doctor: '/doctor/dashboard',
   patient: '/patient/dashboard',
   admin: '/admin/dashboard',
+  hospital_admin: '/hospital-admin/dashboard',
 } as const;

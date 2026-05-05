@@ -15,6 +15,7 @@ import { usePatientStore } from '@/lib/stores/patientStore';
 import { useAlertStore } from '@/lib/stores/alertStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
+import Image from 'next/image';
 
 type RecentReport = {
   patient: string;
@@ -178,7 +179,7 @@ export default function DoctorDashboardPage() {
               </div>
               <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md overflow-hidden">
                 {user?.avatar
-                  ? <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+                  ? <Image src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
                   : getInitials(user?.name ?? 'Dr')
                 }
               </div>
@@ -370,7 +371,7 @@ export default function DoctorDashboardPage() {
                   key: 'download',
                   header: 'Action',
                   className: 'text-right',
-                  render: (r) => (
+                  render: () => (
                     <Link
                       href="/doctor/reports"
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-dark hover:text-navy-light transition-colors"

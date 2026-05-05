@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils/cn';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { getInitials } from '@/lib/utils/getInitials';
+import Image from 'next/image';
 
 export interface PatientCardProps {
   patient: {
@@ -90,7 +91,7 @@ export const PatientCard: React.FC<PatientCardProps> = React.memo(({
         {/* Avatar with status ring */}
         <div className="relative shrink-0">
           {patient.avatar ? (
-            <img
+            <Image
               src={patient.avatar}
               alt={patient.name}
               className={cn('w-14 h-14 rounded-full object-cover ring-2', config.ringColor)}

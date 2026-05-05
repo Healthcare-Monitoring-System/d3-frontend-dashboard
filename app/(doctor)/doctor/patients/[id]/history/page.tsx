@@ -77,7 +77,7 @@ export default function PatientHistoryPage({
 
   // ── fetch vitals + alerts from DB filtered by patient_id ────────────
   const fetchData = useCallback(async () => {
-    if (!patient) return;
+    if (!patient ) return;
     setVitalsLoading(true);
     try {
       const [vitals, alerts] = await Promise.all([
@@ -87,8 +87,8 @@ export default function PatientHistoryPage({
       setAllVitals(vitals);
       setAllAlerts(alerts);
     } catch { /* keep existing */ }
-    finally { setVitalsLoading(false); }
-  }, [patient]);
+    finally { if (vitalsLoading) setVitalsLoading(false); }
+  }, [patient, vitalsLoading]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 

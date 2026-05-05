@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -20,6 +20,7 @@ import { useDoctorStore } from '@/lib/stores/doctorStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
 import { supabase } from '@/lib/supabase';
+import Image from 'next/image';
 
 export default function AdminDashboardPage() {
   const { patients, fetchPatients } = usePatientStore();
@@ -80,7 +81,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md overflow-hidden">
                 {user?.avatar
-                  ? <img src={user.avatar} alt={user?.name} className="h-full w-full object-cover" />
+                  ? <Image src={user.avatar} alt={user?.name} className="h-full w-full object-cover" />
                   : getInitials(user?.name ?? 'Ad')
                 }
               </div>
