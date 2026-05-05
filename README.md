@@ -2,6 +2,29 @@
 
 The dedicated frontend service for the Healthcare Monitoring System. Built leveraging the Next.js App Router, it provides highly responsive, role-based interfaces with a strictly managed internal design system, ensuring reliable data visualization and robust state management.
 
+## 🚀 Production Deployment Status
+
+**Server**: 139.59.66.194 (DigitalOcean K3s) | **Namespace**: d2 | **Service**: d3-frontend:3000
+
+### Verify Deployment
+```bash
+# SSH to server
+ssh root@139.59.66.194
+
+# Check all services in d2 namespace
+kubectl get all -n d2
+
+# View frontend status
+kubectl get pods -n d2 -l app=d3-frontend -o wide
+kubectl logs -n d2 -l app=d3-frontend --tail=20
+
+# Test connectivity (from server)
+kubectl port-forward -n d2 svc/d3-frontend 3000:3000 &
+curl http://localhost:3000
+```
+
+**For detailed verification commands, see [DEPLOY.md](./DEPLOY.md)**
+
 ## System Architecture
 
 The application adopts a modular route-group architecture using the Next.js App Router for optimal layout sharing and access control:

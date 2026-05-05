@@ -1,0 +1,3 @@
+resources:
+  - d3-frontend-deployment.yaml
+  - d3-frontend-service.yaml
