@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, Suspense } from 'react';
+import { useEffect, Suspense, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 
 function CallbackHandler() {
@@ -8,9 +8,12 @@ function CallbackHandler() {
     const code = searchParams.get('code');
     const state = searchParams.get('state');
     const router = useRouter();
+    const submittedRef = useRef(false);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!code) return;
+        if (!code || submittedRef.current) return;
+        submittedRef.current = true;
 
         (async () => {
             try {
@@ -23,9 +26,12 @@ function CallbackHandler() {
                 if (res.ok) {
                     router.replace('/');
                 } else {
-                    console.error('Authentication failed:', await res.text());
+                    const text = await res.text();
+                    setError(text);
+                    console.error('Authentication failed:', text);
                 }
             } catch (err) {
+                setError(err instanceof Error ? err.message : 'Error during authentication');
                 console.error('Error during authentication:', err);
             }
         })();
@@ -35,10 +41,11 @@ function CallbackHandler() {
         <main style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
             <h1>Processing sign-in…</h1>
             {code ? (
-                <p>Code found: <strong>{code}</strong></p>
+                <p>Code found. Completing sign-in...</p>
             ) : (
                 <p>No code found in the URL query.</p>
             )}
+            {error ? <pre style={{ color: 'crimson', whiteSpace: 'pre-wrap' }}>{error}</pre> : null}
         </main>
     );
 }
