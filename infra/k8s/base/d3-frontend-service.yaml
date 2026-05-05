@@ -3,10 +3,11 @@ kind: Service
 metadata:
   name: d3-frontend
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: d3-frontend
   ports:
     - name: http
       port: 3000
       targetPort: 3000
+      nodePort: 30000
