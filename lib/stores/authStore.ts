@@ -19,6 +19,7 @@ export interface User {
   age?: number;
   contactNo?: string | null;
   birthDay?: string | null;
+  gender?: 'male' | 'female' | null;
 }
 
 interface AuthState {

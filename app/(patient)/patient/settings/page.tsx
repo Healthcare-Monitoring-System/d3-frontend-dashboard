@@ -48,12 +48,10 @@ export default function PatientSettingsPage() {
     if (!user) return;
     setIsSaving(true);
     try {
-      // Only send avatarUrl to backend if it's a real URL (not a local data: URL)
-      const avatarUrl = avatar && !avatar.startsWith('data:') ? avatar : null;
       await updateProfile(user.id, {
         firstName: firstName.trim() || undefined,
         lastName:  lastName.trim()  || undefined,
-        avatarUrl,
+        avatarUrl: avatar ?? null,
         contactNo: contactNo.trim() || undefined,
       });
       const fullName = `${firstName} ${lastName}`.trim();
@@ -114,6 +112,17 @@ export default function PatientSettingsPage() {
                     id="settings-age"
                     value={`${age} years`}
                     label="Age"
+                    fullWidth
+                    disabled
+                    readOnly
+                  />
+                )}
+                {user?.gender && (
+                  <Input
+                    id="settings-gender"
+                    value={user.gender.charAt(0).toUpperCase() + user.gender.slice(1)}
+                    label="Gender"
+                    helperText="Contact your administrator to update this."
                     fullWidth
                     disabled
                     readOnly

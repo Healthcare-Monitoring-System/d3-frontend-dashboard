@@ -50,6 +50,7 @@ interface BackendLoginResponse {
     organizationId?: string;
     contactNo?: string | null;
     birthDay?: string | null;
+    gender?: 'male' | 'female' | null;
   };
   token: string;
 }
