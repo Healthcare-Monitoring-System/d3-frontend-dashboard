@@ -13,7 +13,6 @@ import { CriticalAlertBanner } from '@/components/notifications/CriticalAlertBan
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useSocketStore } from '@/lib/stores/socketStore';
-import { mockLogout } from '@/lib/api/mock/mockApi';
 
 interface DashboardShellProps {
   children: React.ReactNode;
@@ -26,16 +25,18 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleLogout = async () => {
-    const email = useAuthStore.getState().user?.email;
-    await mockLogout();
-    if (email) {
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/logout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      }).catch(() => {});
-    }
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
+      method: 'GET',
+      credentials: 'include',
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    document.cookie = 'auth-token=; path=/; max-age=0';
+    document.cookie = 'auth-role=; path=/; max-age=0';
     useAuthStore.getState().logout();
+    if (data?.url) {
+      window.location.href = data.url;
+      return;
+    }
     window.location.href = '/login';
   };
 

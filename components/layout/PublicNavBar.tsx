@@ -6,7 +6,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
 interface PublicNavBarProps {
   /** Highlight which button is "active" based on current page */
-  activePage?: 'login' | 'signup' | 'home';
+  activePage?: 'login' | 'home';
   /** Enable the scroll-glassmorphism effect (landing page only) */
   scrollGlass?: boolean;
   /** Extra classes applied to the <header> element */
@@ -80,7 +80,7 @@ export function PublicNavBar({
           <ThemeToggle />
 
           <Link
-            href="/login?tab=signin"
+            href="/login"
             className="rounded-xl border px-4 py-2 text-sm font-semibold shadow-xs backdrop-blur-sm transition-all duration-200"
             style={{
               borderColor: activePage === 'login'
@@ -106,14 +106,13 @@ export function PublicNavBar({
           </Link>
 
           <Link
-            href="/login?tab=signup"
+            href="/login"
             className="rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:opacity-90 hover:-translate-y-px"
             style={{
               background: 'var(--color-navy)',
-              opacity: activePage === 'signup' ? 0.85 : 1,
             }}
           >
-            Sign Up
+            Get Started
           </Link>
         </div>
       </nav>
