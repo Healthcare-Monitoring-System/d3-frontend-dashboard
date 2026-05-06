@@ -7,7 +7,7 @@ export const APP_VERSION = '1.0.0';
 
 export const API_CONFIG = {
   baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api',
-  socketUrl: process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3001',
+  socketUrl: process.env.NEXT_PUBLIC_SOCKET_URL || '',
   timeout: 30000,
 } as const;
 
@@ -21,7 +21,7 @@ export const API_ENDPOINTS = {
   devices: "/devices",
 } as const;
 
-export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001";
+export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "";
 
 export const SOCKET_EVENTS = {
   JOIN_ROOM: "join_room",

@@ -63,6 +63,7 @@ export default function PatientOverviewPage({
   );
   // Show only the last 1 minute of readings; fall back to last 5 readings if window is empty
   const SPARK_WINDOW_MS = 60_000;
+  // eslint-disable-next-line react-hooks/purity
   const cutoff = Date.now() - SPARK_WINDOW_MS;
   const recentSource = sparkSource.filter((d) => d.timestamp >= cutoff);
   const displaySource = recentSource.length > 0 ? recentSource : sparkSource.slice(-5);

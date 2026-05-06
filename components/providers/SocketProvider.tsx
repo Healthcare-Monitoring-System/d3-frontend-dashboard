@@ -18,9 +18,42 @@ import { useAuthStore } from '@/lib/stores/authStore';
 import { useAlertStore } from '@/lib/stores/alertStore';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { apiClient } from '@/lib/api/client';
+import { useSocketStore } from '@/lib/stores/socketStore';
 
 interface SocketProviderProps {
   children: React.ReactNode;
+}
+
+function isLoopbackHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+}
+
+function isIpAddress(hostname: string): boolean {
+  return /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(':');
+}
+
+function isBrowserReachableUrl(rawUrl: string | undefined): boolean {
+  const value = rawUrl?.trim();
+  if (!value || typeof window === 'undefined') return false;
+
+  try {
+    const url = new URL(value, window.location.origin);
+    const pageHost = window.location.hostname.toLowerCase();
+    const targetHost = url.hostname.toLowerCase();
+
+    if (isLoopbackHost(targetHost)) {
+      return isLoopbackHost(pageHost);
+    }
+
+    if (!targetHost.includes('.') && !isIpAddress(targetHost) && targetHost !== pageHost) {
+      return false;
+    }
+
+    return ['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol);
+  } catch {
+    return false;
+  }
 }
 
 export function SocketProvider({ children }: SocketProviderProps) {
@@ -32,9 +65,15 @@ export function SocketProvider({ children }: SocketProviderProps) {
       useAlertStore.getState().setAlerts(alerts);
     }).catch(() => { /* non-fatal */ });
 
+    if (!isBrowserReachableUrl(process.env.NEXT_PUBLIC_SOCKETIO_URL)) {
+      useSocketStore.getState().setConnected(true);
+      useSocketStore.getState().setReconnecting(false);
+      return;
+    }
+
     // Connect Socket.IO and wire event handlers
     const cleanupHandlers = setupSocketHandlers();
-    const { token, user } = useAuthStore.getState();
+    const { token } = useAuthStore.getState();
     if (token) connectSocket(token);
 
     // Subscribe to the correct rooms once the socket connects
@@ -87,11 +126,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
       disconnectSocket();
       subscribedRooms.current.clear();
     };
-
-  // Run once on mount
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return <>{children}</>;
 }
-

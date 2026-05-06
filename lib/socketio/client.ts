@@ -12,8 +12,12 @@ function createSocket(): Socket {
   // inside 'use client' components or the SocketProvider (also 'use client').
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { io } = require('socket.io-client') as typeof import('socket.io-client');
+  const socketUrl = process.env.NEXT_PUBLIC_SOCKETIO_URL?.trim();
+  if (!socketUrl) {
+    throw new Error('NEXT_PUBLIC_SOCKETIO_URL is not configured.');
+  }
   return io(
-    process.env.NEXT_PUBLIC_SOCKETIO_URL ?? 'http://127.0.0.1:8000',
+    socketUrl,
     {
       autoConnect: false,
       reconnection: true,

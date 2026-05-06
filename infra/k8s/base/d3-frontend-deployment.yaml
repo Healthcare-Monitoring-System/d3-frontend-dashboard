@@ -22,9 +22,9 @@ spec:
             - name: NEXT_PUBLIC_API_URL
               value: "http://backend-api:8000/api"
             - name: NEXT_PUBLIC_SOCKET_URL
-              value: "http://backend-api:8000"
+              value: ""
             - name: NEXT_PUBLIC_SOCKETIO_URL
-              value: "http://backend-api:8000"
+              value: ""
           envFrom:
             - configMapRef:
                 name: d2-config
