@@ -2,25 +2,46 @@
 
 The dedicated frontend service for the Healthcare Monitoring System. Built leveraging the Next.js App Router, it provides highly responsive, role-based interfaces with a strictly managed internal design system, ensuring reliable data visualization and robust state management.
 
-## 🚀 Production Deployment Status
+## Production Deployment Status
 
-**Server**: 139.59.66.194 (DigitalOcean K3s) | **Namespace**: d2 | **Service**: d3-frontend:3000
+**Server**: 52.77.254.88 (AWS EC2 k3s) | **Namespace**: d2 | **Service**: d3-frontend:3000 | **NodePort**: 30000
+
+### Open The Frontend
+
+The reliable access method is an SSH tunnel:
+
+```bash
+ssh -L 3000:127.0.0.1:30000 ec2
+```
+
+Then open:
+
+```text
+http://127.0.0.1:3000
+```
+
+The direct public URL is:
+
+```text
+http://52.77.254.88:30000
+```
+
+That direct URL only works if the AWS security group allows inbound TCP `30000`. If it times out, the frontend can still be healthy; use the SSH tunnel above or intentionally open the port in AWS.
 
 ### Verify Deployment
 ```bash
 # SSH to server
-ssh root@139.59.66.194
+ssh ec2
 
 # Check all services in d2 namespace
-kubectl get all -n d2
+sudo kubectl get all -n d2
 
 # View frontend status
-kubectl get pods -n d2 -l app=d3-frontend -o wide
-kubectl logs -n d2 -l app=d3-frontend --tail=20
+sudo kubectl get pods -n d2 -l app=d3-frontend -o wide
+sudo kubectl logs -n d2 -l app=d3-frontend --tail=20
 
 # Test connectivity (from server)
-kubectl port-forward -n d2 svc/d3-frontend 3000:3000 &
-curl http://localhost:3000
+curl -I http://127.0.0.1:30000
 ```
 
 **For detailed verification commands, see [DEPLOY.md](./DEPLOY.md)**
