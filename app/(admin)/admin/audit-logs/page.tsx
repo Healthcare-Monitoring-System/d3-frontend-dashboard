@@ -7,7 +7,28 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Table, type Column } from '@/components/ui/Table';
-import { getAuditEvents, type AuditEvent } from '@/lib/api/supabase/auditApi';
+import { getAuditEvents, type AuditEventRow } from '@/lib/api/backend/auditApi';
+
+// Flatten backend shape to what the table expects
+interface AuditEvent {
+  id: string;
+  time: string;
+  actor: string;
+  action: string;
+  level: string;
+  detail: string;
+}
+
+function toAuditEvent(row: AuditEventRow): AuditEvent {
+  return {
+    id:     row.id,
+    time:   new Date(row.ts).toLocaleString(),
+    actor:  row.actorName ?? row.actorEmail ?? row.userId ?? 'System',
+    action: row.action,
+    level:  'info',
+    detail: row.actionDetail ?? '',
+  };
+}
 
 const LEVEL_CLASS: Record<string, string> = {
   info:     'text-sky-dark bg-sky-pale',
@@ -24,8 +45,8 @@ export default function AdminAuditLogsPage() {
   const [actionFilter, setActionFilter] = useState('');
 
   useEffect(() => {
-    getAuditEvents(500)
-      .then(setLogs)
+    getAuditEvents({ limit: 500 })
+      .then((rows) => setLogs(rows.map(toAuditEvent)))
       .catch(console.error)
       .finally(() => setIsLoading(false));
   }, []);

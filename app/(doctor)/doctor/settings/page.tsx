@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card, CardFooter, CardHeader } from '@/components/ui/Card';
@@ -13,7 +13,7 @@ import { useThemeStore } from '@/lib/stores/themeStore';
 import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playTestSound } from '@/lib/utils/sound';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
-import { updateProfile } from '@/lib/api/supabase/profileApi';
+import { updateProfile } from '@/lib/api/backend/profileApi';
 
 export default function DoctorSettingsPage() {
   const { user, setUser } = useAuthStore();
@@ -22,9 +22,27 @@ export default function DoctorSettingsPage() {
   const toast = useToast();
 
   const [name, setName] = useState(user?.name ?? '');
-  const [email, setEmail] = useState(user?.email ?? '');
+  const [firstName, setFirstName] = useState(user?.firstName ?? user?.name?.split(' ')[0] ?? '');
+  const [lastName, setLastName] = useState(user?.lastName ?? user?.name?.split(' ').slice(1).join(' ') ?? '');
+  const [email] = useState(user?.email ?? '');
+  const [contactNo, setContactNo] = useState(user?.contactNo ?? '');
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
+
+  // Sync state when Zustand rehydrates from localStorage after page refresh
+  useEffect(() => {
+    if (!user) return;
+    setName(user.name ?? '');
+    setFirstName(user.firstName ?? user.name?.split(' ')[0] ?? '');
+    setLastName(user.lastName ?? user.name?.split(' ').slice(1).join(' ') ?? '');
+    setContactNo(user.contactNo ?? '');
+    setAvatar(user.avatar);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isSaving, setIsSaving] = useState(false);
+
+  // Age computed from birthDay (read-only display)
+  const age = user?.birthDay
+    ? Math.floor((Date.now() - new Date(user.birthDay).getTime()) / (365.25 * 24 * 60 * 60 * 1000))
+    : undefined;
 
   const [criticalAlerts, setCriticalAlerts] = useState(true);
   const [warningAlerts, setWarningAlerts] = useState(true);
@@ -35,15 +53,18 @@ export default function DoctorSettingsPage() {
     if (!user) return;
     setIsSaving(true);
     try {
-      const updated = await updateProfile(user, {
-        name,
-        email,
-        avatar: avatar ?? null,
+      await updateProfile(user.id, {
+        firstName: firstName.trim() || undefined,
+        lastName:  lastName.trim()  || undefined,
+        avatarUrl: avatar ?? null,
+        contactNo: contactNo.trim() || undefined,
       });
-      setUser(updated);
+      const fullName = `${firstName} ${lastName}`.trim();
+      setUser({ ...user, name: fullName, firstName, lastName, contactNo, avatar: avatar ?? undefined });
       toast.success('Settings saved', 'Your doctor settings were updated successfully.');
-    } catch {
-      toast.error('Save failed', 'Could not update your profile. Please try again.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      toast.error('Save failed', msg);
     } finally {
       setIsSaving(false);
     }
@@ -68,23 +89,60 @@ export default function DoctorSettingsPage() {
               <div className="border-t border-card-border" />
               <div className="grid gap-4 md:grid-cols-2">
                 <Input
-                  id="doc-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  label="Full Name"
-                  helperText="Used in patient assignment and report attribution."
+                  id="doc-firstName"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  label="First Name"
+                  fullWidth
+                />
+                <Input
+                  id="doc-lastName"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  label="Last Name"
                   fullWidth
                 />
                 <Input
                   id="doc-email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   label="Email Address"
-                  helperText="Daily digests and account recovery messages go here."
+                  helperText="Contact your administrator to change your email."
                   fullWidth
+                  disabled
+                  readOnly
                 />
+                {age !== undefined && (
+                  <Input
+                    id="doc-age"
+                    value={`${age} years`}
+                    label="Age"
+                    fullWidth
+                    disabled
+                    readOnly
+                  />
+                )}
+                {user?.gender && (
+                  <Input
+                    id="doc-gender"
+                    value={user.gender.charAt(0).toUpperCase() + user.gender.slice(1)}
+                    label="Gender"
+                    helperText="Contact your administrator to update this."
+                    fullWidth
+                    disabled
+                    readOnly
+                  />
+                )}
               </div>
+              <Input
+                id="doc-contactNo"
+                type="tel"
+                value={contactNo}
+                onChange={(e) => setContactNo(e.target.value)}
+                label="Contact Number"
+                helperText="Your care team uses this for follow-up."
+                fullWidth
+              />
               <CardFooter className="flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                 <div className="text-sm text-text-muted">
                   Changes update only your displayed profile information.

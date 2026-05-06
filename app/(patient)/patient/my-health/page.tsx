@@ -23,8 +23,9 @@ function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
-const DEFAULT_HEALTH_TODAY = new Date().toISOString().slice(0, 10);
-const DEFAULT_HEALTH_FROM = new Date(new Date().getTime() - 7 * 24 * 60 * 60_000).toISOString().slice(0, 10);
+const DEFAULT_HEALTH_TODAY     = new Date().toISOString().slice(0, 10);
+const DEFAULT_HEALTH_WEEK_AGO  = new Date(Date.now() - 7  * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const DEFAULT_HEALTH_MONTH_AGO = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 export default function PatientMyHealthPage() {
   const { user } = useAuthStore();
@@ -42,12 +43,17 @@ export default function PatientMyHealthPage() {
     [allDevices, patient?.id]
   );
 
-  const [fromDate, setFromDate] = useState(DEFAULT_HEALTH_FROM);
-  const [toDate, setToDate] = useState(DEFAULT_HEALTH_TODAY);
-  const resetDateRange = useCallback(() => {
-    setFromDate(DEFAULT_HEALTH_FROM);
-    setToDate(DEFAULT_HEALTH_TODAY);
-  }, []);
+  const [vitalsFrom, setVitalsFrom] = useState(DEFAULT_HEALTH_WEEK_AGO);
+  const [vitalsTo,   setVitalsTo]   = useState(DEFAULT_HEALTH_TODAY);
+  const resetVitalsRange = useCallback(() => { setVitalsFrom(DEFAULT_HEALTH_WEEK_AGO); setVitalsTo(DEFAULT_HEALTH_TODAY); }, []);
+
+  const [alertFrom, setAlertFrom] = useState(DEFAULT_HEALTH_WEEK_AGO);
+  const [alertTo,   setAlertTo]   = useState(DEFAULT_HEALTH_TODAY);
+  const resetAlertRange = useCallback(() => { setAlertFrom(DEFAULT_HEALTH_WEEK_AGO); setAlertTo(DEFAULT_HEALTH_TODAY); }, []);
+
+  const [reportFrom, setReportFrom] = useState(DEFAULT_HEALTH_MONTH_AGO);
+  const [reportTo,   setReportTo]   = useState(DEFAULT_HEALTH_TODAY);
+  const resetReportRange = useCallback(() => { setReportFrom(DEFAULT_HEALTH_MONTH_AGO); setReportTo(DEFAULT_HEALTH_TODAY); }, []);
 
   // Real vitals history fetched from API
   const [allVitals, setAllVitals] = useState<VitalUpdate[]>([]);
@@ -84,10 +90,10 @@ export default function PatientMyHealthPage() {
 
   // Filter vitals to date range
   const historicalData = useMemo(() => {
-    const from = new Date(fromDate).getTime();
-    const to   = new Date(toDate + 'T23:59:59').getTime();
+    const from = new Date(vitalsFrom).getTime();
+    const to   = new Date(vitalsTo + 'T23:59:59').getTime();
     return allVitals.filter((d) => d.timestamp >= from && d.timestamp <= to);
-  }, [allVitals, fromDate, toDate]);
+  }, [allVitals, vitalsFrom, vitalsTo]);
 
   const hrData   = useMemo(() => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })), [historicalData]);
   const spo2Data = useMemo(() => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })), [historicalData]);
@@ -95,13 +101,13 @@ export default function PatientMyHealthPage() {
 
   // Filter alerts to date range
   const filteredAlerts = useMemo(() => {
-    const from = new Date(fromDate).getTime();
-    const to   = new Date(toDate + 'T23:59:59').getTime();
+    const from = new Date(alertFrom).getTime();
+    const to   = new Date(alertTo + 'T23:59:59').getTime();
     return allAlerts.filter((a) => {
       const t = a.timestamp instanceof Date ? a.timestamp.getTime() : new Date(a.timestamp).getTime();
       return t >= from && t <= to;
     });
-  }, [allAlerts, fromDate, toDate]);
+  }, [allAlerts, alertFrom, alertTo]);
 
   const deviceLog = useMemo(
     () => devices.flatMap((d) => [{
@@ -185,46 +191,17 @@ export default function PatientMyHealthPage() {
       <DashboardShell title="My Health">
         <div className="space-y-5 max-w-5xl mx-auto">
 
-          {/* Patient mini-header + date range */}
+          {/* Patient mini-header */}
           <Card padding="md">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand text-sm font-bold font-heading shadow-sm flex-shrink-0">
-                  {getInitials(patient.name)}
-                </div>
-                <div>
-                  <p className="font-semibold text-text-primary">{patient.name}</p>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <StatusBadge status={patient.status} />
-                    <span className="text-xs text-text-muted">{patient.condition}</span>
-                  </div>
-                </div>
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-navy to-sky-dark flex items-center justify-center text-on-brand text-sm font-bold font-heading shadow-sm flex-shrink-0">
+                {getInitials(patient.name)}
               </div>
-
-              {/* Date range selector */}
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <label htmlFor="mh-from" className="text-sm font-medium text-text-muted whitespace-nowrap">From</label>
-                  <input
-                    id="mh-from"
-                    type="date"
-                    value={fromDate}
-                    max={toDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className="h-9 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  <label htmlFor="mh-to" className="text-sm font-medium text-text-muted whitespace-nowrap">To</label>
-                  <input
-                    id="mh-to"
-                    type="date"
-                    value={toDate}
-                    min={fromDate}
-                    max={DEFAULT_HEALTH_TODAY}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className="h-9 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
-                  />
+              <div>
+                <p className="font-semibold text-text-primary">{patient.name}</p>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <StatusBadge status={patient.status} />
+                  <span className="text-xs text-text-muted">{patient.condition}</span>
                 </div>
               </div>
             </div>
@@ -232,7 +209,31 @@ export default function PatientMyHealthPage() {
 
           {/* Historical Trend Charts */}
           <section>
-            <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">Historical Trends</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <h2 className="text-lg font-heading font-semibold text-text-primary">Historical Trends</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">From</label>
+                <input
+                  type="date"
+                  value={vitalsFrom}
+                  max={vitalsTo}
+                  onChange={(e) => setVitalsFrom(e.target.value)}
+                  className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                />
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">To</label>
+                <input
+                  type="date"
+                  value={vitalsTo}
+                  min={vitalsFrom}
+                  max={DEFAULT_HEALTH_TODAY}
+                  onChange={(e) => setVitalsTo(e.target.value)}
+                  className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky"
+                />
+                <button onClick={resetVitalsRange} className="text-xs text-sky hover:text-navy font-medium transition-colors whitespace-nowrap">
+                  Last 7 days
+                </button>
+              </div>
+            </div>
             {vitalsLoading ? (
               <div className="space-y-4">
                 <Skeleton className="h-48 w-full rounded-2xl" />
@@ -245,7 +246,7 @@ export default function PatientMyHealthPage() {
                   title="No vitals data in this date range"
                   description="Try widening the date range to see historical readings."
                   actionLabel="Reset date range"
-                  onAction={resetDateRange}
+                  onAction={resetVitalsRange}
                   className="shadow-none"
                 />
               </Card>
@@ -278,14 +279,23 @@ export default function PatientMyHealthPage() {
 
           {/* Alerts Timeline */}
           <section>
-            <h2 className="text-lg font-heading font-semibold text-text-primary mb-3">Alerts Timeline</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <h2 className="text-lg font-heading font-semibold text-text-primary">Alerts Timeline</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">From</label>
+                <input type="date" value={alertFrom} max={alertTo} onChange={(e) => setAlertFrom(e.target.value)} className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky" />
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">To</label>
+                <input type="date" value={alertTo} min={alertFrom} max={DEFAULT_HEALTH_TODAY} onChange={(e) => setAlertTo(e.target.value)} className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky" />
+                <button onClick={resetAlertRange} className="text-xs text-sky hover:text-navy font-medium transition-colors whitespace-nowrap">Last 7 days</button>
+              </div>
+            </div>
             <Card padding="md">
               {filteredAlerts.length === 0 ? (
                 <EmptyState
                   title="No alerts in the selected date range"
                   description="Try widening the health summary window to review earlier alerts."
                   actionLabel="Reset date range"
-                  onAction={resetDateRange}
+                  onAction={resetAlertRange}
                   className="shadow-none"
                 />
               ) : (
@@ -307,25 +317,27 @@ export default function PatientMyHealthPage() {
           </section>
 
           {/* Reports */}
-          <Card padding="none">
-            <div className="px-5 py-4 sm:px-7 border-b border-card-border flex items-center justify-between">
-              <div className="space-y-1">
-                <h2 className="text-lg sm:text-xl font-heading font-semibold text-text-primary">My Reports</h2>
-                <p className="text-sm leading-6 text-text-secondary">Health reports generated by your care team.</p>
+          <section>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <h2 className="text-lg font-heading font-semibold text-text-primary">My Reports</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">From</label>
+                <input type="date" value={reportFrom} max={reportTo} onChange={(e) => setReportFrom(e.target.value)} className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky" />
+                <label className="text-sm font-medium text-text-muted whitespace-nowrap">To</label>
+                <input type="date" value={reportTo} min={reportFrom} max={DEFAULT_HEALTH_TODAY} onChange={(e) => setReportTo(e.target.value)} className="h-8 px-3 rounded-lg border border-card-border bg-surface text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-sky" />
+                <button onClick={resetReportRange} className="text-xs text-sky hover:text-navy font-medium transition-colors whitespace-nowrap">Last 30 days</button>
               </div>
             </div>
-            <div className="px-1">
-              <Table
-                data={[] as ReportRow[]}
-                columns={reportColumns}
-                caption="Reports table showing date, report type, generator, and download action."
-                emptyStateTitle="No reports available"
-                emptyStateDescription="Your health reports will appear here once they are generated."
-                emptyStateActionLabel="Back to dashboard"
-                emptyStateActionHref="/patient/dashboard"
-              />
-            </div>
-          </Card>
+            <Table
+              data={[] as ReportRow[]}
+              columns={reportColumns}
+              caption="Reports table showing date, report type, generator, and download action."
+              emptyStateTitle="No reports available"
+              emptyStateDescription="Your health reports will appear here once they are generated."
+              emptyStateActionLabel="Back to dashboard"
+              emptyStateActionHref="/patient/dashboard"
+            />
+          </section>
 
           {/* Device Change Log */}
           <Card padding="none">

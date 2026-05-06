@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card, CardFooter, CardHeader } from '@/components/ui/Card';
@@ -11,7 +11,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { VITAL_THRESHOLDS } from '@/lib/types/vital';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { useAuthStore } from '@/lib/stores/authStore';
-import { updateProfile } from '@/lib/api/supabase/profileApi';
+import { updateProfile } from '@/lib/api/backend/profileApi';
 
 const DEFAULT_THRESHOLDS = {
   hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
@@ -26,9 +26,18 @@ export default function AdminSettingsPage() {
   const { user, setUser } = useAuthStore();
   const toast = useToast();
 
-  const [adminName, setAdminName] = useState(user?.name ?? '');
-  const [adminEmail, setAdminEmail] = useState(user?.email ?? '');
+  const [adminFirstName, setAdminFirstName] = useState(user?.firstName ?? user?.name?.split(' ')[0] ?? '');
+  const [adminLastName, setAdminLastName] = useState(user?.lastName ?? user?.name?.split(' ').slice(1).join(' ') ?? '');
+  const [adminEmail] = useState(user?.email ?? '');
   const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
+
+  // Sync state when Zustand rehydrates from localStorage after page refresh
+  useEffect(() => {
+    if (!user) return;
+    setAdminFirstName(user.firstName ?? user.name?.split(' ')[0] ?? '');
+    setAdminLastName(user.lastName ?? user.name?.split(' ').slice(1).join(' ') ?? '');
+    setAvatar(user.avatar);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isProfileSaving, setIsProfileSaving] = useState(false);
 
   const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
@@ -41,15 +50,19 @@ export default function AdminSettingsPage() {
     if (!user) return;
     setIsProfileSaving(true);
     try {
-      const updated = await updateProfile(user, {
-        name: adminName,
-        email: adminEmail,
-        avatar: avatar ?? null,
+      // Only send avatarUrl to backend if it's a real URL (not a local data: URL)
+      const avatarUrl = avatar && !avatar.startsWith('data:') ? avatar : null;
+      await updateProfile(user.id, {
+        firstName: adminFirstName.trim() || undefined,
+        lastName:  adminLastName.trim()  || undefined,
+        avatarUrl,
       });
-      setUser(updated);
+      const fullName = `${adminFirstName} ${adminLastName}`.trim();
+      setUser({ ...user, name: fullName, firstName: adminFirstName, lastName: adminLastName, avatar: avatar ?? undefined });
       toast.success('Profile saved', 'Your administrator profile was updated successfully.');
-    } catch {
-      toast.error('Save failed', 'Could not update your profile. Please try again.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      toast.error('Save failed', msg);
     } finally {
       setIsProfileSaving(false);
     }
@@ -80,27 +93,35 @@ export default function AdminSettingsPage() {
             <form onSubmit={handleProfileSave} className="space-y-5">
               <AvatarUpload
                 value={avatar}
-                name={adminName || user?.name || 'Ad'}
+                name={`${adminFirstName} ${adminLastName}`.trim() || user?.name || 'Ad'}
                 onChange={setAvatar}
               />
               <div className="border-t border-card-border" />
               <div className="grid gap-4 md:grid-cols-2">
                 <Input
-                  id="admin-name"
-                  value={adminName}
-                  onChange={(e) => setAdminName(e.target.value)}
-                  label="Full Name"
+                  id="admin-firstName"
+                  value={adminFirstName}
+                  onChange={(e) => setAdminFirstName(e.target.value)}
+                  label="First Name"
                   helperText="Shown in audit logs and system reports."
+                  fullWidth
+                />
+                <Input
+                  id="admin-lastName"
+                  value={adminLastName}
+                  onChange={(e) => setAdminLastName(e.target.value)}
+                  label="Last Name"
                   fullWidth
                 />
                 <Input
                   id="admin-email"
                   type="email"
                   value={adminEmail}
-                  onChange={(e) => setAdminEmail(e.target.value)}
                   label="Email Address"
-                  helperText="Used for system alerts and account recovery."
+                  helperText="Contact your system administrator to change email."
                   fullWidth
+                  disabled
+                  readOnly
                 />
               </div>
               <CardFooter className="flex justify-end">

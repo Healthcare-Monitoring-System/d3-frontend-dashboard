@@ -41,8 +41,11 @@ export function proxy(request: NextRequest) {
 
   // Authenticated user trying to access auth pages or landing → redirect to their dashboard
   if (isAuthenticated && isPublicPath) {
-    const home = (role && ROLE_HOME[role]) ?? '/login';
-    return NextResponse.redirect(new URL(home, request.url));
+    const home = role ? ROLE_HOME[role] : undefined;
+    if (home) {
+      return NextResponse.redirect(new URL(home, request.url));
+    }
+    return NextResponse.next();
   }
 
   // Role-based path guard: doctor trying to access /patient/* etc.

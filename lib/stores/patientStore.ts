@@ -6,7 +6,7 @@ interface PatientStore {
   patients: Patient[];
   isLoading: boolean;
   error: string | null;
-  fetchPatients: () => Promise<void>;
+  fetchPatients: (doctorId?: string) => Promise<void>;
   getById: (id: string) => Patient | undefined;
 }
 
@@ -15,10 +15,10 @@ export const usePatientStore = create<PatientStore>((set, get) => ({
   isLoading: false,
   error: null,
 
-  fetchPatients: async () => {
+  fetchPatients: async (doctorId?: string) => {
     set({ isLoading: true, error: null });
     try {
-      const patients = await apiClient.getPatients();
+      const patients = await apiClient.getPatients(doctorId);
       set({ patients, isLoading: false });
     } catch (err) {
       set({ error: (err as Error).message, isLoading: false });

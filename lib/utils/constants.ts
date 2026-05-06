@@ -87,7 +87,8 @@ export const STORAGE_KEYS = {
  * Used by RoleLayout, useAuth, login page, and app root.
  */
 export const ROLE_HOME: Record<string, string> = {
-  doctor: '/doctor/dashboard',
+  doctor:  '/doctor/dashboard',
   patient: '/patient/dashboard',
-  admin: '/admin/dashboard',
+  admin:   '/admin/dashboard',
+  h_admin: '/h-admin/dashboard',
 } as const;

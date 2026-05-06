@@ -8,36 +8,36 @@
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
-import { mockLogin, mockLogout } from '@/lib/api/mock/mockApi';
 import { ROLE_HOME } from '@/lib/utils/constants';
+
+function clearClientAuthCookies() {
+  document.cookie = 'auth-token=; path=/; max-age=0';
+  document.cookie = 'auth-role=; path=/; max-age=0';
+}
 
 export function useAuth() {
   const router = useRouter();
   const { user, token, isAuthenticated, isLoading, setUser } = useAuthStore();
 
   const login = useCallback(
-    async (email: string, password: string) => {
-      useAuthStore.setState({ isLoading: true });
-      try {
-        const { user: loggedUser, token: loggedToken } = await mockLogin(email, password);
-        useAuthStore.setState({
-          user: loggedUser,
-          token: loggedToken,
-          isAuthenticated: true,
-          isLoading: false,
-        });
-        router.push(ROLE_HOME[loggedUser.role] ?? '/login');
-      } catch (err) {
-        useAuthStore.setState({ isLoading: false });
-        throw err;
-      }
+    async () => {
+      window.location.href = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`;
     },
-    [router]
+    []
   );
 
   const logout = useCallback(async () => {
-    await mockLogout();
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
+      method: 'GET',
+      credentials: 'include',
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    clearClientAuthCookies();
     useAuthStore.getState().logout();
+    if (data?.url) {
+      window.location.href = data.url;
+      return;
+    }
     router.push('/login');
   }, [router]);
 

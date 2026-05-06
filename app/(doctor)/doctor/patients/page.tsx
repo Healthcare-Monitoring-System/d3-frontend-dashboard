@@ -19,17 +19,11 @@ type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
 
 export default function DoctorPatientsPage() {
   const router = useRouter();
-  const { patients: allPatients, fetchPatients } = usePatientStore();
+  const { patients, fetchPatients } = usePatientStore();
   const { user } = useAuthStore();
-  const doctorId = user?.domainId;
   const alerts = useAlertStore((s) => s.alerts);
-  useEffect(() => { fetchPatients(); }, [fetchPatients]);
 
-  // Only show patients assigned to this doctor
-  const patients = useMemo(
-    () => doctorId ? allPatients.filter((p) => p.assignedDoctor === doctorId) : allPatients,
-    [allPatients, doctorId]
-  );
+  useEffect(() => { fetchPatients(user?.domainId ?? undefined); }, [fetchPatients, user?.domainId]);
 
   /** Unacknowledged alert count per patient id */
   const alertsByPatient = useMemo(() => {
@@ -109,7 +103,7 @@ export default function DoctorPatientsPage() {
         header: 'Last Updated',
         sortable: true,
         render: (patient) => (
-          <span className="text-xs text-text-muted">{new Date(patient.lastUpdated).toLocaleTimeString()}</span>
+          <span className="text-xs text-text-muted">{patient.lastUpdated ? new Date(patient.lastUpdated).toLocaleTimeString() : '—'}</span>
         ),
       },
       {

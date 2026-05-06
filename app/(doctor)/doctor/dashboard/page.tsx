@@ -80,17 +80,13 @@ const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number
 };
 
 export default function DoctorDashboardPage() {
-  const { patients: allPatients, fetchPatients } = usePatientStore();
-  useEffect(() => { fetchPatients(); }, [fetchPatients]);
-
+  const { fetchPatients, patients } = usePatientStore();
   const { user } = useAuthStore();
-  const doctorId = user?.domainId;
 
-  // Only show patients assigned to this doctor
-  const patients = useMemo(
-    () => doctorId ? allPatients.filter((p) => p.assignedDoctor === doctorId) : allPatients,
-    [allPatients, doctorId]
-  );
+  // Fetch only patients assigned to this doctor via care_team (backend filters by doctorId)
+  useEffect(() => {
+    fetchPatients(user?.domainId ?? undefined);
+  }, [fetchPatients, user?.domainId]);
 
   const critical = useMemo(() => patients.filter((p) => p.status === 'critical'), [patients]);
   const warning  = useMemo(() => patients.filter((p) => p.status === 'warning'),  [patients]);
@@ -139,7 +135,7 @@ export default function DoctorDashboardPage() {
         className: 'hidden sm:table-cell',
         render: (patient) => (
           <span className="text-text-muted text-sm">
-            {new Date(patient.lastUpdated).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            {patient.lastUpdated ? new Date(patient.lastUpdated).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}
           </span>
         ),
       },

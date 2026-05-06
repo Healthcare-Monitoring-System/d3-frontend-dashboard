@@ -27,7 +27,7 @@ export interface NavItem {
 }
 
 export interface SidebarProps {
-  role: 'doctor' | 'patient' | 'admin';
+  role: 'doctor' | 'patient' | 'admin' | 'h_admin';
   isOpen?: boolean;
   onClose?: () => void;
   onLogout?: () => void;
@@ -95,7 +95,7 @@ const icons = {
   ),
 };
 
-export const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> = {
+export const roleNavigation: Record<'doctor' | 'patient' | 'admin' | 'h_admin', NavItem[]> = {
   doctor: [
     { label: 'Dashboard', href: '/doctor/dashboard', icon: icons.dashboard },
     { label: 'Patients',  href: '/doctor/patients',  icon: icons.patients  },
@@ -108,12 +108,17 @@ export const roleNavigation: Record<'doctor' | 'patient' | 'admin', NavItem[]> =
     { label: 'Settings',  href: '/patient/settings',  icon: icons.settings  },
   ],
   admin: [
-    { label: 'Dashboard',  href: '/admin/dashboard',  icon: icons.dashboard   },
-    { label: 'Users',      href: '/admin/users',       icon: icons.users       },
-    { label: 'Assignments',href: '/admin/assignments', icon: icons.assignments },
-    { label: 'Devices',    href: '/admin/devices',     icon: icons.devices     },
-    { label: 'Settings',   href: '/admin/settings',    icon: icons.settings    },
-    { label: 'Audit Logs', href: '/admin/audit-logs',  icon: icons.auditLogs   },
+    { label: 'Dashboard',   href: '/admin/dashboard',    icon: icons.dashboard   },
+    { label: 'Users',       href: '/admin/users',        icon: icons.users       },
+    { label: 'Assignments', href: '/admin/assignments',  icon: icons.assignments },
+    { label: 'Devices',     href: '/admin/devices',      icon: icons.devices     },
+    { label: 'User Enable', href: '/admin/user-enable',  icon: icons.users       },
+    { label: 'Settings',    href: '/admin/settings',     icon: icons.settings    },
+    { label: 'Audit Logs',  href: '/admin/audit-logs',   icon: icons.auditLogs   },
+  ],
+  h_admin: [
+    { label: 'Dashboard',  href: '/h-admin/dashboard', icon: icons.dashboard },
+    { label: 'Settings',   href: '/h-admin/settings',  icon: icons.settings  },
   ],
 };
 

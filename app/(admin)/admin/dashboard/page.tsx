@@ -19,7 +19,7 @@ import { useDeviceStore } from '@/lib/stores/deviceStore';
 import { useDoctorStore } from '@/lib/stores/doctorStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api/client';
 
 export default function AdminDashboardPage() {
   const { patients, fetchPatients } = usePatientStore();
@@ -30,33 +30,27 @@ export default function AdminDashboardPage() {
   const [activityData, setActivityData] = useState<{ day: string; alerts: number }[]>([]);
 
   useEffect(() => {
-    const since = new Date();
-    since.setDate(since.getDate() - 6);
-    since.setHours(0, 0, 0, 0);
-
-    supabase
-      .from('alerts')
-      .select('ts')
-      .gte('ts', since.toISOString())
-      .then(({ data }) => {
-        if (!data) return;
-        // Build a map day-label → count for the last 7 days
-        const days: { label: string; iso: string }[] = Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(since);
-          d.setDate(d.getDate() + i);
-          return {
-            label: d.toLocaleDateString('en-US', { weekday: 'short' }),
-            iso:   d.toISOString().slice(0, 10),
-          };
-        });
-        const counts: Record<string, number> = {};
-        for (const { iso } of days) counts[iso] = 0;
-        for (const row of data as { ts: string }[]) {
-          const day = row.ts.slice(0, 10);
-          if (day in counts) counts[day]++;
-        }
-        setActivityData(days.map(({ label, iso }) => ({ day: label, alerts: counts[iso] })));
+    // Build 7-day alert activity from backend alerts API
+    apiClient.getAlerts().then((alerts) => {
+      const since = new Date();
+      since.setDate(since.getDate() - 6);
+      since.setHours(0, 0, 0, 0);
+      const days: { label: string; iso: string }[] = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(since);
+        d.setDate(d.getDate() + i);
+        return {
+          label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+          iso:   d.toISOString().slice(0, 10),
+        };
       });
+      const counts: Record<string, number> = {};
+      for (const { iso } of days) counts[iso] = 0;
+      for (const alert of alerts) {
+        const day = new Date(alert.timestamp).toISOString().slice(0, 10);
+        if (day in counts) counts[day]++;
+      }
+      setActivityData(days.map(({ label, iso }) => ({ day: label, alerts: counts[iso] })));
+    }).catch(() => {});
   }, []);
 
   const connected = devices.filter((d) => d.status === 'connected').length;

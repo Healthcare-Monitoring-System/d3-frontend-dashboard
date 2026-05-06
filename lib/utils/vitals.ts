@@ -15,5 +15,7 @@ export function toVitalData(raw: D1VitalData & { patientId?: string }): VitalDat
     temperature: raw.temperature,
     motion_data: JSON.stringify(raw.motion_data),
     timestamp: new Date(raw.timestamp).toISOString(),
+    isFalling: raw.isFalling,
+    isMoving: raw.isMoving,
   };
 }

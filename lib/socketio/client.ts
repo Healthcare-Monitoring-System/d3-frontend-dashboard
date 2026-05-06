@@ -13,7 +13,7 @@ function createSocket(): Socket {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { io } = require('socket.io-client') as typeof import('socket.io-client');
   return io(
-    process.env.NEXT_PUBLIC_SOCKETIO_URL ?? 'http://localhost:3001',
+    process.env.NEXT_PUBLIC_SOCKETIO_URL ?? 'http://127.0.0.1:8000',
     {
       autoConnect: false,
       reconnection: true,
