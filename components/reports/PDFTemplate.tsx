@@ -17,7 +17,6 @@ import {
   StyleSheet,
   Svg,
   Polyline,
-  Rect,
   Line,
   Circle,
 } from '@react-pdf/renderer';

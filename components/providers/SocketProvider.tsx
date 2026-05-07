@@ -119,12 +119,14 @@ export function SocketProvider({ children }: SocketProviderProps) {
       });
     });
 
+    const rooms = subscribedRooms.current;
+
     return () => {
       socket.off('connect', subscribeRooms);
       unsubStore();
       cleanupHandlers();
       disconnectSocket();
-      subscribedRooms.current.clear();
+      rooms.clear();
     };
   }, []);
 

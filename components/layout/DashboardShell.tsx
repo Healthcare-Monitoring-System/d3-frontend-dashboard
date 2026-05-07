@@ -82,7 +82,7 @@ export function DashboardShell({
   const handleLogout = () => {
     try {
       useAuthStore.getState().logout?.();
-    } catch (_) { }
+    } catch { }
 
     document.cookie =
       'auth-token=; path=/; max-age=0';

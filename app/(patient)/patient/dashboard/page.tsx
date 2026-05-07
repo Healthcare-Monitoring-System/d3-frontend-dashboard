@@ -127,10 +127,6 @@ export default function PatientDashboardPage() {
   }
 
   const status = STATUS_CONFIG[patient.status];
-  const latestHeartRate   = hrSparkData[hrSparkData.length - 1] ?? 0;
-  const latestSpO2        = spo2SparkData[spo2SparkData.length - 1] ?? 0;
-  const latestTemperature = tempSparkData[tempSparkData.length - 1] ?? 0;
-
   return (
     <RoleLayout allowedRole="patient">
       <DashboardShell title="My Dashboard" fallbackRole="patient">

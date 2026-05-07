@@ -366,7 +366,7 @@ export default function DoctorDashboardPage() {
                   key: 'download',
                   header: 'Action',
                   className: 'text-right',
-                  render: (r) => (
+                  render: () => (
                     <Link
                       href="/doctor/reports"
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-dark hover:text-navy-light transition-colors"
