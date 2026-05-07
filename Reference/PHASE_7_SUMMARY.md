@@ -90,7 +90,7 @@ interface ReportData {
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  HEALTH MONITORING REPORT          MediCare │
+│  HEALTH MONITORING REPORT          MediPulse │
 │  Period: Apr 5 – Apr 12, 2026                   │
 │  Total readings: 100                             │
 ├─────────────────────────────────────────────────┤

@@ -1,5 +1,5 @@
 /**
- * ToastContainer Component - MediCare Design System
+ * ToastContainer Component - MediPulse Design System
  * Manages toast notification stack (uses existing Toast component)
  */
 

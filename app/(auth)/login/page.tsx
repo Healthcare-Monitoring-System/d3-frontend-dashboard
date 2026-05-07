@@ -22,13 +22,13 @@ function KeycloakLoginPanel() {
           </div>
 
           <div className="space-y-2">
-            <p className="font-heading text-xl tracking-tight text-navy">MediCare</p>
+            <p className="font-heading text-xl tracking-tight text-navy">MediPulse</p>
             <div className="space-y-1">
               <h1 className="text-3xl font-heading font-bold tracking-tight text-text-primary sm:text-4xl">
                 Secure Sign In
               </h1>
               <p className="mx-auto max-w-md text-sm leading-6 text-text-secondary sm:text-base">
-                Continue through the MediCare identity service to access your clinical workspace.
+                Continue through the MediPulse identity service to access your clinical workspace.
               </p>
             </div>
           </div>
@@ -51,11 +51,11 @@ function KeycloakLoginPanel() {
             href={`${backendUrl}/api/auth/login`}
             className="ui-button-base ui-button-primary flex min-h-12 w-full items-center justify-center rounded-xl px-6 text-base"
           >
-            Continue to MediCare Sign-In
+            Continue to MediPulse Sign-In
           </a>
 
           <p className="text-center text-xs leading-5 text-text-muted">
-            You will be redirected to the secure MediCare login page and returned here automatically.
+            You will be redirected to the secure MediPulse login page and returned here automatically.
           </p>
         </div>
       </Card>

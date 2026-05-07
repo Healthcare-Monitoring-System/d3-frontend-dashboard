@@ -1,5 +1,5 @@
 /**
- * SparkLine Component - MediCare Design System
+ * SparkLine Component - MediPulse Design System
  * Mini line chart for 24-hour trends (compact visualization)
  */
 

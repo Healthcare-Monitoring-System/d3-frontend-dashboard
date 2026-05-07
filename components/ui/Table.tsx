@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Table Component - MediCare Design System
+ * Table Component - MediPulse Design System
  * Responsive table with sorting, hover effects, and mobile optimization
  */
 

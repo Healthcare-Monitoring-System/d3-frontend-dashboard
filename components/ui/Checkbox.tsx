@@ -1,5 +1,5 @@
 /**
- * Checkbox Component - MediCare Design System
+ * Checkbox Component - MediPulse Design System
  * Accessible checkbox with label support
  */
 

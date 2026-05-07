@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Modal Component - MediCare Design System
+ * Modal Component - MediPulse Design System
  * Accessible dialog/modal overlays with focus trapping
  */
 

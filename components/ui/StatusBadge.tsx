@@ -1,5 +1,5 @@
 /**
- * StatusBadge Component - MediCare Design System
+ * StatusBadge Component - MediPulse Design System
  * Patient status indicators with colors and icons
  */
 

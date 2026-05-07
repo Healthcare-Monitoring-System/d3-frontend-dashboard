@@ -1,5 +1,5 @@
 /**
- * LiveIndicator Component - MediCare Design System
+ * LiveIndicator Component - MediPulse Design System
  * Shows Socket.IO connection status with pulsing animation
  */
 

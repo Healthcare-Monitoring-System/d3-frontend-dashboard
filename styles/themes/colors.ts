@@ -1,5 +1,5 @@
 /**
- * MediCare Color Palette Constants
+ * MediPulse Color Palette Constants
  * Based on the provided color palette specification
  */
 

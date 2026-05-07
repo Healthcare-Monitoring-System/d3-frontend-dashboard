@@ -1,5 +1,5 @@
 /**
- * Skeleton Component - MediCare Design System
+ * Skeleton Component - MediPulse Design System
  * Loading placeholders with shimmer animation
  */
 

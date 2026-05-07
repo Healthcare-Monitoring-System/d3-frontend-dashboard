@@ -1,5 +1,5 @@
 /**
- * Dropdown Component - MediCare Design System
+ * Dropdown Component - MediPulse Design System
  * Accessible dropdown menu with keyboard navigation
  */
 

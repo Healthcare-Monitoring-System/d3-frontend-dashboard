@@ -66,7 +66,7 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
 
         const hydratedUser: User = {
           id: backendUser.sub,
-          name: backendUser.name || backendUser.preferred_username || backendUser.email || 'MediCare User',
+          name: backendUser.name || backendUser.preferred_username || backendUser.email || 'MediPulse User',
           email: backendUser.email || '',
           role: backendUser.role,
           username: backendUser.preferred_username,

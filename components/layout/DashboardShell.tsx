@@ -66,7 +66,7 @@ export function DashboardShell({
         cookieRole === 'admin'
       )
       ? {
-        name: 'MediCare User',
+        name: 'MediPulse User',
         role: cookieRole as
           | 'doctor'
           | 'patient'
@@ -74,7 +74,7 @@ export function DashboardShell({
       }
       : routeRole
         ? {
-          name: 'MediCare User',
+          name: 'MediPulse User',
           role: routeRole,
         }
         : null;

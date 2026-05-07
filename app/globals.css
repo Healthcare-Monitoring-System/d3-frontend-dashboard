@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════
-   MediCare Monitoring System - Color Palette & Theme
+   MediPulse Monitoring System - Color Palette & Theme
    ══════════════════════════════════════════════════════════ */
 
 :root {
-  /* MediCare Color Palette */
+  /* MediPulse Color Palette */
 
   --color-login-button-inactive: #00a6f4; /* used for inactive auth tabs */
   --color-login: #00a6f4; /* used for login nav item */

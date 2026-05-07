@@ -1,5 +1,5 @@
 /**
- * UserMenu Component - MediCare Design System
+ * UserMenu Component - MediPulse Design System
  * User profile dropdown menu
  */
 

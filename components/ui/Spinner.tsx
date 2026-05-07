@@ -1,5 +1,5 @@
 /**
- * Spinner Component - MediCare Design System
+ * Spinner Component - MediPulse Design System
  * Loading indicators
  */
 

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Global Error Page - MediCare
+ * Global Error Page - MediPulse
  * Catches unhandled errors at the app level
  */
 

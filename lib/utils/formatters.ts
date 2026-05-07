@@ -1,5 +1,5 @@
 /**
- * Formatting Utilities for MediCare Monitoring System
+ * Formatting Utilities for MediPulse Monitoring System
  */
 
 import { format, formatDistanceToNow } from 'date-fns';

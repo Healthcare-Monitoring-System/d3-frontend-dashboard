@@ -1,5 +1,5 @@
 /**
- * AlertItem Component - MediCare Design System
+ * AlertItem Component - MediPulse Design System
  * Displays alert/notification with icon, message, timestamp, and severity
  */
 

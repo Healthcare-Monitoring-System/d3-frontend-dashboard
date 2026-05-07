@@ -1,5 +1,5 @@
 /**
- * ConnectionBanner Component - MediCare Design System
+ * ConnectionBanner Component - MediPulse Design System
  * Displays banner when offline or connection is lost
  */
 

@@ -1,5 +1,5 @@
 /**
- * DeviceStatusCard Component - MediCare Design System
+ * DeviceStatusCard Component - MediPulse Design System
  * Shows device name, type, connection status, and last sync time
  */
 

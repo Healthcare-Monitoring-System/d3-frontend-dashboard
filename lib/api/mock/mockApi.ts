@@ -1,5 +1,5 @@
 /**
- * Mock API - MediCare
+ * Mock API - MediPulse
  * Auth is mock (Keycloak will replace this later).
  * Profile data is now loaded from the backend REST API, not directly from Supabase.
  */

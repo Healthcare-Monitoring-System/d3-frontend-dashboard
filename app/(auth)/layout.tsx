@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AuthNavWrapper } from '@/components/layout/AuthNavWrapper';
 
 export const metadata: Metadata = {
-  title: 'Sign In — MediCare',
+  title: 'Sign In — MediPulse',
 };
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {

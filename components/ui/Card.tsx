@@ -1,5 +1,5 @@
 /**
- * Card Component - MediCare Design System
+ * Card Component - MediPulse Design System
  * Glassmorphism card with optional header and footer
  */
 

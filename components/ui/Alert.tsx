@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Alert Component - MediCare Design System
+ * Alert Component - MediPulse Design System
  * Displays contextual feedback messages
  */
 

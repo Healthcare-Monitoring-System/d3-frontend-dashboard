@@ -1,5 +1,5 @@
 /**
- * Button Component - MediCare Design System
+ * Button Component - MediPulse Design System
  * Accessible, responsive button with multiple variants
  */
 

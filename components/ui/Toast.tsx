@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Toast Component - MediCare Design System
+ * Toast Component - MediPulse Design System
  * Notification toasts for alerts and messages
  */
 

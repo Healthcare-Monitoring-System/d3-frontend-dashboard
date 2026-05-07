@@ -1,5 +1,5 @@
 /**
- * VitalCard Component - MediCare Design System
+ * VitalCard Component - MediPulse Design System
  * Displays patient vital signs with status indicators
  */
 

@@ -1,5 +1,5 @@
 /**
- * Validation Utilities for MediCare Monitoring System
+ * Validation Utilities for MediPulse Monitoring System
  */
 
 /**

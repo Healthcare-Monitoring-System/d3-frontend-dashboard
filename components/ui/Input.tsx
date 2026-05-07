@@ -1,5 +1,5 @@
 /**
- * Input Component - MediCare Design System
+ * Input Component - MediPulse Design System
  * Accessible text input with labels, errors, and icons
  */
 

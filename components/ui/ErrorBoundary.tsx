@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * ErrorBoundary Component - MediCare Design System
+ * ErrorBoundary Component - MediPulse Design System
  * Catches JavaScript errors in child components and renders fallback UI
  */
 

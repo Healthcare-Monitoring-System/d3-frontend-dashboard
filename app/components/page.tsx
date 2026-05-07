@@ -2,7 +2,7 @@
 
 /**
  * Component Showcase Page
- * Demonstrates all Phase 2 MediCare components
+ * Demonstrates all Phase 2 MediPulse components
  */
 
 import React, { useState } from 'react';

@@ -1,6 +1,6 @@
-# MediCare UI Animations — How They Work
+# MediPulse UI Animations — How They Work
 
-This document explains the two decorative animation systems in the MediCare dashboard: the **background ambient bubbles** (global, CSS-only) and the **sidebar polygonal mesh** (canvas-based, interactive).
+This document explains the two decorative animation systems in the MediPulse dashboard: the **background ambient bubbles** (global, CSS-only) and the **sidebar polygonal mesh** (canvas-based, interactive).
 
 ---
 
@@ -166,7 +166,7 @@ function edgeFade(y, H) {
   return Math.max(0, Math.min(top, bottom));
 }
 ```
-Any node or line whose `y` position falls inside the header (top 88px) or footer (bottom 160px) zone has its alpha multiplied to zero, making it completely invisible. The zones match the pixel heights of the MediCare brand bar and the Dr. Sarah Johnson profile card + buttons.
+Any node or line whose `y` position falls inside the header (top 88px) or footer (bottom 160px) zone has its alpha multiplied to zero, making it completely invisible. The zones match the pixel heights of the MediPulse brand bar and the Dr. Sarah Johnson profile card + buttons.
 
 #### Theme token reading
 Instead of hardcoding colours, every frame the component reads CSS variables:

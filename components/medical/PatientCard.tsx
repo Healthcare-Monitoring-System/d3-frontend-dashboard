@@ -1,5 +1,5 @@
 /**
- * PatientCard Component - MediCare Design System
+ * PatientCard Component - MediPulse Design System
  * Displays patient avatar, name, ID, and health status badge
  */
 

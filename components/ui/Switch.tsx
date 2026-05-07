@@ -1,5 +1,5 @@
 /**
- * Switch Component - MediCare Design System
+ * Switch Component - MediPulse Design System
  * Toggle switch for boolean settings
  */
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Admin Panel — MediCare',
+  title: 'Admin Panel — MediPulse',
 };
 
 export default function AdminGroupLayout({ children }: { children: React.ReactNode }) {

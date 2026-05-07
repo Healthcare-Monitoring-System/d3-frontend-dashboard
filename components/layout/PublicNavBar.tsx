@@ -68,7 +68,7 @@ export function PublicNavBar({
             className="text-lg font-bold tracking-tight"
             style={{ color: 'var(--color-text-primary)' }}
           >
-            Medi<span style={{ color: 'var(--color-navy)' }}>Care</span>
+            Medi<span style={{ color: 'var(--color-navy)' }}>Pulse</span>
           </span>
         </Link>
 

@@ -1,5 +1,5 @@
 /**
- * Badge Component - MediCare Design System
+ * Badge Component - MediPulse Design System
  * Status indicators and labels
  */
 

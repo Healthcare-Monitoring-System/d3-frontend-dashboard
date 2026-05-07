@@ -1,5 +1,5 @@
 /**
- * SoundSettings Component - MediCare Design System
+ * SoundSettings Component - MediPulse Design System
  * Sound toggle, volume slider, and test button for notifications
  */
 

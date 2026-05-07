@@ -1,5 +1,5 @@
 /**
- * Sound utilities for MediCare alert system.
+ * Sound utilities for MediPulse alert system.
  * Uses the Web Audio API — no external dependencies, SSR-safe.
  */
 

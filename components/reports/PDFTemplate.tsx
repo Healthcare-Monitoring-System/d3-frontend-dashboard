@@ -1,5 +1,5 @@
 /**
- * PDFTemplate — MediCare
+ * PDFTemplate — MediPulse
  * React-PDF Document template for patient health monitoring reports.
  * Uses @react-pdf/renderer SVG primitives for sparkline charts.
  *
@@ -342,7 +342,7 @@ export function PDFReportDocument({ data }: { data: ReportData }) {
   return (
     <Document
       title={`Health Report — ${patient.name}`}
-      author="MediCare System"
+      author="MediPulse System"
       subject="Patient Health Monitoring Report"
     >
       <Page size="A4" style={s.page}>
@@ -354,7 +354,7 @@ export function PDFReportDocument({ data }: { data: ReportData }) {
             <Text style={s.reportSubtitle}>Total readings: {totalReadings}</Text>
           </View>
           <View style={s.headerRight}>
-            <Text style={s.brandName}>MediCare</Text>
+            <Text style={s.brandName}>MediPulse</Text>
             <Text style={s.brandTagline}>Real-Time Patient Monitoring</Text>
           </View>
         </View>
@@ -539,7 +539,7 @@ export function PDFReportDocument({ data }: { data: ReportData }) {
         {/* ── Footer ── */}
         <View style={s.footer} fixed>
           <Text style={s.footerText}>Generated: {data.generatedAt}</Text>
-          <Text style={s.footerBrand}>MediCare — Confidential Medical Record</Text>
+          <Text style={s.footerBrand}>MediPulse — Confidential Medical Record</Text>
           <Text
             style={s.footerText}
             render={({ pageNumber, totalPages }) => `Page ${pageNumber} / ${totalPages}`}

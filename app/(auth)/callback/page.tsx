@@ -55,7 +55,7 @@ function CallbackHandler() {
 
         const user: User = {
           id: data.user.sub,
-          name: data.user.name || data.user.preferred_username || data.user.email || 'MediCare User',
+          name: data.user.name || data.user.preferred_username || data.user.email || 'MediPulse User',
           email: data.user.email || '',
           role: data.user.role as User['role'],
           username: data.user.preferred_username,
@@ -86,7 +86,7 @@ function CallbackHandler() {
           </div>
 
           <div className="space-y-2">
-            <p className="font-heading text-xl tracking-tight text-navy">MediCare</p>
+            <p className="font-heading text-xl tracking-tight text-navy">MediPulse</p>
             <div className="space-y-1">
               <h1 className="text-3xl font-heading font-bold tracking-tight text-text-primary sm:text-4xl">
                 Completing Sign-In

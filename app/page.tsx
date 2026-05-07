@@ -588,7 +588,7 @@ export default function LandingPage() {
                   animation: 'lp-fade-up 0.6s ease 0.28s both',
                 }}
               >
-                MediCare streams live vitals from IoT bedside devices directly to your clinical workspace — with instant threshold alerts and purpose-built dashboards for doctors, nurses, and administrators.
+                MediPulse streams live vitals from IoT bedside devices directly to your clinical workspace — with instant threshold alerts and purpose-built dashboards for doctors, nurses, and administrators.
               </p>
 
               {/* feature items */}

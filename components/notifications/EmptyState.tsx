@@ -1,5 +1,5 @@
 /**
- * EmptyState Component - MediCare Design System
+ * EmptyState Component - MediPulse Design System
  * Displays "No Data Found" message with optional icon and action button
  */
 

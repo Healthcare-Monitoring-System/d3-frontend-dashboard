@@ -1,5 +1,5 @@
 /**
- * Staff / user types for MediCare system.
+ * Staff / user types for MediPulse system.
  */
 
 export interface Doctor {

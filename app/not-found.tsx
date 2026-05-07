@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 /**
- * Global 404 Page - MediCare
+ * Global 404 Page - MediPulse
  */
 
 export default function NotFound() {

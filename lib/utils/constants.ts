@@ -1,8 +1,8 @@
 /**
- * App-wide constants for MediCare Monitoring System
+ * App-wide constants for MediPulse Monitoring System
  */
 
-export const APP_NAME = 'MediCare Monitoring System';
+export const APP_NAME = 'MediPulse Monitoring System';
 export const APP_VERSION = '1.0.0';
 
 export const API_CONFIG = {

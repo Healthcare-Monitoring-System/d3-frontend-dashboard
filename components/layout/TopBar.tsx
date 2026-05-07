@@ -1,5 +1,5 @@
 /**
- * TopBar Component - MediCare Design System
+ * TopBar Component - MediPulse Design System
  * Mobile-only top bar with dropdown navigation menu
  */
 

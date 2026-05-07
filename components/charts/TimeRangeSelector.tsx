@@ -1,5 +1,5 @@
 /**
- * TimeRangeSelector Component - MediCare Design System
+ * TimeRangeSelector Component - MediPulse Design System
  * 5m/1h/24h time range buttons (desktop) / dropdown (mobile)
  */
 
