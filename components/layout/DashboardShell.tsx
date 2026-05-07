@@ -95,8 +95,9 @@ export function DashboardShell({
 
     localStorage.removeItem('auth-storage');
 
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
     window.location.href =
-      'http://localhost:8000/api/auth/logout';
+      `${backendUrl}/api/auth/logout`;
   };
 
   if (!displayUser) {

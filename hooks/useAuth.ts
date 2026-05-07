@@ -10,6 +10,8 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
+
 function clearClientAuthCookies() {
   document.cookie = 'session_id=; path=/; max-age=0';
   document.cookie = 'auth-token=; path=/; max-age=0';
@@ -22,13 +24,13 @@ export function useAuth() {
 
   const login = useCallback(
     async () => {
-      window.location.href = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`;
+      window.location.href = `${BACKEND_URL}/api/auth/login`;
     },
     []
   );
 
   const logout = useCallback(async () => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
+    const res = await fetch(`${BACKEND_URL}/api/auth/logout`, {
       method: 'GET',
       credentials: 'include',
     }).catch(() => null);

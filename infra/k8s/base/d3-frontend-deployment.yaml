@@ -20,11 +20,13 @@ spec:
             - containerPort: 3000
           env:
             - name: NEXT_PUBLIC_API_URL
-              value: "http://backend-api:8000/api"
+              value: "https://api.medipulse.life"
+            - name: NEXT_PUBLIC_BACKEND_URL
+              value: "https://api.medipulse.life"
             - name: NEXT_PUBLIC_SOCKET_URL
-              value: ""
+              value: "https://api.medipulse.life"
             - name: NEXT_PUBLIC_SOCKETIO_URL
-              value: ""
+              value: "https://api.medipulse.life"
           envFrom:
             - configMapRef:
                 name: d2-config

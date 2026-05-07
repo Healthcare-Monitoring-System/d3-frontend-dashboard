@@ -11,6 +11,8 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore, type User } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
+
 interface RoleLayoutProps {
   allowedRole: 'doctor' | 'patient' | 'admin' | 'h_admin';
   children: React.ReactNode;
@@ -45,10 +47,8 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 3000);
 
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8000';
-
       try {
-        const res = await fetch(`${backendUrl}/api/auth/me`, {
+        const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
           credentials: 'include',
           signal: controller.signal,
         });

@@ -26,6 +26,7 @@ function setClientAuthCookies(token: string, role: string) {
 }
 
 function CallbackHandler() {
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
   const searchParams = useSearchParams();
   const code = searchParams.get('code');
   const state = searchParams.get('state');
@@ -41,7 +42,7 @@ function CallbackHandler() {
     (async () => {
       try {
         setStatus('Exchanging secure sign-in code...');
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/callback`, {
+        const res = await fetch(`${backendUrl}/api/auth/callback`, {
           method: 'POST',
           credentials: "include",
           headers: { 'Content-Type': 'application/json' },
@@ -72,7 +73,7 @@ function CallbackHandler() {
         setStatus('Sign-in could not be completed');
       }
     })();
-  }, [code, state, router]);
+  }, [backendUrl, code, state, router]);
 
   return (
     <div className="ui-auth-shell">
