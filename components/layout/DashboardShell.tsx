@@ -22,6 +22,7 @@ interface DashboardShellProps {
 
 function getCookieValue(name: string): string | undefined {
   if (typeof document === 'undefined') return undefined;
+
   return document.cookie
     .split('; ')
     .find((row) => row.startsWith(`${name}=`))
@@ -30,36 +31,72 @@ function getCookieValue(name: string): string | undefined {
 
 function getRouteRole(): 'doctor' | 'patient' | 'admin' | null {
   if (typeof window === 'undefined') return null;
+
   const pathname = window.location.pathname;
+
   if (pathname.startsWith('/doctor')) return 'doctor';
   if (pathname.startsWith('/patient')) return 'patient';
   if (pathname.startsWith('/admin')) return 'admin';
+
   return null;
 }
 
-export function DashboardShell({ children, title, fallbackRole }: DashboardShellProps) {
+export function DashboardShell({
+  children,
+  title,
+  fallbackRole,
+}: DashboardShellProps) {
   const { user } = useAuthStore();
-  // const { isConnected, isReconnecting } = useSocketStore();
+
+  const { isConnected, isReconnecting } = useSocketStore();
+
   const scrollRef = useRef<HTMLDivElement>(null);
-  const cookieRole = decodeURIComponent(getCookieValue('auth-role') ?? '');
-  const routeRole = fallbackRole ?? getRouteRole();
-  const displayUser = user ?? (
-    cookieRole === 'doctor' || cookieRole === 'patient' || cookieRole === 'admin'
-      ? { name: 'MediCare User', role: cookieRole as 'doctor' | 'patient' | 'admin' }
-      : routeRole
-        ? { name: 'MediCare User', role: routeRole }
-        : null
+
+  const cookieRole = decodeURIComponent(
+    getCookieValue('auth-role') ?? ''
   );
+
+  const routeRole = fallbackRole ?? getRouteRole();
+
+  const displayUser =
+    user ??
+      (
+        cookieRole === 'doctor' ||
+        cookieRole === 'patient' ||
+        cookieRole === 'admin'
+      )
+      ? {
+        name: 'MediCare User',
+        role: cookieRole as
+          | 'doctor'
+          | 'patient'
+          | 'admin',
+      }
+      : routeRole
+        ? {
+          name: 'MediCare User',
+          role: routeRole,
+        }
+        : null;
 
   const handleLogout = () => {
     try {
       useAuthStore.getState().logout?.();
     } catch (_) { }
-    document.cookie = 'auth-token=; path=/; max-age=0';
-    document.cookie = 'auth-role=; path=/; max-age=0';
-    document.cookie = 'session_id=; path=/; max-age=0';
+
+    document.cookie =
+      'auth-token=; path=/; max-age=0';
+
+    document.cookie =
+      'auth-role=; path=/; max-age=0';
+
+    document.cookie =
+      'session_id=; path=/; max-age=0';
+
     localStorage.removeItem('auth-storage');
-    window.location.href = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`;
+
+    window.location.href =
+      'http://localhost:8000/api/auth/logout';
   };
 
   if (!displayUser) {
@@ -67,28 +104,60 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
       <div className="min-h-screen flex items-center justify-center bg-slate-bg">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-normal animate-ping" />
-          <span className="text-text-muted text-sm">Preparing dashboard...</span>
+
+          <span className="text-text-muted text-sm">
+            Preparing dashboard...
+          </span>
         </div>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: 40 }}>
-      <h1>Hydration Test</h1>
+    <div
+      className="flex h-screen overflow-hidden"
+      style={{
+        background: 'var(--background)',
+        backgroundAttachment: 'fixed',
+      }}
+    >
+      <CriticalAlertBanner />
 
-      <button
-        onClick={() => {
-          alert('CLICK WORKS');
-        }}
-        style={{
-          padding: '12px 20px',
-          background: 'red',
-          color: 'white',
-        }}
+      <Sidebar
+        role={displayUser.role}
+        onLogout={handleLogout}
+        userName={displayUser.name}
+      />
+
+      <div
+        ref={scrollRef}
+        className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        TEST BUTTON
-      </button>
+        <ConnectionBanner
+          isOnline={
+            isConnected ||
+            (typeof window !== 'undefined' &&
+              navigator.onLine)
+          }
+          isReconnecting={isReconnecting}
+        />
+
+        <TopBar
+          title={title}
+          role={displayUser.role}
+          userName={displayUser.name}
+          onLogout={handleLogout}
+        />
+
+        <main
+          id="main-content"
+          className="flex-1 p-4 md:p-6 lg:p-8"
+        >
+          {children}
+        </main>
+
+        <ScrollToTop containerRef={scrollRef} />
+      </div>
     </div>
   );
 }
