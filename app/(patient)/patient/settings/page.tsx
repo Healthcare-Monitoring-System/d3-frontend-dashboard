@@ -67,7 +67,7 @@ export default function PatientSettingsPage() {
 
   return (
     <RoleLayout allowedRole="patient">
-      <DashboardShell title="Settings">
+      <DashboardShell title="Settings" fallbackRole="patient">
         <div className="mx-auto max-w-3xl space-y-6">
 
           <Card>

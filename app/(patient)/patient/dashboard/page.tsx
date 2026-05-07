@@ -38,9 +38,10 @@ export default function PatientDashboardPage() {
   useEffect(() => {
     let cancelled = false;
 
-    Promise.allSettled([fetchPatients(), fetchDevices()]).finally(() => {
+    fetchPatients().finally(() => {
       if (!cancelled) setHasRequestedPatients(true);
     });
+    fetchDevices().catch(() => undefined);
 
     return () => {
       cancelled = true;
@@ -95,11 +96,14 @@ export default function PatientDashboardPage() {
 
   // ── Loading / empty guards ──────────────────────────────────────────────
 
-  if ((!hasRequestedPatients || patientsLoading) && patients.length === 0) {
+  if ((!hasRequestedPatients || patientsLoading) && patients.length === 0 && !patientsError) {
     return (
       <RoleLayout allowedRole="patient">
         <DashboardShell title="My Dashboard" fallbackRole="patient">
           <div className="space-y-4">
+            <div className="rounded-2xl border border-card-border bg-card-bg p-6 text-text-secondary">
+              Loading patient dashboard...
+            </div>
             <Skeleton className="h-32 w-full rounded-2xl" />
             <Skeleton className="h-48 w-full rounded-2xl" />
           </div>

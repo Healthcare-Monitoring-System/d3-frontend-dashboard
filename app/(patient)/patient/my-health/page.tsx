@@ -36,9 +36,10 @@ export default function PatientMyHealthPage() {
   useEffect(() => {
     let cancelled = false;
 
-    Promise.allSettled([fetchPatients(), fetchDevices()]).finally(() => {
+    fetchPatients().finally(() => {
       if (!cancelled) setHasRequestedPatients(true);
     });
+    fetchDevices().catch(() => undefined);
 
     return () => {
       cancelled = true;

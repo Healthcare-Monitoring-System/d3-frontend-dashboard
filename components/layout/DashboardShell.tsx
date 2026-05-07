@@ -51,7 +51,17 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
       : null
   );
 
+  const clearLocalAuth = () => {
+    document.cookie = 'session_id=; path=/; max-age=0';
+    document.cookie = 'auth-token=; path=/; max-age=0';
+    document.cookie = 'auth-role=; path=/; max-age=0';
+    localStorage.removeItem('auth-storage');
+    useAuthStore.getState().logout();
+  };
+
   const handleLogout = async () => {
+    clearLocalAuth();
+
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 2500);
     const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
@@ -61,10 +71,7 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
     }).catch(() => null);
     window.clearTimeout(timeout);
     const data = await res?.json().catch(() => null);
-    document.cookie = 'session_id=; path=/; max-age=0';
-    document.cookie = 'auth-token=; path=/; max-age=0';
-    document.cookie = 'auth-role=; path=/; max-age=0';
-    useAuthStore.getState().logout();
+
     if (data?.url) {
       window.location.href = data.url;
       return;
