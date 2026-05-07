@@ -17,6 +17,7 @@ import { useSocketStore } from '@/lib/stores/socketStore';
 interface DashboardShellProps {
   children: React.ReactNode;
   title?: string;
+  fallbackRole?: 'doctor' | 'patient' | 'admin';
 }
 
 function getCookieValue(name: string): string | undefined {
@@ -27,23 +28,40 @@ function getCookieValue(name: string): string | undefined {
     ?.split('=')[1];
 }
 
-export function DashboardShell({ children, title }: DashboardShellProps) {
+function getRouteRole(): 'doctor' | 'patient' | 'admin' | null {
+  if (typeof window === 'undefined') return null;
+  const pathname = window.location.pathname;
+  if (pathname.startsWith('/doctor')) return 'doctor';
+  if (pathname.startsWith('/patient')) return 'patient';
+  if (pathname.startsWith('/admin')) return 'admin';
+  return null;
+}
+
+export function DashboardShell({ children, title, fallbackRole }: DashboardShellProps) {
   const { user } = useAuthStore();
   const { isConnected, isReconnecting } = useSocketStore();
   const scrollRef = useRef<HTMLDivElement>(null);
   const cookieRole = decodeURIComponent(getCookieValue('auth-role') ?? '');
+  const routeRole = fallbackRole ?? getRouteRole();
   const displayUser = user ?? (
     cookieRole === 'doctor' || cookieRole === 'patient' || cookieRole === 'admin'
       ? { name: 'MediCare User', role: cookieRole as 'doctor' | 'patient' | 'admin' }
+      : routeRole
+        ? { name: 'MediCare User', role: routeRole }
       : null
   );
 
   const handleLogout = async () => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 2500);
     const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
       method: 'GET',
       credentials: 'include',
+      signal: controller.signal,
     }).catch(() => null);
+    window.clearTimeout(timeout);
     const data = await res?.json().catch(() => null);
+    document.cookie = 'session_id=; path=/; max-age=0';
     document.cookie = 'auth-token=; path=/; max-age=0';
     document.cookie = 'auth-role=; path=/; max-age=0';
     useAuthStore.getState().logout();
@@ -54,7 +72,16 @@ export function DashboardShell({ children, title }: DashboardShellProps) {
     window.location.href = '/login';
   };
 
-  if (!displayUser) return null;
+  if (!displayUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-bg">
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-normal animate-ping" />
+          <span className="text-text-muted text-sm">Preparing dashboard...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

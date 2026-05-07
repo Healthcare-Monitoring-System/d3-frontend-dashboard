@@ -11,6 +11,7 @@ import { useAuthStore } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
 
 function clearClientAuthCookies() {
+  document.cookie = 'session_id=; path=/; max-age=0';
   document.cookie = 'auth-token=; path=/; max-age=0';
   document.cookie = 'auth-role=; path=/; max-age=0';
 }

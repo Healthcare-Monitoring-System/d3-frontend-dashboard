@@ -24,6 +24,12 @@ function getCookieValue(name: string): string | undefined {
     ?.split('=')[1];
 }
 
+function clearAuthCookies() {
+  document.cookie = 'session_id=; path=/; max-age=0';
+  document.cookie = 'auth-token=; path=/; max-age=0';
+  document.cookie = 'auth-role=; path=/; max-age=0';
+}
+
 export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
@@ -75,6 +81,7 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
         };
 
         if (!cancelled) {
+          setFallbackUser(hydratedUser);
           useAuthStore.setState({
             user: hydratedUser,
             token: 'backend-session',
@@ -85,24 +92,10 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
         }
       } catch {
         if (!cancelled) {
-          const cookieRole = decodeURIComponent(getCookieValue('auth-role') ?? '');
-          const cookieToken = getCookieValue('auth-token');
-          if (cookieRole === allowedRole) {
-            const cookieUser: User = {
-              id: 'backend-session',
-              name: 'MediCare User',
-              email: '',
-              role: cookieRole as User['role'],
-            };
-            setFallbackUser(cookieUser);
-            useAuthStore.setState({
-              user: cookieUser,
-              token: cookieToken ? decodeURIComponent(cookieToken) : 'backend-session',
-              isAuthenticated: true,
-              isLoading: false,
-            });
-          }
+          clearAuthCookies();
+          useAuthStore.getState().logout();
           setIsHydratingSession(false);
+          router.replace('/login?auth=session_expired');
         }
       } finally {
         window.clearTimeout(timeout);

@@ -31,10 +31,26 @@ export default function PatientMyHealthPage() {
   const { user } = useAuthStore();
   const { patients, getById: getPatient, fetchPatients, isLoading: patientsLoading } = usePatientStore();
   const { devices: allDevices, fetchDevices } = useDeviceStore();
-  useEffect(() => { fetchPatients(); fetchDevices(); }, [fetchPatients, fetchDevices]);
+  const [hasRequestedPatients, setHasRequestedPatients] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.allSettled([fetchPatients(), fetchDevices()]).finally(() => {
+      if (!cancelled) setHasRequestedPatients(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchPatients, fetchDevices]);
 
   const patient = useMemo(
-    () => (user?.id ? getPatient(user.id) : undefined) ?? patients[0],
+    () =>
+      (user?.domainId ? getPatient(user.domainId) : undefined) ??
+      (user?.id ? getPatient(user.id) : undefined) ??
+      (user?.email ? patients.find((p) => p.email.toLowerCase() === user.email.toLowerCase()) : undefined) ??
+      patients[0],
     [user, getPatient, patients]
   );
 
@@ -163,10 +179,10 @@ export default function PatientMyHealthPage() {
 
   // ── Guards ────────────────────────────────────────────────────────────────
 
-  if (patientsLoading && patients.length === 0) {
+  if ((!hasRequestedPatients || patientsLoading) && patients.length === 0) {
     return (
       <RoleLayout allowedRole="patient">
-        <DashboardShell title="My Health">
+        <DashboardShell title="My Health" fallbackRole="patient">
           <div className="space-y-4">
             <Skeleton className="h-24 w-full rounded-2xl" />
             <Skeleton className="h-64 w-full rounded-2xl" />
@@ -179,7 +195,7 @@ export default function PatientMyHealthPage() {
   if (!patient) {
     return (
       <RoleLayout allowedRole="patient">
-        <DashboardShell title="My Health">
+        <DashboardShell title="My Health" fallbackRole="patient">
           <div className="text-center py-20 text-text-muted">Patient record not found.</div>
         </DashboardShell>
       </RoleLayout>
@@ -188,7 +204,7 @@ export default function PatientMyHealthPage() {
 
   return (
     <RoleLayout allowedRole="patient">
-      <DashboardShell title="My Health">
+      <DashboardShell title="My Health" fallbackRole="patient">
         <div className="space-y-5 max-w-5xl mx-auto">
 
           {/* Patient mini-header */}
