@@ -122,22 +122,22 @@ export default function AdminDashboardPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             <StatCard
-              title="Total Users"
+              label="Total Users"
               value={totalUsers}
             />
 
             <StatCard
-              title="Connected Devices"
+              label="Connected Devices"
               value={connected}
             />
 
             <StatCard
-              title="Disconnected Devices"
+              label="Disconnected Devices"
               value={disconnected}
             />
 
             <StatCard
-              title="Critical Patients"
+              label="Critical Patients"
               value={critical}
             />
           </div>
