@@ -29,25 +29,13 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
   const { isAuthenticated, user } = useAuthStore();
   const hasDocument = typeof document !== 'undefined';
   const cookieRole = hasDocument ? decodeURIComponent(getCookieValue('auth-role') ?? '') : '';
-  const cookieToken = hasDocument ? getCookieValue('auth-token') : undefined;
-  const hasMatchingCookieRole = !!cookieToken && cookieRole === allowedRole;
+  const hasMatchingCookieRole = cookieRole === allowedRole;
   const hasMatchingStoreRole = isAuthenticated && user?.role === allowedRole;
 
   useEffect(() => {
     if (hasMatchingStoreRole) return;
 
     if (hasMatchingCookieRole) {
-      useAuthStore.setState({
-        user: {
-          id: 'backend-session',
-          name: 'MediCare User',
-          email: '',
-          role: cookieRole as User['role'],
-        },
-        token: decodeURIComponent(cookieToken),
-        isAuthenticated: true,
-        isLoading: false,
-      });
       return;
     }
 
@@ -60,8 +48,6 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
   }, [
     hasMatchingStoreRole,
     hasMatchingCookieRole,
-    cookieRole,
-    cookieToken,
     isAuthenticated,
     user,
     router,
@@ -98,14 +84,17 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
           isLoading: false,
         });
       })
-      .catch(() => undefined)
+      .catch(() => {
+        useAuthStore.getState().logout();
+        router.replace('/login');
+      })
       .finally(() => window.clearTimeout(timeout));
 
     return () => {
       controller.abort();
       window.clearTimeout(timeout);
     };
-  }, [hasMatchingCookieRole]);
+  }, [hasMatchingCookieRole, router]);
 
   if (!hasDocument) {
     return (

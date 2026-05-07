@@ -23,7 +23,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const tokenCookie = request.cookies.get('auth-token');
+  const tokenCookie = request.cookies.get('session_id');
   const roleCookie = request.cookies.get('auth-role');
   const isAuthenticated = !!tokenCookie?.value;
   const role = roleCookie?.value;
