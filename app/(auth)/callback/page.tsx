@@ -21,6 +21,20 @@ function CallbackHandler() {
                     body: JSON.stringify({ code, state }),
                 });
                 if (res.ok) {
+                    const data = await res.json();
+                    
+                    const { useAuthStore } = await import('@/lib/stores/authStore');
+                    useAuthStore.setState({
+                        user: {
+                            id: data.session_id || 'unknown',
+                            name: data.name || data.preferred_username || 'User',
+                            email: data.email || '',
+                            role: data.role || 'patient',
+                        },
+                        token: data.session_id,
+                        isAuthenticated: true,
+                    });
+                    
                     router.replace('/');
                 } else {
                     console.error('Authentication failed:', await res.text());

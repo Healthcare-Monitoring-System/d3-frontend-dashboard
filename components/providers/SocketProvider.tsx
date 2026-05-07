@@ -206,11 +206,12 @@ interface SocketProviderProps {
 }
 
 export function SocketProvider({ children }: SocketProviderProps) {
+  const token = useAuthStore((state) => state.token);
+
   useEffect(() => {
     // Mode 1: real Socket.IO
     if (HAS_SOCKETIO) {
       const cleanupHandlers = setupSocketHandlers();
-      const { token } = useAuthStore.getState();
       if (token) connectSocket(token);
       return () => {
         cleanupHandlers();
@@ -228,10 +229,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
       '[SocketProvider] No real-time transport configured. ' +
         'Set NEXT_PUBLIC_SOCKETIO_URL or NEXT_PUBLIC_SUPABASE_URL.',
     );
-
-  // Run once on mount — deps intentionally empty
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [token]);
 
   return <>{children}</>;
 }
