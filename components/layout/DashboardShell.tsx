@@ -39,7 +39,7 @@ function getRouteRole(): 'doctor' | 'patient' | 'admin' | null {
 
 export function DashboardShell({ children, title, fallbackRole }: DashboardShellProps) {
   const { user } = useAuthStore();
-  const { isConnected, isReconnecting } = useSocketStore();
+  // const { isConnected, isReconnecting } = useSocketStore();
   const scrollRef = useRef<HTMLDivElement>(null);
   const cookieRole = decodeURIComponent(getCookieValue('auth-role') ?? '');
   const routeRole = fallbackRole ?? getRouteRole();
@@ -59,7 +59,7 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
     document.cookie = 'auth-role=; path=/; max-age=0';
     document.cookie = 'session_id=; path=/; max-age=0';
     localStorage.removeItem('auth-storage');
-    window.location.href = 'http://127.0.0.1:8000/api/auth/logout';
+    window.location.href = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`;
   };
 
   if (!displayUser) {
@@ -74,38 +74,21 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
   }
 
   return (
-    <div
-      className="flex h-screen overflow-hidden"
-      style={{
-        background: 'var(--background)',
-        backgroundAttachment: 'fixed',
-      }}
-    >
-      <CriticalAlertBanner />
-      <Sidebar
-        role={displayUser.role}
-        onLogout={handleLogout}
-        userName={displayUser.name}
-      />
+    <div style={{ padding: 40 }}>
+      <h1>Hydration Test</h1>
 
-      <div ref={scrollRef} className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <ConnectionBanner
-          isOnline={isConnected || (typeof window !== 'undefined' && navigator.onLine)}
-          isReconnecting={isReconnecting}
-        />
-
-        <TopBar
-          title={title}
-          role={displayUser.role}
-          userName={displayUser.name}
-          onLogout={handleLogout}
-        />
-
-        <main id="main-content" className="flex-1 p-4 md:p-6 lg:p-8">
-          {children}
-        </main>
-        <ScrollToTop containerRef={scrollRef} />
-      </div>
+      <button
+        onClick={() => {
+          alert('CLICK WORKS');
+        }}
+        style={{
+          padding: '12px 20px',
+          background: 'red',
+          color: 'white',
+        }}
+      >
+        TEST BUTTON
+      </button>
     </div>
   );
 }

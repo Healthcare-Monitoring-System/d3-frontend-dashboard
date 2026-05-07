@@ -45,7 +45,7 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 3000);
 
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://127.0.0.1:8000';
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8000';
 
       try {
         const res = await fetch(`${backendUrl}/api/auth/me`, {

@@ -4,7 +4,7 @@
  */
 
 const BASE =
-  (process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000').replace(/\/$/, '') + '/api/v1';
+  (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/$/, '') + '/api/v1';
 
 export async function apiFetch<T>(
   path: string,
