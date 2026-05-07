@@ -184,7 +184,7 @@ export default function AdminDevicesPage() {
 
   return (
     <RoleLayout allowedRole="admin">
-      <DashboardShell title="Device Management">
+      <DashboardShell title="Device Management" fallbackRole="admin">
         <div className="space-y-5 max-w-7xl mx-auto">
           {/* Controls */}
           <div className="flex flex-col gap-3">

@@ -94,7 +94,7 @@ export default function AdminAssignmentsPage() {
 
   return (
     <RoleLayout allowedRole="admin">
-      <DashboardShell title="Assignments">
+      <DashboardShell title="Assignments" fallbackRole="admin">
         <div className="space-y-6 max-w-7xl mx-auto">
 
           {/* Unassigned patients banner */}

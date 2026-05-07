@@ -82,7 +82,7 @@ export default function AdminSettingsPage() {
 
   return (
     <RoleLayout allowedRole="admin">
-      <DashboardShell title="System Settings">
+      <DashboardShell title="System Settings" fallbackRole="admin">
         <div className="mx-auto max-w-3xl space-y-6">
           {/* Administrator profile */}
           <Card>

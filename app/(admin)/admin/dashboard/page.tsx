@@ -61,7 +61,7 @@ export default function AdminDashboardPage() {
 
   return (
     <RoleLayout allowedRole="admin">
-      <DashboardShell title="Admin Dashboard">
+      <DashboardShell title="Admin Dashboard" fallbackRole="admin">
         <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section aria-labelledby="admin-overview-title" className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
             <div className="flex items-center justify-between gap-4">

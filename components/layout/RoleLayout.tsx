@@ -6,7 +6,7 @@
  * Redirects to /login if not authenticated, or to own dashboard if wrong role.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore, type User } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
@@ -14,14 +14,6 @@ import { ROLE_HOME } from '@/lib/utils/constants';
 interface RoleLayoutProps {
   allowedRole: 'doctor' | 'patient' | 'admin' | 'h_admin';
   children: React.ReactNode;
-}
-
-function getCookieValue(name: string): string | undefined {
-  if (typeof document === 'undefined') return undefined;
-  return document.cookie
-    .split('; ')
-    .find((row) => row.startsWith(`${name}=`))
-    ?.split('=')[1];
 }
 
 function clearAuthCookies() {
@@ -36,6 +28,7 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
   const [mounted, setMounted] = useState(false);
   const [isHydratingSession, setIsHydratingSession] = useState(true);
   const [fallbackUser, setFallbackUser] = useState<User | null>(null);
+  const hasHydratedSession = useRef(false);
 
   useEffect(() => {
     const id = window.setTimeout(() => setMounted(true), 0);
@@ -43,12 +36,8 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
-
-    if (isAuthenticated && user) {
-      setIsHydratingSession(false);
-      return;
-    }
+    if (!mounted || hasHydratedSession.current) return;
+    hasHydratedSession.current = true;
 
     let cancelled = false;
 
@@ -56,14 +45,17 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 3000);
 
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://127.0.0.1:8000';
+
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/me`, {
+        const res = await fetch(`${backendUrl}/api/auth/me`, {
           credentials: 'include',
           signal: controller.signal,
         });
 
         if (!res.ok) {
-          throw new Error('No active backend session');
+          await res.text();
+          throw new Error(`No active backend session (${res.status})`);
         }
 
         const data = await res.json();
@@ -92,6 +84,11 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
         }
       } catch {
         if (!cancelled) {
+          if (isAuthenticated && user) {
+            setIsHydratingSession(false);
+            return;
+          }
+
           clearAuthCookies();
           useAuthStore.getState().logout();
           setIsHydratingSession(false);
@@ -107,7 +104,7 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
     return () => {
       cancelled = true;
     };
-  }, [mounted, isAuthenticated, user]);
+  }, [mounted, isAuthenticated, router, user]);
 
   useEffect(() => {
     if (!mounted || isHydratingSession) return;

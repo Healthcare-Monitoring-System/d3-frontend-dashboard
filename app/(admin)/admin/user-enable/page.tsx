@@ -182,7 +182,7 @@ export default function UserEnablePage() {
 
   return (
     <RoleLayout allowedRole="admin">
-      <DashboardShell title="User Enable">
+      <DashboardShell title="User Enable" fallbackRole="admin">
         <div className="space-y-5 max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>

@@ -21,6 +21,7 @@ export interface CreateUserPayload {
   firstName: string;
   lastName: string;
   email: string;
+  password?: string;
   role: 'doctor' | 'patient' | 'admin' | 'h_admin';
   condition?: string;
   specialization?: string;
@@ -38,7 +39,7 @@ export interface CreatedUser {
 }
 
 export async function createUser(payload: CreateUserPayload): Promise<CreatedUser> {
-  return apiFetch<CreatedUser>('/users', {
+  return apiFetch<CreatedUser>('/admin/users', {
     method: 'POST',
     body: JSON.stringify(payload),
   });

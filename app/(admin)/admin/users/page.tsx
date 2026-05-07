@@ -51,6 +51,7 @@ export default function AdminUsersPage() {
   // New-user form state
   const [newName,  setNewName]  = useState('');
   const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [newRole,  setNewRole]  = useState<'doctor' | 'patient'>('doctor');
   const [newExtra, setNewExtra] = useState('');
 
@@ -140,7 +141,7 @@ export default function AdminUsersPage() {
   );
 
   const handleCreate = async () => {
-    if (!newName || !newEmail) return;
+    if (!newName || !newEmail || !newPassword) return;
     setIsSaving(true);
     try {
       const parts = newName.trim().split(' ');
@@ -148,13 +149,14 @@ export default function AdminUsersPage() {
         firstName: parts[0] ?? newName,
         lastName: parts.slice(1).join(' ') || '-',
         email: newEmail,
+        password: newPassword,
         role: newRole,
         condition: newRole === 'patient' ? newExtra : undefined,
         specialization: newRole === 'doctor' ? newExtra : undefined,
         organizationId: authUser?.organizationId,
       });
       setShowCreate(false);
-      setNewName(''); setNewEmail(''); setNewExtra('');
+      setNewName(''); setNewEmail(''); setNewPassword(''); setNewExtra('');
       if (newRole === 'doctor') fetchDoctors(); else fetchPatients();
       toast.success('User created', `${newName} was created successfully.`);
     } catch (err) {
@@ -200,7 +202,7 @@ export default function AdminUsersPage() {
 
   return (
     <RoleLayout allowedRole="admin">
-      <DashboardShell title="User Management">
+      <DashboardShell title="User Management" fallbackRole="admin">
         <div className="space-y-5 max-w-7xl mx-auto">
           {/* Tab bar + search + create */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -265,6 +267,7 @@ export default function AdminUsersPage() {
                 <Input id="cu-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Dr. John Smith" label="Full Name" helperText="Displayed in dashboards, assignments, and reports." fullWidth />
                 <Input id="cu-email" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="john@example.com" label="Email" helperText="Used for account access and notifications." fullWidth />
               </div>
+              <Input id="cu-password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Enter initial password" label="Password" helperText="User can change this after first login." fullWidth />
               <div className="space-y-1.5">
                 <label htmlFor="cu-role" className="ui-label">Role</label>
                 <select id="cu-role" value={newRole} onChange={(e) => setNewRole(e.target.value as 'doctor' | 'patient')} className="ui-input-base w-full px-4 text-sm">
@@ -285,7 +288,7 @@ export default function AdminUsersPage() {
               />
               <div className="flex justify-end gap-3 border-t border-card-border pt-4">
                 <Button variant="secondary" onClick={() => setShowCreate(false)}>Cancel</Button>
-                <Button variant="primary" disabled={!newName || !newEmail} isLoading={isSaving} onClick={handleCreate}>Create User</Button>
+                <Button variant="primary" disabled={!newName || !newEmail || !newPassword} isLoading={isSaving} onClick={handleCreate}>Create User</Button>
               </div>
             </div>
           </Modal>

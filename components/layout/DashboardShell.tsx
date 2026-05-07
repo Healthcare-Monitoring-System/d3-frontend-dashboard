@@ -108,12 +108,10 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
 
       {/* Main content column */}
       <div ref={scrollRef} className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {!isConnected && (
-          <ConnectionBanner
-            isOnline={false}
-            isReconnecting={isReconnecting}
-          />
-        )}
+        <ConnectionBanner
+          isOnline={isConnected || (typeof window !== 'undefined' && navigator.onLine)}
+          isReconnecting={isReconnecting}
+        />
 
         {/* Mobile dropdown nav — hidden on lg+ */}
         <TopBar

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useMemo, useEffect } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
@@ -117,7 +117,7 @@ export default function AdminAuditLogsPage() {
 
   return (
     <RoleLayout allowedRole="admin">
-      <DashboardShell title="Audit Logs">
+      <DashboardShell title="Audit Logs" fallbackRole="admin">
         <div className="space-y-5 max-w-7xl mx-auto">
           {/* Filters row */}
           <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-start sm:items-end">
