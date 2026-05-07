@@ -183,6 +183,7 @@ export function SidebarHexCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
+      className="pointer-events-none"
       style={{
         position: 'absolute',
         inset: 0,

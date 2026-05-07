@@ -48,35 +48,18 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
       ? { name: 'MediCare User', role: cookieRole as 'doctor' | 'patient' | 'admin' }
       : routeRole
         ? { name: 'MediCare User', role: routeRole }
-      : null
+        : null
   );
 
-  const clearLocalAuth = () => {
-    document.cookie = 'session_id=; path=/; max-age=0';
+  const handleLogout = () => {
+    try {
+      useAuthStore.getState().logout?.();
+    } catch (_) { }
     document.cookie = 'auth-token=; path=/; max-age=0';
     document.cookie = 'auth-role=; path=/; max-age=0';
+    document.cookie = 'session_id=; path=/; max-age=0';
     localStorage.removeItem('auth-storage');
-    useAuthStore.getState().logout();
-  };
-
-  const handleLogout = async () => {
-    clearLocalAuth();
-
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 2500);
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
-      method: 'GET',
-      credentials: 'include',
-      signal: controller.signal,
-    }).catch(() => null);
-    window.clearTimeout(timeout);
-    const data = await res?.json().catch(() => null);
-
-    if (data?.url) {
-      window.location.href = data.url;
-      return;
-    }
-    window.location.href = '/login';
+    window.location.href = 'http://127.0.0.1:8000/api/auth/logout';
   };
 
   if (!displayUser) {
@@ -98,7 +81,6 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
         backgroundAttachment: 'fixed',
       }}
     >
-      {/* Desktop sidebar — hidden on mobile, sticky in flex flow on lg+ */}
       <CriticalAlertBanner />
       <Sidebar
         role={displayUser.role}
@@ -106,14 +88,12 @@ export function DashboardShell({ children, title, fallbackRole }: DashboardShell
         userName={displayUser.name}
       />
 
-      {/* Main content column */}
       <div ref={scrollRef} className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <ConnectionBanner
           isOnline={isConnected || (typeof window !== 'undefined' && navigator.onLine)}
           isReconnecting={isReconnecting}
         />
 
-        {/* Mobile dropdown nav — hidden on lg+ */}
         <TopBar
           title={title}
           role={displayUser.role}

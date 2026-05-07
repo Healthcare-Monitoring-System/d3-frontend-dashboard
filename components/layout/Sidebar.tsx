@@ -402,6 +402,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
               {/* Logout */}
               {onLogout && (
                 <button
+                  type="button"
                   onClick={onLogout}
                   className="ui-button-base ui-button-outline ui-focus-ring w-full justify-center gap-2.5 text-critical hover:text-critical hover:bg-critical/10"
                 >
