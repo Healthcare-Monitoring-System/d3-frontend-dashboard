@@ -1,0 +1,51 @@
+/**
+ * lib/api/client.ts — unified data access layer.
+ *
+ * All calls go to the backend REST API (Express + Prisma).
+ * Set NEXT_PUBLIC_API_URL in .env.local to point at the backend server.
+ * Default: http://localhost:4000
+ */
+
+import type { Patient } from '@/lib/types/patient';
+import type { Device } from '@/lib/types/device';
+import type { Doctor } from '@/lib/types/staff';
+import type { LiveAlert } from '@/lib/stores/alertStore';
+import type { VitalUpdate } from '@/lib/stores/vitalStore';
+import {
+  getPatients,
+  getPatient,
+} from '@/lib/api/backend/patientsApi';
+import {
+  getVitalsForPatient,
+  getLatestVital as _getLatestVital,
+} from '@/lib/api/backend/vitalsApi';
+import {
+  getAlerts,
+  acknowledgeAlert as _acknowledgeAlert,
+} from '@/lib/api/backend/alertsApi';
+import { getDevices, getDevice } from '@/lib/api/backend/devicesApi';
+import { getDoctors } from '@/lib/api/backend/doctorsApi';
+
+export const apiClient = {
+  // Patients
+  getPatients: (doctorId?: string): Promise<Patient[]> => getPatients(doctorId),
+  getPatient:  (id: string): Promise<Patient | null> => getPatient(id),
+
+  // Vitals — history by patientId (backend resolves active device)
+  getVitals: (patientId: string, limit?: number): Promise<VitalUpdate[]> =>
+    getVitalsForPatient(patientId, limit),
+
+  getLatestVital: (deviceId: string): Promise<VitalUpdate | null> =>
+    _getLatestVital(deviceId),
+
+  // Alerts
+  getAlerts:        (patientId?: string): Promise<LiveAlert[]> => getAlerts(patientId),
+  acknowledgeAlert: (id: string): Promise<void>               => _acknowledgeAlert(id),
+
+  // Devices
+  getDevices: (): Promise<Device[]>                     => getDevices(),
+  getDevice:  (deviceId: string): Promise<Device | null> => getDevice(deviceId),
+
+  // Doctors
+  getDoctors: (): Promise<Doctor[]> => getDoctors(),
+};

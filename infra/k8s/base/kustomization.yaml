@@ -1,0 +1,5 @@
+resources:
+  - d3-frontend-deployment.yaml
+  - d3-frontend-ingress.yaml
+  - d3-frontend-ingress-tls.yaml
+  - d3-frontend-service.yaml

@@ -1,0 +1,248 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { DashboardShell } from '@/components/layout/DashboardShell';
+import { RoleLayout } from '@/components/layout/RoleLayout';
+import { Card, CardFooter, CardHeader } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { useToast } from '@/components/notifications/ToastProvider';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { VITAL_THRESHOLDS } from '@/lib/types/vital';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
+import { useAuthStore } from '@/lib/stores/authStore';
+import { updateProfile } from '@/lib/api/backend/profileApi';
+
+const DEFAULT_THRESHOLDS = {
+  hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
+  hrWarning:    VITAL_THRESHOLDS.pulse_rate.warning.max,     // 100
+  spo2Critical: VITAL_THRESHOLDS.spo2.critical.min,          // 90
+  spo2Warning:  VITAL_THRESHOLDS.spo2.warning.min,           // 94
+  tempCritical: VITAL_THRESHOLDS.temperature.critical.max,   // 39.0
+  tempWarning:  VITAL_THRESHOLDS.temperature.warning.max,    // 38.0
+};
+
+export default function AdminSettingsPage() {
+  const { user, setUser } = useAuthStore();
+  const toast = useToast();
+
+  const [adminFirstName, setAdminFirstName] = useState(user?.firstName ?? user?.name?.split(' ')[0] ?? '');
+  const [adminLastName, setAdminLastName] = useState(user?.lastName ?? user?.name?.split(' ').slice(1).join(' ') ?? '');
+  const [adminEmail] = useState(user?.email ?? '');
+  const [avatar, setAvatar] = useState<string | undefined>(user?.avatar);
+
+  // Sync state when Zustand rehydrates from localStorage after page refresh
+  useEffect(() => {
+    if (!user) return;
+    setAdminFirstName(user.firstName ?? user.name?.split(' ')[0] ?? '');
+    setAdminLastName(user.lastName ?? user.name?.split(' ').slice(1).join(' ') ?? '');
+    setAvatar(user.avatar);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [isProfileSaving, setIsProfileSaving] = useState(false);
+
+  const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
+  const [timezone, setTimezone] = useState('UTC');
+  const [retention, setRetention] = useState(90);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleProfileSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setIsProfileSaving(true);
+    try {
+      // Only send avatarUrl to backend if it's a real URL (not a local data: URL)
+      const avatarUrl = avatar && !avatar.startsWith('data:') ? avatar : null;
+      await updateProfile(user.id, {
+        firstName: adminFirstName.trim() || undefined,
+        lastName:  adminLastName.trim()  || undefined,
+        avatarUrl,
+      });
+      const fullName = `${adminFirstName} ${adminLastName}`.trim();
+      setUser({ ...user, name: fullName, firstName: adminFirstName, lastName: adminLastName, avatar: avatar ?? undefined });
+      toast.success('Profile saved', 'Your administrator profile was updated successfully.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      toast.error('Save failed', msg);
+    } finally {
+      setIsProfileSaving(false);
+    }
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    setTimeout(() => {
+      setIsSaving(false);
+      toast.success('Thresholds saved', 'System settings were updated successfully.');
+    }, 400);
+  };
+
+  const setField = (key: keyof typeof DEFAULT_THRESHOLDS) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setThresholds((prev) => ({ ...prev, [key]: Number(e.target.value) }));
+
+  return (
+    <RoleLayout allowedRole="admin">
+      <DashboardShell title="System Settings" fallbackRole="admin">
+        <div className="mx-auto max-w-3xl space-y-6">
+          {/* Administrator profile */}
+          <Card>
+            <CardHeader
+              title="Administrator Profile"
+              description="Your display name and email appear in audit logs and system notifications."
+            />
+            <form onSubmit={handleProfileSave} className="space-y-5">
+              <AvatarUpload
+                value={avatar}
+                name={`${adminFirstName} ${adminLastName}`.trim() || user?.name || 'Ad'}
+                onChange={setAvatar}
+              />
+              <div className="border-t border-card-border" />
+              <div className="grid gap-4 md:grid-cols-2">
+                <Input
+                  id="admin-firstName"
+                  value={adminFirstName}
+                  onChange={(e) => setAdminFirstName(e.target.value)}
+                  label="First Name"
+                  helperText="Shown in audit logs and system reports."
+                  fullWidth
+                />
+                <Input
+                  id="admin-lastName"
+                  value={adminLastName}
+                  onChange={(e) => setAdminLastName(e.target.value)}
+                  label="Last Name"
+                  fullWidth
+                />
+                <Input
+                  id="admin-email"
+                  type="email"
+                  value={adminEmail}
+                  label="Email Address"
+                  helperText="Contact your system administrator to change email."
+                  fullWidth
+                  disabled
+                  readOnly
+                />
+              </div>
+              <CardFooter className="flex justify-end">
+                <Button type="submit" variant="primary" isLoading={isProfileSaving} aria-busy={isProfileSaving}>
+                  Save Profile
+                </Button>
+              </CardFooter>
+            </form>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Alert Thresholds"
+              description="Define the warning and critical ranges used across monitoring, alerts, and management dashboards."
+            />
+            <form onSubmit={handleSave} className="space-y-5">
+              <div className="space-y-4 rounded-xl border border-card-border bg-surface-muted/40 p-4">
+                <div>
+                  <h4 className="font-semibold text-text-primary">Heart Rate</h4>
+                  <p className="text-sm text-text-muted">Used for patient cards, live monitoring, and alert escalation.</p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Input type="number" value={thresholds.hrCritical} onChange={setField('hrCritical')} label="Critical Threshold" helperText="Trigger when above this bpm value." fullWidth />
+                  <Input type="number" value={thresholds.hrWarning} onChange={setField('hrWarning')} label="Warning Threshold" helperText="Trigger when above this bpm value." fullWidth />
+                </div>
+              </div>
+
+              <div className="space-y-4 rounded-xl border border-card-border bg-surface-muted/40 p-4">
+                <div>
+                  <h4 className="font-semibold text-text-primary">SpO2</h4>
+                  <p className="text-sm text-text-muted">Defines low-oxygen status treatment in monitoring and reports.</p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Input type="number" value={thresholds.spo2Critical} onChange={setField('spo2Critical')} label="Critical Threshold" helperText="Trigger when below this percentage." fullWidth />
+                  <Input type="number" value={thresholds.spo2Warning} onChange={setField('spo2Warning')} label="Warning Threshold" helperText="Trigger when below this percentage." fullWidth />
+                </div>
+              </div>
+
+              <div className="space-y-4 rounded-xl border border-card-border bg-surface-muted/40 p-4">
+                <div>
+                  <h4 className="font-semibold text-text-primary">Temperature</h4>
+                  <p className="text-sm text-text-muted">Used for fever detection and device-driven exception states.</p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Input type="number" step="0.1" value={thresholds.tempCritical} onChange={setField('tempCritical')} label="Critical Threshold" helperText="Trigger when above this temperature." fullWidth />
+                  <Input type="number" step="0.1" value={thresholds.tempWarning} onChange={setField('tempWarning')} label="Warning Threshold" helperText="Trigger when above this temperature." fullWidth />
+                </div>
+              </div>
+
+              <CardFooter className="flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="text-sm text-text-muted">
+                  These limits apply systemwide without changing data ingestion or alert logic.
+                </div>
+                <div className="flex items-center gap-3">
+                  <Button type="submit" variant="primary" isLoading={isSaving} aria-busy={isSaving}>
+                    Save Thresholds
+                  </Button>
+                </div>
+              </CardFooter>
+            </form>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="System Preferences"
+              description="Set the default environment behavior used by dashboards and historical views."
+            />
+            <div className="space-y-4">
+              <div className="rounded-xl border border-card-border bg-surface-muted/40 p-4">
+                <label htmlFor="admin-timezone" className="ui-label">Default Timezone</label>
+                <select
+                  id="admin-timezone"
+                  value={timezone}
+                  onChange={(e) => setTimezone(e.target.value)}
+                  className="ui-input-base mt-1.5 w-full px-4 text-sm"
+                >
+                  <option value="UTC">UTC</option>
+                  <option value="America/New_York">Eastern (ET)</option>
+                  <option value="America/Chicago">Central (CT)</option>
+                  <option value="America/Los_Angeles">Pacific (PT)</option>
+                </select>
+                <p className="mt-1.5 text-sm text-text-muted">Used as the default display timezone for admin-facing records.</p>
+              </div>
+              <div className="rounded-xl border border-card-border bg-surface-muted/40 p-4">
+                <label htmlFor="admin-retention" className="block text-sm font-semibold text-text-primary mb-1.5">
+                  Data Retention: <span className="text-navy">{retention} days</span>
+                </label>
+                <input
+                  id="admin-retention"
+                  type="range"
+                  min={30}
+                  max={365}
+                  step={30}
+                  value={retention}
+                  onChange={(e) => setRetention(Number(e.target.value))}
+                  className="w-full accent-sky-dark focus-visible:rounded-lg"
+                />
+                <div className="flex justify-between text-xs text-text-muted mt-1">
+                  <span>30 days</span>
+                  <span>365 days</span>
+                </div>
+                <p className="mt-2 text-sm text-text-muted">Older records keep their logic and history; this only controls the configured retention window.</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Appearance"
+              description="Set the shared admin shell appearance without changing page behavior."
+            />
+            <div className="flex flex-col gap-4 rounded-xl border border-card-border bg-surface-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-medium text-text-primary">Dark Mode</p>
+                <p className="text-sm text-text-muted">Switch between light and dark theme</p>
+              </div>
+              <ThemeToggle />
+            </div>
+          </Card>
+        </div>
+      </DashboardShell>
+    </RoleLayout>
+  );
+}

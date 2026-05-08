@@ -1,0 +1,1203 @@
+@import "tailwindcss";
+
+/* ══════════════════════════════════════════════════════════
+   MediPulse Monitoring System - Color Palette & Theme
+   ══════════════════════════════════════════════════════════ */
+
+:root {
+  /* MediPulse Color Palette */
+
+  --color-login-button-inactive: #00a6f4; /* used for inactive auth tabs */
+  --color-login: #00a6f4; /* used for login nav item */
+  --pdf-download: #00a6f4; /* used for PDF download button */
+
+  --color-active-button: #6cd0ff; /* used for active nav item and auth tab */
+  --color-ico: #140568; /* icons in features section and auth tabs */
+  
+  --color-sky: rgb(188, 216, 243);
+  --color-sky-dark: #00a6f4; /* alert volume slider */
+  --color-sky-light: #D8EAF7;
+  --color-sky-pale: #EEF6FC;
+  
+  --color-navy: #00a6f4;
+  --color-ecg: #B9D4EE;
+  --color-navy: #00a6f4;
+  --color-navy-light: #0089c9;
+  
+  --color-slate: #5E728C;
+  --color-slate-light: #90A2B8;
+  --color-slate-bg: #EDF3F8;
+  
+  --color-text-primary: #16324F;
+  --color-text-secondary: #405B78;
+  --color-text-muted: #566D86;
+  --color-text-subtle: #96A8BB;
+  
+  --color-critical: #DC4B4B;
+  --color-critical-bg: #FDF1F1;
+  
+  --color-warning: #D6921D;
+  --color-warning-bg: #FDF7EB;
+  
+  --color-normal: #2F9E61;
+  --color-normal-bg: #EEF9F2;
+  
+  --color-card-bg: rgba(255, 255, 255, 0.88);
+  --color-card-border: rgba(24, 59, 99, 0.08);
+
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F7FAFC;
+  --color-surface-muted: #EEF4F8;
+  --color-surface-hover: rgba(143, 188, 230, 0.12);
+  
+  /* Inverse/On-Color Text (white text on dark backgrounds) */
+  --color-text-inverse: #FFFFFF;
+  --color-on-brand: #FFFFFF;
+  --color-on-critical: #FFFFFF;
+  --color-on-warning: #FFFFFF;
+  
+  /* Overlays (semi-transparent white) */
+  --color-overlay-subtle: rgba(255, 255, 255, 0.20);
+  --color-overlay-strong: rgba(255, 255, 255, 0.30);
+  
+  /* Overlays (semi-transparent black for modals/dropdowns) */
+  --color-overlay-modal: rgba(0, 0, 0, 0.50);
+  --color-overlay-light: rgba(0, 0, 0, 0.05);
+  --color-overlay-medium: rgba(0, 0, 0, 0.10);
+  
+  /* Chart Colors (data visualization) */
+  --color-chart-primary: #EF4444;
+  --color-chart-secondary: #3B82F6;
+  --color-chart-tertiary: #F59E0B;
+  --color-chart-quaternary: #10B981;
+  --color-chart-grid: #E5E9EF;
+  --color-chart-axis: #94A3B8;
+  --color-chart-background: #FFFFFF;
+  
+  /* Status Colors (device/connection states) */
+  --color-status-online: var(--color-normal);
+  --color-status-offline: var(--color-critical);
+  --color-status-warning: var(--color-warning);
+  
+  /* Decorative Colors (SVG/gradients) */
+  --color-decorative-sky: #B9D4EE;
+  --color-decorative-navy: #455C9E;
+  
+  /* UI Utility Colors */
+  --color-border-checkbox: #FFFFFF;
+  --color-ring-subtle: rgba(24, 99, 34, 0.08);
+  --color-focus-ring: rgba(95, 152, 208, 0.35);
+  --color-divider: rgba(24, 59, 99, 0.10);
+
+  /* Background Bubble */
+  --color-bubble: #00a6f4;
+  --bubble-opacity-min: 0.10;
+  --bubble-opacity-max: 0.22;
+
+  /* Scroll-to-top button */
+  --scroll-top-bg: #00a6f4;
+  --scroll-top-border: rgba(24, 59, 99, 0.12);
+  --scroll-top-arrow: #ffffff;
+
+  /* Sidebar logo icon gradient — fixed so it looks the same regardless of element type */
+  --sidebar-logo-from: #00a6f4;
+  --sidebar-logo-to: #bcd8f3;
+
+  /* Sidebar Mesh Animation — light mode */
+  --color-mesh-node: 0, 166, 244;        /* rgb channels — darker of #da00a3 */
+  --color-mesh-line: 0, 166, 244;
+  --mesh-node-alpha: 0.8;
+  --mesh-line-alpha: 0.06;
+  --mesh-glow-alpha: 0.24;
+  --mesh-gradient-alpha: 0.06;
+  
+  /* Auth Gradient Colors */
+  --color-auth-gradient-1: rgba(185, 212, 238, 1);
+  --color-auth-gradient-2: rgba(216, 234, 247, 1);
+  --color-auth-gradient-3: rgba(253, 246, 237, 1);
+  --color-auth-gradient-4: rgba(255, 255, 255, 1);
+  
+  /* Light Theme (default) */
+  --background: linear-gradient(180deg, #F5F9FC 0%, #EDF4F9 100%);
+  --foreground: var(--color-text-primary);
+
+  /* Typography scale */
+  --font-size-2xs: 0.6875rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.35;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.65;
+
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Border radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 4px 10px rgba(22, 50, 79, 0.06);
+  --shadow-md: 0 10px 24px rgba(22, 50, 79, 0.08);
+  --shadow-lg: 0 20px 40px rgba(22, 50, 79, 0.12);
+  --shadow-focus: 0 0 0 4px var(--color-focus-ring);
+
+  /* Reusable component tokens */
+  --component-card-padding: var(--space-6);
+  --component-card-gap: var(--space-4);
+  --component-section-gap: var(--space-8);
+  --component-input-height: 2.75rem;
+  --component-button-height: 2.75rem;
+  --component-table-row-height: 3rem;
+}
+
+/* Dark Theme — controlled only by .dark class on <html>, not by system preference */
+.dark {
+  
+  --color-login-button-inactive: #61cdff; /* used for inactive auth tabs */
+  --color-login: #ffffff; /* used for login nav item */
+  --color-sky-dark: #c2bbff; /* alert volume slider */
+  --color-active-button: #1601d4; /* used for active nav item and auth tab */
+  --pdf-download: #1601d4; /* used for PDF download button */
+
+  --color-card-bg: #1b2535;
+  --color-card-border: rgba(148, 163, 184, 0.18);
+  --background: linear-gradient(180deg, #0F1724 0%, #131D2A 100%);
+  --foreground: #E8ECF4;
+
+  /* Surfaces */
+  --color-surface: #1A2535;
+  --color-surface-alt: #141D2B;
+  --color-surface-muted: #2b3d57;
+  --color-surface-hover: rgba(17, 0, 253, 0.24);
+
+  /* Sky/Pale backgrounds */
+  --color-sky-pale: #1E2D3D;
+  --color-sky-light: #1A2B3C;
+  --color-slate-bg: #141D2B;
+
+  /* Text — readable on dark backgrounds */
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #B7C8D9;
+  --color-text-muted: #7B92A9;
+  --color-text-subtle: #587088;
+
+  /* Status backgrounds — tinted on dark */
+  --color-normal-bg: rgba(63, 185, 80, 0.15);
+  --color-warning-bg: rgba(245, 158, 11, 0.15);
+  --color-critical-bg: rgba(239, 68, 68, 0.15);
+
+  /*SVG Colors*/
+  --color-decorative-sky: #ffd000;
+  --color-decorative-navy: #000000;
+  
+  /* Inverse/On-Color Text (same as light mode) */
+  --color-text-inverse: #FFFFFF;
+  --color-on-brand: #FFFFFF;
+  --color-on-critical: #FFFFFF;
+  --color-on-warning: #FFFFFF;
+  
+  /* Overlays (semi-transparent white, same as light) */
+  --color-overlay-subtle: rgba(255, 255, 255, 0.20);
+  --color-overlay-strong: rgba(255, 255, 255, 0.30);
+  
+  /* Overlays (semi-transparent black for modals/dropdowns - darker in dark mode) */
+  --color-overlay-modal: rgba(0, 0, 0, 0.70);
+  --color-overlay-light: rgba(0, 0, 0, 0.10);
+  --color-overlay-medium: rgba(0, 0, 0, 0.15);
+  --color-focus-ring: rgba(143, 188, 230, 0.22);
+  --color-divider: rgba(148, 163, 184, 0.16);
+
+  /* Background Bubble — dark override */
+  --color-bubble: #1601d4;
+  --bubble-opacity-min: 0.25;
+  --bubble-opacity-max: 0.30;
+
+  /* Scroll-to-top button — dark override */
+  --scroll-top-bg: #1601d4;
+  --scroll-top-border: rgba(148, 163, 184, 0.20);
+  --scroll-top-arrow: #ffffff;
+
+  /* Sidebar logo icon gradient — dark override */
+  --sidebar-logo-from: #1601d4;
+  --sidebar-logo-to: #bfb9f8;
+
+  /* Sidebar Mesh Animation — dark mode */
+  --color-mesh-node: 22, 1, 212;          /* rgb channels — #1601d4 */
+  --color-mesh-line: 22, 1, 212;
+  --mesh-node-alpha: 0.9;
+  --mesh-line-alpha: 0.2;
+  --mesh-glow-alpha: 0.8;
+  --mesh-gradient-alpha: 0.06;
+  
+  /* Chart Colors (consistent across themes for data integrity) */
+  --color-chart-background: #1A2535;
+  --color-chart-grid: #2A3A4D;
+  --color-chart-axis: #5A7A96;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --shadow-sm: 0 6px 14px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.34);
+
+  --color-navy: #E2E8F0;        
+  --color-navy-light: #070707; 
+  --color-surface: #1E293B;   /* slightly brighter */
+
+  /* Auth page background — dark equivalents */
+  --color-auth-gradient-1: #0D1520;
+  --color-auth-gradient-2: #0F1B2D;
+  --color-auth-gradient-3: #111E2F;
+  --color-auth-gradient-4: #131D2A;
+  --color-ecg: #68cfff;
+  --color-ico: #68cfff;
+}
+
+.dark span, .dark p {
+    --color-navy: white;
+}
+
+.dark button, .dark a, .dark div {
+    --color-navy: #1601d4;
+    --color-sky:#bfb9f8;
+    --color-navy-light: hsl(246, 100%, 69%);
+    --color-surface: #1E293B; 
+}
+/* Tailwind Theme Configuration */
+@theme {
+  /* Colors */
+  --color-sky-*: initial;
+  --color-sky: var(--color-sky);
+  --color-sky-dark: var(--color-sky-dark);
+  --color-sky-light: var(--color-sky-light);
+  --color-sky-pale: var(--color-sky-pale);
+  
+  --color-navy-*: initial;
+  --color-navy: var(--color-navy);
+  --color-navy-light: var(--color-navy-light);
+  
+  --color-slate-*: initial;
+  --color-slate: var(--color-slate);
+  --color-slate-light: var(--color-slate-light);
+  --color-slate-bg: var(--color-slate-bg);
+  
+  --color-text-*: initial;
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-subtle: var(--color-text-subtle);
+  
+  --color-critical-*: initial;
+  --color-critical: var(--color-critical);
+  --color-critical-bg: var(--color-critical-bg);
+  
+  --color-warning-*: initial;
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  
+  --color-normal-*: initial;
+  --color-normal: var(--color-normal);
+  --color-normal-bg: var(--color-normal-bg);
+  
+  --color-card-*: initial;
+  --color-card-bg: var(--color-card-bg);
+  --color-card-border: var(--color-card-border);
+
+  --color-surface: var(--color-surface);
+  --color-surface-alt: var(--color-surface-alt);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-surface-hover: var(--color-surface-hover);
+  
+  --color-text-inverse: var(--color-text-inverse);
+  --color-on-*: initial;
+  --color-on-brand: var(--color-on-brand);
+  --color-on-critical: var(--color-on-critical);
+  --color-on-warning: var(--color-on-warning);
+  
+  --color-overlay-*: initial;
+  --color-overlay-subtle: var(--color-overlay-subtle);
+  --color-overlay-strong: var(--color-overlay-strong);
+  --color-overlay-modal: var(--color-overlay-modal);
+  --color-overlay-light: var(--color-overlay-light);
+  --color-overlay-medium: var(--color-overlay-medium);
+  
+  --color-chart-*: initial;
+  --color-chart-primary: var(--color-chart-primary);
+  --color-chart-secondary: var(--color-chart-secondary);
+  --color-chart-tertiary: var(--color-chart-tertiary);
+  --color-chart-quaternary: var(--color-chart-quaternary);
+  --color-chart-grid: var(--color-chart-grid);
+  --color-chart-axis: var(--color-chart-axis);
+  --color-chart-background: var(--color-chart-background);
+  
+  --color-status-*: initial;
+  --color-status-online: var(--color-status-online);
+  --color-status-offline: var(--color-status-offline);
+  --color-status-warning: var(--color-status-warning);
+  
+  --color-decorative-*: initial;
+  --color-decorative-sky: var(--color-decorative-sky);
+  --color-decorative-navy: var(--color-decorative-navy);
+  
+  --color-border-checkbox: var(--color-border-checkbox);
+  --color-ring-subtle: var(--color-ring-subtle);
+  --color-focus-ring: var(--color-focus-ring);
+  --color-divider: var(--color-divider);
+  
+  --color-auth-gradient-*: initial;
+  --color-auth-gradient-1: var(--color-auth-gradient-1);
+  --color-auth-gradient-2: var(--color-auth-gradient-2);
+  --color-auth-gradient-3: var(--color-auth-gradient-3);
+  --color-auth-gradient-4: var(--color-auth-gradient-4);
+  
+  /* Fonts */
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-serif, Georgia, serif;
+}
+
+body {
+  background: var(--background);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: var(--line-height-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  --ui-page-max-width: 80rem;
+  --ui-page-padding-x: clamp(1rem, 2vw, 2rem);
+  --ui-page-padding-y: clamp(1rem, 2vw, 2rem);
+}
+
+.ui-page {
+  max-width: var(--ui-page-max-width);
+  margin-inline: auto;
+  padding-inline: var(--ui-page-padding-x);
+}
+
+.ui-stack-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--component-section-gap);
+}
+
+.ui-stack-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ui-surface-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+}
+
+.ui-surface-card-strong {
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.ui-card-padding {
+  padding: var(--component-card-padding);
+}
+
+.ui-section-title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  color: var(--color-text-primary);
+}
+
+.ui-section-description {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);
+}
+
+.ui-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.ui-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.ui-value-lg {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+}
+
+.ui-divider {
+  border-color: var(--color-divider);
+}
+
+.ui-input-base {
+  height: var(--component-input-height);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.ui-input-base::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.ui-input-base:focus-visible,
+.ui-button-base:focus-visible,
+.ui-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+a[href]:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-md);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ui-button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--component-button-height);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  cursor: pointer;
+}
+
+.ui-button-primary {
+  background: var(--color-navy);
+  color: var(--color-on-brand);
+  box-shadow: var(--shadow-sm);
+}
+
+.ui-button-primary:hover {
+  background: var(--color-navy-light);
+}
+
+.ui-button-primary:active {
+  transform: translateY(1px);
+}
+
+.ui-button-secondary {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-card-border);
+}
+
+.ui-button-secondary:hover {
+  background: var(--color-surface-muted);
+}
+
+.ui-button-secondary:active {
+  transform: translateY(1px);
+}
+
+.ui-button-outline {
+  background: transparent;
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-card-border);
+}
+
+.ui-button-outline:hover {
+  background: var(--color-surface-muted);
+  border-color: color-mix(in srgb, var(--color-navy) 18%, transparent);
+}
+
+.ui-button-outline:active {
+  transform: translateY(1px);
+}
+
+.ui-button-ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.ui-button-ghost:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.ui-button-ghost:active {
+  background: var(--color-surface-muted);
+  transform: translateY(1px);
+}
+
+.ui-button-danger {
+  background: var(--color-critical);
+  color: var(--color-on-critical);
+  box-shadow: var(--shadow-sm);
+}
+
+.ui-button-danger:hover {
+  background: color-mix(in srgb, var(--color-critical) 88%, black);
+}
+
+.ui-button-danger:active {
+  transform: translateY(1px);
+}
+
+.ui-shell-sidebar {
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  border-right: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(14px);
+}
+
+/* Sidebar logo icon — stable gradient across all element types and themes */
+.sidebar-logo-bg {
+  background: linear-gradient(to bottom right, var(--sidebar-logo-from), var(--sidebar-logo-to));
+}
+
+.ui-shell-topbar {
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border-bottom: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(14px);
+}
+
+.ui-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.ui-nav-item:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.ui-nav-item-active {
+  background: color-mix(in srgb, var(--color-sky) 24%,var(--color-active-button));
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.ui-table-shell {
+  overflow-x: auto;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.ui-table-head {
+  background: var(--color-surface-muted);
+}
+
+.ui-table-cell {
+  min-height: var(--component-table-row-height);
+  padding: var(--space-3) var(--space-4);
+}
+
+.ui-auth-shell {
+  width: 100%;
+  max-width: 34rem;
+}
+
+.ui-auth-card {
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-card-border) 92%, white 8%);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(18px);
+}
+
+.ui-auth-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.ui-auth-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--color-navy) 0%, var(--color-sky-dark) 100%);
+  color: var(--color-on-brand);
+  box-shadow: var(--shadow-md);
+}
+
+.ui-auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-muted);
+}
+
+.ui-auth-tab {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border-radius: calc(var(--radius-xl) - 0.25rem);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-navy);
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.ui-auth-tab:hover {
+  color: var(--color-text-primary);
+}
+
+.ui-auth-tab-active {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-xs);
+}
+
+.ui-auth-note {
+  border: 1px solid color-mix(in srgb, var(--color-sky) 32%, transparent);
+  background: color-mix(in srgb, var(--color-sky-pale) 80%, white 20%);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  color: var(--color-text-secondary);
+}
+
+.ui-auth-demo-grid {
+  display: grid;
+  gap: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  .ui-auth-demo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ui-auth-demo-item {
+  border: 1px solid color-mix(in srgb, var(--color-card-border) 88%, white 12%);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem 0.875rem;
+}
+
+.ui-auth-success {
+  border: 1px solid color-mix(in srgb, var(--color-normal) 24%, transparent);
+  background: color-mix(in srgb, var(--color-normal-bg) 80%, white 20%);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  color: var(--color-normal);
+}
+
+.ui-loading-section {
+  animation: section-fade-up 220ms ease-out;
+  will-change: opacity, transform;
+}
+
+.ui-toast-motion,
+.ui-modal-panel,
+.ui-modal-backdrop {
+  will-change: opacity, transform;
+}
+
+@keyframes bubble-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: var(--bubble-opacity-min);
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: var(--bubble-opacity-max);
+  }
+}
+
+.ui-bg-bubble {
+  position: fixed;
+  border-radius: 9999px;
+  background: var(--color-bubble);
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+.ui-bg-bubble-1 {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  left: -120px;
+  animation: bubble-pulse 9s ease-in-out infinite;
+}
+
+.ui-bg-bubble-2 {
+  width: 440px;
+  height: 440px;
+  top: 40%;
+  right: -130px;
+  animation: bubble-pulse 12s ease-in-out infinite;
+  animation-delay: -4s;
+}
+
+.ui-bg-bubble-3 {
+  width: 480px;
+  height: 480px;
+  bottom: -150px;
+  left: 30%;
+  animation: bubble-pulse 10s ease-in-out infinite;
+  animation-delay: -7s;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Animations
+   ══════════════════════════════════════════════════════════ */
+
+@keyframes section-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translate3d(12px, 0, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-out-right {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(12px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    transform: translateY(8px) scale(0.985);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes scale-out {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(8px) scale(0.985);
+    opacity: 0;
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+.ui-toast-enter {
+  animation: slide-in-right 180ms ease-out;
+}
+
+.ui-toast-exit {
+  animation: slide-out-right 180ms ease-out forwards;
+}
+
+.ui-modal-backdrop-open {
+  animation: fade-in 180ms ease-out forwards;
+}
+
+.ui-modal-backdrop-closed {
+  animation: fade-in 180ms ease-out reverse forwards;
+}
+
+.ui-modal-panel-open {
+  animation: scale-in 200ms ease-out forwards;
+}
+
+.ui-modal-panel-closed {
+  animation: scale-out 180ms ease-out forwards;
+}
+
+@keyframes pulse-bubble {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.18;
+  }
+}
+
+@keyframes pulse-bubble-slow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.12;
+  }
+}
+
+.animate-pulse-bubble-1 {
+  animation: pulse-bubble 7s ease-in-out infinite;
+}
+
+.animate-pulse-bubble-2 {
+  animation: pulse-bubble-slow 10s ease-in-out infinite;
+  animation-delay: -3s;
+}
+
+.animate-pulse-bubble-3 {
+  animation: pulse-bubble 8.5s ease-in-out infinite;
+  animation-delay: -5.5s;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Landing Page — Animations & Styles
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Landing Page Color Variables ── */
+:root {
+  --lp-pill-crit-bg:     color-mix(in srgb, var(--color-critical-bg) 95%, transparent);
+  --lp-pill-crit-border: color-mix(in srgb, var(--color-critical) 22%, transparent);
+  --lp-pill-crit-shadow: rgba(220, 75, 75, 0.08);
+  --lp-pill-warn-bg:     color-mix(in srgb, var(--color-warning-bg) 95%, transparent);
+  --lp-pill-warn-border: color-mix(in srgb, var(--color-warning) 22%, transparent);
+  --lp-pill-warn-shadow: rgba(214, 146, 29, 0.08);
+  --lp-shimmer-a: var(--color-navy);
+  --lp-shimmer-b: color-mix(in srgb, var(--color-navy) 55%, #ffffff);
+  --lp-shimmer-c: color-mix(in srgb, var(--color-navy) 65%, #38bdf8);
+  --lp-icon-bg:   color-mix(in srgb, var(--color-navy) 12%, transparent);
+}
+.dark {
+  --lp-pill-crit-bg:     rgba(220, 75, 75, 0.18);
+  --lp-pill-crit-border: rgba(220, 75, 75, 0.38);
+  --lp-pill-crit-shadow: rgba(220, 75, 75, 0.22);
+  --lp-pill-warn-bg:     rgba(214, 146, 29, 0.18);
+  --lp-pill-warn-border: rgba(214, 146, 29, 0.38);
+  --lp-pill-warn-shadow: rgba(214, 146, 29, 0.22);
+  --lp-shimmer-a: #60c8ff;
+  --lp-shimmer-b: #ffffff;
+  --lp-shimmer-c: #a8e6ff;
+  --lp-icon-bg:   color-mix(in srgb, var(--color-navy) 18%, transparent);
+}
+
+/* ── Alert pill themed backgrounds (with dark mode fix) ── */
+.lp-pill-crit {
+  background: var(--lp-pill-crit-bg);
+  border: 1px solid var(--lp-pill-crit-border);
+  box-shadow: 0 8px 24px var(--lp-pill-crit-shadow);
+}
+.lp-pill-warn {
+  background: var(--lp-pill-warn-bg);
+  border: 1px solid var(--lp-pill-warn-border);
+  box-shadow: 0 8px 24px var(--lp-pill-warn-shadow);
+}
+
+/* ── Vitals card dark-mode boost ── */
+.lp-vitals-card {
+  background: var(--color-card-bg);
+  border-color: var(--color-card-border);
+}
+.dark .lp-vitals-card {
+  background: rgba(27, 37, 53, 0.96);
+  border-color: rgba(148, 163, 184, 0.20);
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Vitals card internals ── */
+.lp-vc-header        { border-bottom: 1px solid var(--color-card-border); }
+.lp-vc-icon-wrap     { background: var(--lp-icon-bg); }
+.lp-vc-icon          { color: var(--color-navy); }
+.lp-vc-title         { color: var(--color-text-primary); }
+.lp-vc-subtitle      { color: var(--color-text-subtle); }
+.lp-vc-badge         { background: var(--color-normal-bg); color: var(--color-normal); }
+.lp-vc-dot           { background: var(--color-normal); }
+.lp-vc-footer        { background: var(--color-surface-muted); }
+.lp-vc-ecg-label     { color: var(--color-text-subtle); }
+.lp-vc-grid          { gap: 1px; background: var(--color-card-border); }
+.lp-vc-cell          { background: var(--color-card-bg); }
+.lp-vc-cell-label    { color: var(--color-text-subtle); }
+.lp-vc-cell-unit     { color: var(--color-text-muted); }
+
+/* ── Background decoration animations ── */
+@keyframes lp-bg-ring-expand {
+  0%   { transform: scale(0.6); opacity: 0.06; }
+  50%  { opacity: 0.12; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@keyframes lp-bg-cross-float {
+  0%, 100% { transform: translateY(0) rotate(0deg);    opacity: 0.06; }
+  33%       { transform: translateY(-18px) rotate(8deg);  opacity: 0.10; }
+  66%       { transform: translateY(10px) rotate(-5deg);  opacity: 0.07; }
+}
+@keyframes lp-bg-dot-pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.06; }
+  50%       { transform: scale(1.8); opacity: 0.14; }
+}
+@keyframes lp-bg-wave {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+.lp-bg-ring {
+  animation: lp-bg-ring-expand var(--ring-dur, 6s) ease-out infinite;
+  animation-delay: var(--ring-delay, 0s);
+}
+.lp-bg-cross {
+  animation: lp-bg-cross-float var(--cross-dur, 8s) ease-in-out infinite;
+  animation-delay: var(--cross-delay, 0s);
+}
+.lp-bg-dot {
+  animation: lp-bg-dot-pulse var(--dot-dur, 3s) ease-in-out infinite;
+  animation-delay: var(--dot-delay, 0s);
+}
+.lp-bg-wave {
+  animation: lp-bg-wave var(--wave-dur, 12s) linear infinite;
+  animation-delay: var(--wave-delay, 0s);
+}
+
+/* ── Nav ── */
+.lp-nav-scrolled {
+  background: color-mix(in srgb, var(--color-card-bg) 85%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--color-card-border);
+  box-shadow: 0 2px 32px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* ── Scroll-triggered reveal ── */
+.lp-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.lp-reveal.is-visible { opacity: 1; transform: none; }
+.lp-delay-1 { transition-delay: 0.08s; }
+.lp-delay-2 { transition-delay: 0.18s; }
+.lp-delay-3 { transition-delay: 0.28s; }
+.lp-delay-4 { transition-delay: 0.38s; }
+.lp-delay-5 { transition-delay: 0.48s; }
+
+/* ── Page-load entrance ── */
+@keyframes lp-fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes lp-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes lp-slide-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Gradient shimmer for headline ── */
+@keyframes lp-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+.lp-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--lp-shimmer-a) 0%,
+    var(--lp-shimmer-b) 38%,
+    var(--lp-shimmer-a) 52%,
+    var(--lp-shimmer-c) 78%,
+    var(--lp-shimmer-a) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lp-shimmer 4s linear infinite;
+}
+.dark .lp-shimmer-text {
+  animation-duration: 3.5s;
+}
+
+/* ── Vitals card float ── */
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-12px); }
+}
+.lp-float      { animation: lp-float 5s ease-in-out infinite; }
+.lp-float-slow { animation: lp-float 7s ease-in-out infinite; }
+
+/* ── Logo pulse ring ── */
+@keyframes lp-ring {
+  0%   { transform: scale(1);    opacity: 0.55; }
+  60%  { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1);    opacity: 0; }
+}
+.lp-ring { animation: lp-ring 2.2s ease-out infinite; }
+
+/* ── Heartbeat dot ── */
+@keyframes lp-heartbeat {
+  0%, 100% { transform: scale(1); }
+  10%       { transform: scale(1.4); }
+  20%       { transform: scale(1); }
+  32%       { transform: scale(1.25); }
+  45%       { transform: scale(1); }
+}
+.lp-heartbeat { animation: lp-heartbeat 1.5s ease-in-out infinite; }
+
+/* ── ECG path draw ── */
+@keyframes ecg-loop {
+  0%   { stroke-dashoffset: 1200; opacity: 0.4; }
+  15%  { opacity: 1; }
+  72%  { stroke-dashoffset: 0; opacity: 1; }
+  88%  { stroke-dashoffset: 0; opacity: 0.8; }
+  100% { stroke-dashoffset: 0; opacity: 0.4; }
+}
+.lp-ecg-path {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: ecg-loop 3s ease-in-out infinite;
+}
+
+/* ── Vital reading tick ── */
+@keyframes lp-tick {
+  0%  { transform: scale(1); }
+  25% { transform: scale(1.15); }
+  50% { transform: scale(0.97); }
+  75% { transform: scale(1.04); }
+  100%{ transform: scale(1); }
+}
+.lp-tick { animation: lp-tick 0.4s ease; }
+
+/* ── Alert pill directional drift ── */
+@keyframes lp-alert-in {
+  0%   {
+    opacity: 0;
+    transform: translate(var(--ax, 0px), var(--ay, 14px)) scale(0.85) rotate(var(--ar, 0deg));
+  }
+  65%  {
+    opacity: 1;
+    transform: translate(0,0) scale(1.04) rotate(0deg);
+  }
+  82%  { transform: translate(0,0) scale(0.975); }
+  100% { opacity: 1; transform: translate(0,0) scale(1); }
+}
+@keyframes lp-alert-out {
+  0%   { opacity: 1; transform: translate(0,0) scale(1); }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ax, 0px), var(--ay, -14px)) scale(0.85) rotate(var(--ar, 0deg));
+  }
+}
+.lp-alert-entering { animation: lp-alert-in  0.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+.lp-alert-leaving  { animation: lp-alert-out 0.4s ease-in forwards; }
+
+/* ── Stat bob ── */
+@keyframes lp-stat-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-5px); }
+}
+.lp-stat { animation: lp-stat-bounce 3.5s ease-in-out infinite; }
+.lp-stat:nth-child(2) { animation-delay: 0.4s; }
+.lp-stat:nth-child(3) { animation-delay: 0.8s; }
+

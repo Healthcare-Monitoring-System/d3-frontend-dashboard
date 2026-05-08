@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediPulse — Patient Monitoring</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #b9d4ee;
+    --sky-dark: #8fb8d9;
+    --sky-light: #d8eaf7;
+    --sky-pale: #eef6fc;
+    --white: #ffffff;
+    --navy: #2a4a6b;
+    --navy-light: #3d6391;
+    --slate: #4e6e8e;
+    --slate-light: #7a9ab5;
+    --text-primary: #1e3a52;
+    --text-secondary: #5a7a96;
+    --text-muted: #8fafc8;
+    --critical: #e05a5a;
+    --critical-bg: #fdf0f0;
+    --warning: #d4924a;
+    --warning-bg: #fdf6ed;
+    --normal: #4aaa82;
+    --normal-bg: #eef9f4;
+    --card-bg: rgba(255,255,255,0.82);
+    --card-border: rgba(185,212,238,0.5);
+    --shadow: 0 4px 24px rgba(42,74,107,0.10);
+    --shadow-lg: 0 8px 40px rgba(42,74,107,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #b9d4ee 0%, #d8eaf7 35%, #eef6fc 65%, #ffffff 100%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(185,212,238,0.45) 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 80%, rgba(143,184,217,0.3) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.2) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(185,212,238,0.6);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 62px;
+    box-shadow: 0 2px 16px rgba(42,74,107,0.07);
+  }
+
+  .nav-brand {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.35rem;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: auto;
+    letter-spacing: -0.01em;
+  }
+
+  .nav-brand .pulse-dot {
+    width: 10px; height: 10px;
+    background: var(--normal);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+    display: inline-block;
+    box-shadow: 0 0 0 0 rgba(74,170,130,0.4);
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(74,170,130,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(74,170,130,0); }
+  }
+
+  .nav-tabs { display: flex; gap: 0.25rem; }
+
+  .nav-tab {
+    padding: 0.45rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    letter-spacing: 0.01em;
+  }
+
+  .nav-tab:hover { background: rgba(185,212,238,0.35); color: var(--navy); }
+
+  .nav-tab.active {
+    background: var(--navy);
+    color: white;
+  }
+
+  .nav-time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  .page-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 2rem 2rem 3rem;
+  }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .page-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.7rem;
+    color: var(--navy);
+    line-height: 1.2;
+    font-weight: 400;
+  }
+
+  .page-subtitle {
+    font-size: 0.825rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── PATIENT INFO HEADER ── */
+  .patient-header {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+    flex-wrap: wrap;
+  }
+
+  .patient-avatar {
+    width: 58px; height: 58px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.4rem;
+    color: var(--navy);
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.7);
+    box-shadow: 0 4px 12px rgba(143,184,217,0.3);
+  }
+
+  .patient-details { flex: 1; }
+
+  .patient-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.25rem;
+    color: var(--navy);
+    font-weight: 400;
+  }
+
+  .patient-meta {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .patient-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .patient-condition {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    background: rgba(185,212,238,0.3);
+    color: var(--navy-light);
+    border: 1px solid rgba(185,212,238,0.5);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-top: 0.35rem;
+    display: inline-block;
+  }
+
+  .status-badge {
+    padding: 0.45rem 1rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .status-badge.normal { background: var(--normal-bg); color: var(--normal); border: 1px solid rgba(74,170,130,0.2); }
+  .status-badge.warning { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(212,146,74,0.2); }
+  .status-badge.critical { background: var(--critical-bg); color: var(--critical); border: 1px solid rgba(224,90,90,0.2); }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .status-badge.normal .status-dot { animation: pulse-green 2s infinite; }
+
+  @keyframes pulse-green {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(185,212,238,0.5), transparent);
+  }
+
+  /* ── VITALS GRID ── */
+  .vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .vital-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem 1.1rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .vital-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .vital-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .vital-card.normal::before { background: linear-gradient(to right, var(--normal), #6ec8a4); }
+  .vital-card.warning::before { background: linear-gradient(to right, var(--warning), #e8b575); }
+  .vital-card.abnormal::before { background: linear-gradient(to right, var(--critical), #e87575); }
+
+  .vital-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.9rem;
+  }
+
+  .vital-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .vital-trend {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  .vital-trend.up { color: var(--critical); background: var(--critical-bg); }
+  .vital-trend.down { color: var(--normal); background: var(--normal-bg); }
+  .vital-trend.stable { color: var(--slate); background: rgba(185,212,238,0.3); }
+
+  .vital-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .vital-value {
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--navy);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .vital-unit {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-left: 0.15rem;
+  }
+
+  .vital-status-text {
+    font-size: 0.76rem;
+    font-weight: 500;
+    margin-top: 0.5rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 5px;
+    display: inline-block;
+  }
+
+  .vital-card.normal .vital-status-text { color: var(--normal); background: var(--normal-bg); }
+  .vital-card.warning .vital-status-text { color: var(--warning); background: var(--warning-bg); }
+  .vital-card.abnormal .vital-status-text { color: var(--critical); background: var(--critical-bg); }
+
+  /* Mini sparkline */
+  .vital-sparkline {
+    margin-top: 0.75rem;
+    height: 28px;
+    position: relative;
+  }
+
+  .vital-sparkline svg { width: 100%; height: 100%; }
+
+  /* ── ALERTS PANEL ── */
+  .alerts-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+  }
+
+  .alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgba(185,212,238,0.25);
+    transition: background 0.15s;
+  }
+
+  .alert-item:last-child { border-bottom: none; }
+  .alert-item:hover { background: rgba(185,212,238,0.08); border-radius: 8px; padding-left: 0.5rem; margin: 0 -0.5rem; }
+
+  .alert-icon {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .alert-icon.critical { background: var(--critical-bg); }
+  .alert-icon.warning { background: var(--warning-bg); }
+  .alert-icon.info { background: rgba(185,212,238,0.3); }
+
+  .alert-body { flex: 1; }
+
+  .alert-msg {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .alert-time {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+
+  .alert-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .alert-badge.critical { background: var(--critical-bg); color: var(--critical); }
+  .alert-badge.warning { background: var(--warning-bg); color: var(--warning); }
+  .alert-badge.info { background: rgba(185,212,238,0.35); color: var(--navy-light); }
+
+  /* ── CTA BUTTON ── */
+  .btn-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding: 0.7rem 1.5rem;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 16px rgba(42,74,107,0.22);
+  }
+
+  .btn-detail:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(42,74,107,0.3);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    background: rgba(255,255,255,0.7);
+    color: var(--navy);
+    border: 1px solid var(--sky-dark);
+    border-radius: 10px;
+    font-size: 0.825rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-outline:hover { background: white; box-shadow: 0 3px 12px rgba(42,74,107,0.12); }
+
+  /* ── TWO COL LAYOUT ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 800px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* ── CHARTS ── */
+  .chart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+  }
+
+  .chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chart-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .time-range {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .time-btn {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.72rem;
+    border-radius: 6px;
+    border: 1px solid rgba(185,212,238,0.5);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+
+  .time-btn.active, .time-btn:hover {
+    background: var(--navy);
+    color: white;
+    border-color: transparent;
+  }
+
+  .chart-canvas-wrap {
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chart-canvas-wrap canvas { width: 100% !important; height: 100% !important; }
+
+  /* ── RISK SCORE ── */
+  .risk-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .risk-left { flex: 1; min-width: 160px; }
+
+  .risk-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .risk-score-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 3.5rem;
+    color: var(--warning);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .risk-score-num span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-left: 0.1rem;
+  }
+
+  .risk-level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.5rem;
+  }
+
+  .risk-level-badge.medium { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(212,146,74,0.2); }
+  .risk-level-badge.low { background: var(--normal-bg); color: var(--normal); border: 1px solid rgba(74,170,130,0.2); }
+  .risk-level-badge.high { background: var(--critical-bg); color: var(--critical); border: 1px solid rgba(224,90,90,0.2); }
+
+  .risk-right { flex: 2; min-width: 200px; }
+
+  .risk-bar-wrap {
+    background: rgba(185,212,238,0.2);
+    border-radius: 50px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 0.4rem;
+  }
+
+  .risk-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(to right, var(--normal), var(--warning), var(--critical));
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .risk-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 0.25rem;
+  }
+
+  .risk-insights {
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding: 0.75rem 1rem;
+    background: rgba(185,212,238,0.15);
+    border-radius: 10px;
+    border-left: 3px solid var(--sky-dark);
+  }
+
+  .risk-insights strong { color: var(--navy); font-weight: 600; }
+
+  /* ── DEVICE STATUS ── */
+  .device-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+  }
+
+  .device-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .device-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(185,212,238,0.3);
+    transition: all 0.15s;
+  }
+
+  .device-item:hover { background: rgba(255,255,255,0.85); }
+
+  .device-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .device-dot.connected { background: var(--normal); box-shadow: 0 0 0 3px rgba(74,170,130,0.2); animation: pulse-green 2s infinite; }
+  .device-dot.disconnected { background: var(--critical); box-shadow: 0 0 0 3px rgba(224,90,90,0.15); }
+
+  .device-info { flex: 1; }
+  .device-name { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+  .device-sync { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+  .device-status-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .device-status-label.connected { color: var(--normal); }
+  .device-status-label.disconnected { color: var(--critical); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up {
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .fade-up:nth-child(1) { animation-delay: 0.05s; }
+  .fade-up:nth-child(2) { animation-delay: 0.1s; }
+  .fade-up:nth-child(3) { animation-delay: 0.15s; }
+  .fade-up:nth-child(4) { animation-delay: 0.2s; }
+
+  /* Live indicator */
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.65rem;
+    background: rgba(74,170,130,0.12);
+    border: 1px solid rgba(74,170,130,0.25);
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--normal);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .live-pill .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--normal);
+    animation: pulse-green 1.5s infinite;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(185,212,238,0.6); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ NAVIGATION ══════════════ -->
+<nav>
+  <div class="nav-brand">
+    <span class="pulse-dot"></span>
+    MediPulse
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage('overview', this)">Patient Overview</button>
+    <button class="nav-tab" onclick="switchPage('detailed', this)">Detailed Monitoring</button>
+  </div>
+  <div class="nav-time" id="navTime"></div>
+</nav>
+
+
+<!-- ══════════════ PAGE 1: OVERVIEW ══════════════ -->
+<div class="page active" id="page-overview">
+  <div class="page-inner">
+
+    <!-- Header -->
+    <div class="page-header fade-up">
+      <div>
+        <div class="page-title">Patient Overview</div>
+        <div class="page-subtitle">Live vitals · Alerts · Patient profile</div>
+      </div>
+      <div class="live-pill"><span class="live-dot"></span> Live</div>
+    </div>
+
+    <!-- Patient Info -->
+    <div class="patient-header fade-up">
+      <div class="patient-avatar">MK</div>
+      <div class="patient-details">
+        <div class="patient-name">Mohammad K. Al-Rashid</div>
+        <div class="patient-meta">
+          <span>👤 Age 62</span>
+          <span>🪪 ID #PT-20847</span>
+          <span>🏥 Cardiology Ward · Bed 4B</span>
+        </div>
+        <div class="patient-condition">Hypertensive Heart Disease</div>
+      </div>
+      <div class="status-badge warning">
+        <span class="status-dot"></span>
+        Warning
+      </div>
+    </div>
+
+    <!-- Vitals -->
+    <div class="section-label">Live Vitals</div>
+    <div class="vitals-grid" id="vitalsGrid">
+
+      <div class="vital-card warning fade-up">
+        <div class="vital-top">
+          <span class="vital-icon">❤️</span>
+          <span class="vital-trend up">↑ Rising</span>
+        </div>
+        <div class="vital-label">Heart Rate</div>
+        <div class="vital-value" id="hrValue">103<span class="vital-unit">bpm</span></div>
+        <div class="vital-status-text">Elevated</div>
+        <div class="vital-sparkline">
+          <svg viewBox="0 0 120 28" preserveAspectRatio="none">
+            <polyline points="0,20 15,18 25,22 40,10 55,14 65,8 80,12 95,6 110,10 120,7"
+              fill="none" stroke="#d4924a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="vital-card normal fade-up">
+        <div class="vital-top">
+          <span class="vital-icon">🌡️</span>
+          <span class="vital-trend stable">→ Stable</span>
+        </div>
+        <div class="vital-label">Temperature</div>
+        <div class="vital-value" id="tempValue">98.7<span class="vital-unit">°F</span></div>
+        <div class="vital-status-text">Normal</div>
+        <div class="vital-sparkline">
+          <svg viewBox="0 0 120 28" preserveAspectRatio="none">
+            <polyline points="0,14 15,13 25,15 40,13 55,14 65,14 80,13 95,15 110,14 120,14"
+              fill="none" stroke="#4aaa82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="vital-card normal fade-up">
+        <div class="vital-top">
+          <span class="vital-icon">🫁</span>
+          <span class="vital-trend down">↓ Slight</span>
+        </div>
+        <div class="vital-label">Oxygen Level</div>
+        <div class="vital-value" id="spo2Value">96<span class="vital-unit">%</span></div>
+        <div class="vital-status-text">Normal</div>
+        <div class="vital-sparkline">
+          <svg viewBox="0 0 120 28" preserveAspectRatio="none">
+            <polyline points="0,10 15,11 25,10 40,12 55,11 65,13 80,14 95,15 110,16 120,17"
+              fill="none" stroke="#4aaa82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="vital-card abnormal fade-up">
+        <div class="vital-top">
+          <span class="vital-icon">🩸</span>
+          <span class="vital-trend up">↑ High</span>
+        </div>
+        <div class="vital-label">Blood Pressure</div>
+        <div class="vital-value" id="bpValue">148<span class="vital-unit">/92</span></div>
+        <div class="vital-status-text">High</div>
+        <div class="vital-sparkline">
+          <svg viewBox="0 0 120 28" preserveAspectRatio="none">
+            <polyline points="0,18 15,16 25,14 40,12 55,10 65,8 80,9 95,7 110,8 120,6"
+              fill="none" stroke="#e05a5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Alerts -->
+    <div class="section-label">Alerts &amp; Events</div>
+    <div class="alerts-panel fade-up">
+      <div class="alert-item">
+        <div class="alert-icon critical">🔴</div>
+        <div class="alert-body">
+          <div class="alert-msg">Blood pressure critically elevated — 148/92 mmHg</div>
+          <div class="alert-time">Today, 09:41 AM</div>
+        </div>
+        <div class="alert-badge critical">Critical</div>
+      </div>
+      <div class="alert-item">
+        <div class="alert-icon warning">🟡</div>
+        <div class="alert-body">
+          <div class="alert-msg">Heart rate exceeding 100 bpm threshold</div>
+          <div class="alert-time">Today, 09:38 AM</div>
+        </div>
+        <div class="alert-badge warning">Warning</div>
+      </div>
+      <div class="alert-item">
+        <div class="alert-icon info">🔵</div>
+        <div class="alert-body">
+          <div class="alert-msg">SpO₂ dropped 2% over the last 30 minutes</div>
+          <div class="alert-time">Today, 09:22 AM</div>
+        </div>
+        <div class="alert-badge info">Info</div>
+      </div>
+      <div class="alert-item">
+        <div class="alert-icon warning">🟡</div>
+        <div class="alert-body">
+          <div class="alert-msg">Missed morning medication dose (Amlodipine 5mg)</div>
+          <div class="alert-time">Today, 08:00 AM</div>
+        </div>
+        <div class="alert-badge warning">Warning</div>
+      </div>
+    </div>
+
+    <button class="btn-detail" onclick="switchPage('detailed', document.querySelectorAll('.nav-tab')[1])">
+      View Detailed Monitoring
+      <span>→</span>
+    </button>
+
+  </div>
+</div>
+
+
+<!-- ══════════════ PAGE 2: DETAILED ══════════════ -->
+<div class="page" id="page-detailed">
+  <div class="page-inner">
+
+    <!-- Header -->
+    <div class="page-header fade-up">
+      <div>
+        <div class="page-title">Detailed Monitoring</div>
+        <div class="page-subtitle">Real-time graphs · AI risk insights · Device status</div>
+      </div>
+      <div style="display:flex;gap:0.75rem;align-items:center;">
+        <div class="live-pill"><span class="live-dot"></span> Live</div>
+        <button class="btn-outline" onclick="switchPage('overview', document.querySelectorAll('.nav-tab')[0])">← Overview</button>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="section-label">Real-Time Graphs</div>
+    <div class="two-col fade-up">
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">❤️ Heart Rate</div>
+          <div class="time-range">
+            <button class="time-btn active" onclick="setRange(this,'hr')">5m</button>
+            <button class="time-btn" onclick="setRange(this,'hr')">1h</button>
+            <button class="time-btn" onclick="setRange(this,'hr')">24h</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="hrChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">🌡️ Temperature</div>
+          <div class="time-range">
+            <button class="time-btn active" onclick="setRange(this,'temp')">5m</button>
+            <button class="time-btn" onclick="setRange(this,'temp')">1h</button>
+            <button class="time-btn" onclick="setRange(this,'temp')">24h</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="tempChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Risk Score -->
+    <div class="section-label">AI Risk Insights</div>
+    <div class="risk-card fade-up">
+      <div class="risk-left">
+        <div class="risk-title">Risk Score</div>
+        <div class="risk-score-num">68<span>%</span></div>
+        <div class="risk-level-badge medium">⚠️ Medium Risk</div>
+      </div>
+      <div class="risk-right">
+        <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600;margin-bottom:0.5rem;">Risk Continuum</div>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar-fill" id="riskBar" style="width: 0%;"></div>
+        </div>
+        <div class="risk-bar-labels">
+          <span>Low</span><span>Moderate</span><span>High</span><span>Critical</span>
+        </div>
+        <div class="risk-insights">
+          <strong>AI Assessment:</strong> Patient presents with persistent hypertension and elevated heart rate. Combined with the missed Amlodipine dose this morning, risk of acute cardiovascular event is <strong>elevated</strong>. Recommend immediate physician review and medication reconciliation.
+        </div>
+      </div>
+    </div>
+
+    <!-- Device Status -->
+    <div class="section-label">Device Status</div>
+    <div class="device-card fade-up">
+      <div class="device-grid">
+        <div class="device-item">
+          <div class="device-dot connected"></div>
+          <div class="device-info">
+            <div class="device-name">ECG Monitor</div>
+            <div class="device-sync">Synced 12s ago</div>
+          </div>
+          <div class="device-status-label connected">Online</div>
+        </div>
+        <div class="device-item">
+          <div class="device-dot connected"></div>
+          <div class="device-info">
+            <div class="device-name">Pulse Oximeter</div>
+            <div class="device-sync">Synced 8s ago</div>
+          </div>
+          <div class="device-status-label connected">Online</div>
+        </div>
+        <div class="device-item">
+          <div class="device-dot connected"></div>
+          <div class="device-info">
+            <div class="device-name">BP Cuff (Auto)</div>
+            <div class="device-sync">Synced 2m ago</div>
+          </div>
+          <div class="device-status-label connected">Online</div>
+        </div>
+        <div class="device-item">
+          <div class="device-dot disconnected"></div>
+          <div class="device-info">
+            <div class="device-name">Temp Sensor</div>
+            <div class="device-sync">Last sync 14m ago</div>
+          </div>
+          <div class="device-status-label disconnected">Offline</div>
+        </div>
+        <div class="device-item">
+          <div class="device-dot connected"></div>
+          <div class="device-info">
+            <div class="device-name">IV Infusion Pump</div>
+            <div class="device-sync">Synced 5s ago</div>
+          </div>
+          <div class="device-status-label connected">Online</div>
+        </div>
+        <div class="device-item">
+          <div class="device-dot connected"></div>
+          <div class="device-info">
+            <div class="device-name">Ventilator</div>
+            <div class="device-sync">Synced 3s ago</div>
+          </div>
+          <div class="device-status-label connected">Online</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── Navigation ──
+function switchPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'detailed') { initCharts(); animateRisk(); }
+}
+
+// ── Clock ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('navTime').textContent =
+    now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ── Simulated live vitals ──
+const ranges = { hr: [88, 112], temp: [98.2, 99.1], spo2: [94, 98] };
+function rand(min, max) { return +(Math.random() * (max - min) + min).toFixed(1); }
+
+setInterval(() => {
+  const hr = Math.round(rand(...ranges.hr));
+  const temp = rand(...ranges.temp);
+  const spo2 = Math.round(rand(...ranges.spo2));
+  document.getElementById('hrValue').innerHTML = hr + '<span class="vital-unit">bpm</span>';
+  document.getElementById('tempValue').innerHTML = temp + '<span class="vital-unit">°F</span>';
+  document.getElementById('spo2Value').innerHTML = spo2 + '<span class="vital-unit">%</span>';
+}, 2000);
+
+// ── Charts ──
+let hrChart, tempChart, chartsInited = false;
+
+function generateHRData(n) {
+  const d = []; for(let i=0;i<n;i++) d.push(Math.round(rand(88,112))); return d;
+}
+function generateTempData(n) {
+  const d = []; for(let i=0;i<n;i++) d.push(rand(98.0,99.2)); return d;
+}
+function generateLabels(n, unit) {
+  const a = [];
+  for(let i=n-1;i>=0;i--) a.push(i===0 ? 'now' : i % Math.ceil(n/6) === 0 ? '-'+i+unit : '');
+  return a;
+}
+
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: { duration: 600 },
+  plugins: { legend: { display: false }, tooltip: { enabled: true, backgroundColor: 'rgba(42,74,107,0.9)', titleFont: { family: 'DM Sans', size: 11 }, bodyFont: { family: 'DM Sans', size: 12 }, cornerRadius: 8, padding: 10 } },
+  scales: {
+    x: { grid: { display: false }, ticks: { color: '#8fafc8', font: { size: 10 } }, border: { display: false } },
+    y: { grid: { color: 'rgba(185,212,238,0.25)', drawBorder: false }, ticks: { color: '#8fafc8', font: { size: 10 } }, border: { display: false } }
+  }
+};
+
+function initCharts() {
+  if(chartsInited) return;
+  chartsInited = true;
+
+  const hrCtx = document.getElementById('hrChart').getContext('2d');
+  const hrGrad = hrCtx.createLinearGradient(0, 0, 0, 140);
+  hrGrad.addColorStop(0, 'rgba(212,146,74,0.3)');
+  hrGrad.addColorStop(1, 'rgba(212,146,74,0.0)');
+
+  hrChart = new Chart(hrCtx, {
+    type: 'line',
+    data: {
+      labels: generateLabels(30, 's'),
+      datasets: [{ data: generateHRData(30), borderColor: '#d4924a', backgroundColor: hrGrad, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, fill: true, tension: 0.4 }]
+    },
+    options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, min: 60, max: 130 } } }
+  });
+
+  const tempCtx = document.getElementById('tempChart').getContext('2d');
+  const tempGrad = tempCtx.createLinearGradient(0, 0, 0, 140);
+  tempGrad.addColorStop(0, 'rgba(185,212,238,0.5)');
+  tempGrad.addColorStop(1, 'rgba(185,212,238,0.0)');
+
+  tempChart = new Chart(tempCtx, {
+    type: 'line',
+    data: {
+      labels: generateLabels(30, 's'),
+      datasets: [{ data: generateTempData(30), borderColor: '#5a9ec0', backgroundColor: tempGrad, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, fill: true, tension: 0.4 }]
+    },
+    options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, min: 97, max: 100 } } }
+  });
+
+  // Live update charts
+  setInterval(() => {
+    if(!chartsInited) return;
+    hrChart.data.datasets[0].data.push(Math.round(rand(88,112)));
+    hrChart.data.datasets[0].data.shift();
+    hrChart.update('none');
+    tempChart.data.datasets[0].data.push(rand(98.0,99.2));
+    tempChart.data.datasets[0].data.shift();
+    tempChart.update('none');
+  }, 2000);
+}
+
+// ── Risk bar animation ──
+function animateRisk() {
+  setTimeout(() => {
+    document.getElementById('riskBar').style.width = '68%';
+  }, 200);
+}
+
+// ── Time range buttons ──
+function setRange(btn, chartId) {
+  btn.closest('.time-range').querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const n = btn.textContent === '5m' ? 30 : btn.textContent === '1h' ? 60 : 120;
+  if(chartId === 'hr' && hrChart) {
+    hrChart.data.labels = generateLabels(n, btn.textContent==='5m'?'s':btn.textContent==='1h'?'m':'m');
+    hrChart.data.datasets[0].data = generateHRData(n);
+    hrChart.update();
+  } else if(chartId === 'temp' && tempChart) {
+    tempChart.data.labels = generateLabels(n, btn.textContent==='5m'?'s':btn.textContent==='1h'?'m':'m');
+    tempChart.data.datasets[0].data = generateTempData(n);
+    tempChart.update();
+  }
+}
+</script>
+</body>
+</html>

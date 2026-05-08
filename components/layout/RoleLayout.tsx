@@ -1,0 +1,138 @@
+"use client";
+
+/**
+ * RoleLayout — client guard wrapper.
+ * Verifies the user is authenticated and has the correct role.
+ * Redirects to /login if not authenticated, or to own dashboard if wrong role.
+ */
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuthStore, type User } from '@/lib/stores/authStore';
+import { ROLE_HOME } from '@/lib/utils/constants';
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
+
+interface RoleLayoutProps {
+  allowedRole: 'doctor' | 'patient' | 'admin' | 'h_admin';
+  children: React.ReactNode;
+}
+
+function clearAuthCookies() {
+  document.cookie = 'session_id=; path=/; max-age=0';
+  document.cookie = 'auth-token=; path=/; max-age=0';
+  document.cookie = 'auth-role=; path=/; max-age=0';
+}
+
+export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
+  const router = useRouter();
+  const { isAuthenticated, user } = useAuthStore();
+  const [mounted, setMounted] = useState(false);
+  const [isHydratingSession, setIsHydratingSession] = useState(true);
+  const [fallbackUser, setFallbackUser] = useState<User | null>(null);
+  const hasHydratedSession = useRef(false);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setMounted(true), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted || hasHydratedSession.current) return;
+    hasHydratedSession.current = true;
+
+    let cancelled = false;
+
+    async function hydrateBackendSession() {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 3000);
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+          credentials: 'include',
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          await res.text();
+          throw new Error(`No active backend session (${res.status})`);
+        }
+
+        const data = await res.json();
+        const backendUser = data?.user;
+        if (!backendUser?.sub || !backendUser?.role) {
+          throw new Error('Invalid backend session payload');
+        }
+
+        const hydratedUser: User = {
+          id: backendUser.sub,
+          name: backendUser.name || backendUser.preferred_username || backendUser.email || 'MediPulse User',
+          email: backendUser.email || '',
+          role: backendUser.role,
+          username: backendUser.preferred_username,
+        };
+
+        if (!cancelled) {
+          setFallbackUser(hydratedUser);
+          useAuthStore.setState({
+            user: hydratedUser,
+            token: 'backend-session',
+            isAuthenticated: true,
+            isLoading: false,
+          });
+          setIsHydratingSession(false);
+        }
+      } catch {
+        if (!cancelled) {
+          if (isAuthenticated && user) {
+            setIsHydratingSession(false);
+            return;
+          }
+
+          clearAuthCookies();
+          useAuthStore.getState().logout();
+          setIsHydratingSession(false);
+          router.replace('/login?auth=session_expired');
+        }
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+
+    hydrateBackendSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mounted, isAuthenticated, router, user]);
+
+  useEffect(() => {
+    if (!mounted || isHydratingSession) return;
+    const activeUser = user ?? fallbackUser;
+    if (!activeUser) {
+      router.replace('/login');
+      return;
+    }
+    if (activeUser.role !== allowedRole) {
+      router.replace(ROLE_HOME[activeUser.role] ?? '/login');
+    }
+  }, [mounted, isHydratingSession, user, fallbackUser, allowedRole, router]);
+
+  if (!mounted) {
+    return <>{children}</>;
+  }
+
+  const activeUser = user ?? fallbackUser;
+  if (isHydratingSession || !activeUser || activeUser.role !== allowedRole) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-bg">
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-normal animate-ping" />
+          <span className="text-text-muted text-sm">Loading…</span>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
