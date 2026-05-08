@@ -34,7 +34,7 @@ export default function HospitalAdminSettingsPage() {
   };
 
   return (
-    <RoleLayout allowedRole="hospital_admin">
+    <RoleLayout allowedRole="h_admin">
       <DashboardShell title="Settings">
         <div className="mx-auto max-w-3xl space-y-6">
           <Card>

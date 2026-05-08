@@ -15,7 +15,7 @@ export interface UserMenuProps {
   user: {
     name: string;
     email?: string;
-    role: "doctor" | "patient" | "admin" | "hospital_admin";
+    role: "doctor" | "patient" | "admin" | "h_admin";
     avatar?: string;
   };
   onProfileClick?: () => void;
@@ -28,14 +28,14 @@ const roleLabels = {
   doctor: "Doctor",
   patient: "Patient",
   admin: "Administrator",
-  hospital_admin: "Hospital Admin",
+  h_admin: "Hospital Admin",
 };
 
 const roleColors = {
   doctor: "bg-sky text-text-primary",
   patient: "bg-normal-bg text-normal",
   admin: "bg-navy text-on-brand",
-  hospital_admin: "bg-warning-bg text-warning",
+  h_admin: "bg-warning-bg text-warning",
 };
 
 export const UserMenu: React.FC<UserMenuProps> = ({

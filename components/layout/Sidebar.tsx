@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Sidebar Component - MediPulse Design System
  * Role-based navigation sidebar with responsive behavior
  * Desktop: Collapsible | Mobile: Hamburger slide-in
@@ -34,7 +34,7 @@ export interface SidebarProps {
   userName?: string;
 }
 
-// ── Shared icon size ──────────────────────────────────────────────────────────
+// â”€â”€ Shared icon size â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const IC = "w-[18px] h-[18px] shrink-0";
 
 const icons = {
@@ -222,7 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
         collapsed ? "w-[60px]" : "w-64",
       )}
     >
-      {/* Polygonal mesh animation — only when expanded */}
+      {/* Polygonal mesh animation â€” only when expanded */}
       {!collapsed && <SidebarHexCanvas />}
       {/* Decorative healthcare background pattern (hidden) */}
       <div
@@ -235,8 +235,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           preserveAspectRatio="xMidYMax meet"
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* ── TOP BUBBLES ── large overlapping circles bleeding off corners */}
-          {/* Main big bubble — top right bleeds off edge */}
+          {/* â”€â”€ TOP BUBBLES â”€â”€ large overlapping circles bleeding off corners */}
+          {/* Main big bubble â€” top right bleeds off edge */}
           <circle
             cx="272"
             cy="-18"
@@ -252,7 +252,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             fill="var(--color-decorative-sky)"
             fillOpacity="0.14"
           />
-          {/* Accent bubble — darker, smaller, nestled inside */}
+          {/* Accent bubble â€” darker, smaller, nestled inside */}
           <circle
             cx="252"
             cy="-4"
@@ -260,7 +260,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             fill="var(--color-decorative-navy)"
             fillOpacity="0.08"
           />
-          {/* Small satellite bubble — top right cluster */}
+          {/* Small satellite bubble â€” top right cluster */}
           <circle
             cx="196"
             cy="18"
@@ -275,7 +275,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             fill="var(--color-decorative-navy)"
             fillOpacity="0.09"
           />
-          {/* Left side small bubble — top */}
+          {/* Left side small bubble â€” top */}
           <circle
             cx="-14"
             cy="72"
@@ -311,8 +311,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             fillOpacity="0.30"
           />
 
-          {/* ── MIDDLE FLOATING BUBBLES ── fills the empty space in the nav area */}
-          {/* Right side mid — large soft bubble */}
+          {/* â”€â”€ MIDDLE FLOATING BUBBLES â”€â”€ fills the empty space in the nav area */}
+          {/* Right side mid â€” large soft bubble */}
           <circle
             cx="248"
             cy="330"
@@ -408,7 +408,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             fillOpacity="0.13"
           />
 
-          {/* Small cross — lower left of middle zone */}
+          {/* Small cross â€” lower left of middle zone */}
           <rect
             x="22"
             y="460"
@@ -428,7 +428,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             fillOpacity="0.28"
           />
 
-          {/* ── BOTTOM WAVE LAYERS ── */}
+          {/* â”€â”€ BOTTOM WAVE LAYERS â”€â”€ */}
           {/* Back wave */}
           <path
             d="M-10,640 C20,610 60,590 100,600 C140,610 160,580 200,572 C230,566 250,575 270,570 L270,710 L-10,710 Z"
@@ -548,104 +548,12 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           />
         </svg>
       </div>
-      {/* Header */}
-      <div
-        className={cn(
-          "relative z-10 flex items-center border-b border-card-border py-4",
-          collapsed ? "justify-center px-0" : "justify-between px-4",
-        )}
-      >
-        {/* Logo — when collapsed, hovering swaps to open-sidebar icon */}
-        {collapsed ? (
-          <button
-            type="button"
-            onClick={() => toggleCollapsed(false)}
-            aria-label="Open sidebar"
-            className="group relative w-9 h-9 rounded-xl shrink-0 shadow-xs overflow-hidden"
-          >
-            {/* ── TOP BUBBLES ── large overlapping circles bleeding off corners */}
-            {/* Main big bubble — top right bleeds off edge */}
-            <circle cx="272" cy="-18" r="100" fill="var(--color-decorative-sky)" fillOpacity="0.18" />
-            {/* Second bubble overlapping, slightly inset */}
-            <circle cx="240" cy="30" r="72" fill="var(--color-decorative-sky)" fillOpacity="0.14" />
-            {/* Accent bubble — darker, smaller, nestled inside */}
-            <circle cx="252" cy="-4" r="48" fill="var(--color-decorative-navy)" fillOpacity="0.08" />
-            {/* Small satellite bubble — top right cluster */}
-            <circle cx="196" cy="18" r="22" fill="var(--color-decorative-sky)" fillOpacity="0.20" />
-            <circle cx="212" cy="58" r="14" fill="var(--color-decorative-navy)" fillOpacity="0.09" />
-            {/* Left side small bubble — top */}
-            <circle cx="-14" cy="72" r="42" fill="var(--color-decorative-sky)" fillOpacity="0.10" />
-            <circle cx="8" cy="44" r="20" fill="var(--color-decorative-sky)" fillOpacity="0.12" />
-
-            {/* Top-right cross accent */}
-            <rect x="172" y="82" width="3" height="18" rx="1.5" fill="var(--color-decorative-navy)" fillOpacity="0.30" />
-            <rect x="164.5" y="89.5" width="18" height="3" rx="1.5" fill="var(--color-decorative-navy)" fillOpacity="0.30" />
-
-            {/* ── MIDDLE FLOATING BUBBLES ── fills the empty space in the nav area */}
-            {/* Right side mid — large soft bubble */}
-            <circle cx="248" cy="330" r="58" fill="var(--color-decorative-sky)" fillOpacity="0.10" />
-            <circle cx="260" cy="360" r="36" fill="var(--color-decorative-navy)" fillOpacity="0.06" />
-            {/* Left side mid */}
-            <circle cx="-12" cy="290" r="50" fill="var(--color-decorative-sky)" fillOpacity="0.09" />
-            <circle cx="10" cy="320" r="28" fill="var(--color-decorative-navy)" fillOpacity="0.06" />
-            {/* Small scattered mid bubbles */}
-            <circle cx="200" cy="240" r="18" fill="var(--color-decorative-sky)" fillOpacity="0.13" />
-            <circle cx="38" cy="420" r="22" fill="var(--color-decorative-sky)" fillOpacity="0.11" />
-            <circle cx="220" cy="450" r="14" fill="var(--color-decorative-navy)" fillOpacity="0.07" />
-            <circle cx="70" cy="490" r="10" fill="var(--color-decorative-sky)" fillOpacity="0.14" />
-            <circle cx="190" cy="500" r="8"  fill="var(--color-decorative-navy)" fillOpacity="0.08" />
-            {/* Tiny accent dots */}
-            <circle cx="148" cy="270" r="5"  fill="var(--color-decorative-sky)" fillOpacity="0.20" />
-            <circle cx="108" cy="390" r="4"  fill="var(--color-decorative-navy)" fillOpacity="0.12" />
-            <circle cx="166" cy="460" r="5"  fill="var(--color-decorative-sky)" fillOpacity="0.16" />
-            <circle cx="44"  cy="560" r="6"  fill="var(--color-decorative-sky)" fillOpacity="0.13" />
-
-            {/* Small cross — lower left of middle zone */}
-            <rect x="22" y="460" width="2.5" height="14" rx="1.25" fill="var(--color-decorative-sky)" fillOpacity="0.28" />
-            <rect x="15.75" y="466.75" width="14" height="2.5" rx="1.25" fill="var(--color-decorative-sky)" fillOpacity="0.28" />
-
-            {/* ── BOTTOM WAVE LAYERS ── */}
-            {/* Back wave */}
-            <path
-              d="M-10,640 C20,610 60,590 100,600 C140,610 160,580 200,572 C230,566 250,575 270,570 L270,710 L-10,710 Z"
-              fill="var(--color-decorative-sky)"
-              fillOpacity="0.22"
-            />
-            {/* Mid wave */}
-            <path
-              d="M-10,658 C30,638 70,622 110,630 C150,638 175,615 215,610 C238,606 255,615 270,612 L270,710 L-10,710 Z"
-              fill="var(--color-decorative-sky)"
-              fillOpacity="0.30"
-            />
-            {/* Front wave */}
-            <path
-              d="M-10,675 C25,660 65,648 105,655 C145,662 172,644 210,640 C235,637 255,644 270,641 L270,710 L-10,710 Z"
-              fill="var(--color-decorative-navy)"
-              fillOpacity="0.13"
-            />
-            {/* Dot texture on wave area */}
-            <circle cx="48"  cy="668" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.18" />
-            <circle cx="62"  cy="674" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.14" />
-            <circle cx="76"  cy="666" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.18" />
-            <circle cx="90"  cy="672" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.14" />
-            <circle cx="104" cy="664" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.18" />
-            <circle cx="118" cy="670" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.14" />
-            <circle cx="132" cy="663" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.18" />
-            <circle cx="146" cy="669" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.14" />
-            <circle cx="160" cy="661" r="1.8" fill="var(--color-decorative-navy)" fillOpacity="0.18" />
-            <circle cx="55"  cy="680" r="1.5" fill="var(--color-decorative-sky)" fillOpacity="0.28" />
-            <circle cx="83"  cy="682" r="1.5" fill="var(--color-decorative-sky)" fillOpacity="0.22" />
-            <circle cx="111" cy="679" r="1.5" fill="var(--color-decorative-sky)" fillOpacity="0.28" />
-            <circle cx="139" cy="681" r="1.5" fill="var(--color-decorative-sky)" fillOpacity="0.22" />
-            <circle cx="167" cy="678" r="1.5" fill="var(--color-decorative-sky)" fillOpacity="0.28" />
-          </svg>
-        </div>
         {/* Header */}
         <div className={cn(
           'relative z-10 flex items-center border-b border-card-border py-4',
           collapsed ? 'justify-center px-0' : 'justify-between px-4'
         )}>
-          {/* Logo — when collapsed, hovering swaps to open-sidebar icon */}
+          {/* Logo â€” when collapsed, hovering swaps to open-sidebar icon */}
           {collapsed ? (
             <button
               type="button"
@@ -681,7 +589,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             </div>
           )}
 
-          {/* Close-sidebar button — only when expanded */}
+          {/* Close-sidebar button â€” only when expanded */}
           {!collapsed && (
             <button
               type="button"
@@ -695,8 +603,10 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v18" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 9l-3 3 3 3" />
               </svg>
-            </span>
-            {/* Hover: open-sidebar icon */}
+            </button>
+          )}
+        </div>
+        {/* Hover: open-sidebar icon */}
             <span className="absolute inset-0 flex items-center justify-center rounded-xl sidebar-logo-bg opacity-0 transition-opacity duration-150 group-hover:opacity-100">
               <svg
                 className="w-5 h-5 text-on-brand"
@@ -739,7 +649,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           </div>
         )}
 
-        {/* Close-sidebar button — only when expanded */}
+        {/* Close-sidebar button â€” only when expanded */}
         {!collapsed && (
           <button
             type="button"
@@ -834,15 +744,15 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
         )}
       >
         {collapsed ? (
-          /* ── Collapsed footer: stacked icon buttons ── */
+          /* â”€â”€ Collapsed footer: stacked icon buttons â”€â”€ */
           <>
-            {/* Theme toggle — icon only */}
+            {/* Theme toggle â€” icon only */}
             <ThemeToggle
               variant="icon"
               className="w-full flex justify-center rounded-xl border border-card-border bg-surface/70 py-2.5 hover:bg-surface-muted"
             />
 
-            {/* Live indicator — dot only */}
+            {/* Live indicator â€” dot only */}
             <div
               className="flex items-center justify-center py-2.5 rounded-xl border border-card-border bg-surface/70"
               title={isConnected ? "Connected" : "Disconnected"}
@@ -860,7 +770,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
               </div>
             </div>
 
-            {/* Avatar — icon only */}
+            {/* Avatar â€” icon only */}
             {userName && (
               <div
                 className="flex items-center justify-center py-1"
@@ -883,7 +793,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             )}
           </>
         ) : (
-          /* ── Expanded footer: full layout ── */
+          /* â”€â”€ Expanded footer: full layout â”€â”€ */
           <>
             {/* User info card */}
             {userName && (
