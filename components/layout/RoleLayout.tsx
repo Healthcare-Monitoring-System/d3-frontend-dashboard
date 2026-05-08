@@ -24,6 +24,31 @@ function clearAuthCookies() {
   document.cookie = 'auth-role=; path=/; max-age=0';
 }
 
+function getCookieValue(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+
+  return document.cookie
+    .split('; ')
+    .find((row) => row.startsWith(`${name}=`))
+    ?.split('=')
+    .slice(1)
+    .join('=') ?? null;
+}
+
+function getCookieSessionUser(): User | null {
+  const role = getCookieValue('auth-role') as User['role'] | null;
+  const token = getCookieValue('auth-token');
+
+  if (!role || !token) return null;
+
+  return {
+    id: 'cookie-session',
+    name: 'MediPulse User',
+    email: '',
+    role,
+  };
+}
+
 export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
@@ -45,7 +70,7 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
 
     async function hydrateBackendSession() {
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 3000);
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
 
       try {
         const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
@@ -84,6 +109,19 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
         }
       } catch {
         if (!cancelled) {
+          const cookieUser = getCookieSessionUser();
+          if (cookieUser) {
+            setFallbackUser(cookieUser);
+            useAuthStore.setState({
+              user: cookieUser,
+              token: 'cookie-session',
+              isAuthenticated: true,
+              isLoading: false,
+            });
+            setIsHydratingSession(false);
+            return;
+          }
+
           if (isAuthenticated && user) {
             setIsHydratingSession(false);
             return;
