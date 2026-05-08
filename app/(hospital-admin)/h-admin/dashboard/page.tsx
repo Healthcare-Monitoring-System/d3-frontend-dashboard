@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -16,49 +16,68 @@ import { Card } from "@/components/ui/Card";
 import { StatCard } from "@/components/ui/StatCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useAuthStore } from "@/lib/stores/authStore";
-import { getHospitalAdminData } from "@/lib/mock/hospitalAdminData";
+import { usePatientStore } from "@/lib/stores/patientStore";
+import { useDoctorStore } from "@/lib/stores/doctorStore";
+import { useDeviceStore } from "@/lib/stores/deviceStore";
+import { useAlertStore } from "@/lib/stores/alertStore";
+import { apiClient } from "@/lib/api/client";
 
 export default function HospitalAdminDashboardPage() {
   const { user } = useAuthStore();
-  const hospitalId = user?.hospitalId ?? "1";
+  const { patients, fetchPatients } = usePatientStore();
+  const { doctors, fetchDoctors } = useDoctorStore();
+  const { devices, fetchDevices } = useDeviceStore();
+  const alerts = useAlertStore((s) => s.alerts);
 
-  const data = useMemo(() => getHospitalAdminData(hospitalId), [hospitalId]);
+  useEffect(() => {
+    fetchPatients();
+    fetchDoctors();
+    fetchDevices();
+    apiClient.getAlerts().then((loaded) => {
+      useAlertStore.getState().setAlerts(loaded);
+    }).catch(() => {});
+  }, [fetchPatients, fetchDoctors, fetchDevices]);
+
+  const weeklyAlertActivity = useMemo(() => {
+    const since = new Date();
+    since.setDate(since.getDate() - 6);
+    since.setHours(0, 0, 0, 0);
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(since);
+      d.setDate(d.getDate() + i);
+      return {
+        label: d.toLocaleDateString("en-US", { weekday: "short" }),
+        iso: d.toISOString().slice(0, 10),
+      };
+    });
+    const counts: Record<string, number> = {};
+    for (const { iso } of days) counts[iso] = 0;
+    for (const alert of alerts) {
+      const day = new Date(alert.timestamp).toISOString().slice(0, 10);
+      if (day in counts) counts[day]++;
+    }
+    return days.map(({ label, iso }) => ({ day: label, alerts: counts[iso] }));
+  }, [alerts]);
 
   const patientStatus = useMemo(() => {
-    const total = data.patients.length || 1;
-    const critical = data.patients.filter(
-      (patient) => patient.status === "critical",
-    ).length;
-    const warning = data.patients.filter(
-      (patient) => patient.status === "warning",
-    ).length;
-    const normal = data.patients.filter(
-      (patient) => patient.status === "normal",
-    ).length;
+    const total = patients.length || 1;
+    const critical = patients.filter((p) => p.status === "critical").length;
+    const warning = patients.filter((p) => p.status === "warning").length;
+    const normal = patients.filter((p) => p.status === "normal").length;
     return [
-      {
-        label: "Critical",
-        count: critical,
-        pct: Math.round((critical / total) * 100),
-        color: "bg-critical",
-      },
-      {
-        label: "Warning",
-        count: warning,
-        pct: Math.round((warning / total) * 100),
-        color: "bg-warning",
-      },
-      {
-        label: "Normal",
-        count: normal,
-        pct: Math.round((normal / total) * 100),
-        color: "bg-normal",
-      },
+      { label: "Critical", count: critical, pct: Math.round((critical / total) * 100), color: "bg-critical" },
+      { label: "Warning", count: warning, pct: Math.round((warning / total) * 100), color: "bg-warning" },
+      { label: "Normal", count: normal, pct: Math.round((normal / total) * 100), color: "bg-normal" },
     ];
-  }, [data.patients]);
+  }, [patients]);
+
+  const devicesOnline = devices.filter((d) => d.status === "connected").length;
+  const criticalAlerts = alerts.filter((a) => a.severity === "critical" && !a.acknowledged).length;
+  const unassignedPatients = patients.filter((p) => !p.assignedDoctor).length;
+  const orgName = user?.organizationId ?? "Your Hospital";
 
   return (
-    <RoleLayout allowedRole="hospital_admin">
+    <RoleLayout allowedRole="h_admin">
       <DashboardShell title="Hospital Admin Dashboard">
         <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
           <section className="rounded-xl border border-card-border bg-card-bg px-4 py-4 shadow-sm backdrop-blur-sm sm:rounded-2xl sm:px-6 sm:py-5 lg:px-7">
@@ -73,7 +92,7 @@ export default function HospitalAdminDashboardPage() {
                 Monitor doctors, patients, devices, and alerts for your assigned
                 hospital:{" "}
                 <span className="font-semibold text-text-primary">
-                  {data.hospitalName}
+                  {orgName}
                 </span>
                 .
               </p>
@@ -83,31 +102,31 @@ export default function HospitalAdminDashboardPage() {
           <div className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard
               label="Total Doctors"
-              value={data.summary.totalDoctors}
+              value={doctors.length}
               sub="Active doctors in your hospital"
               color="text-text-primary"
             />
             <StatCard
               label="Total Patients"
-              value={data.summary.totalPatients}
+              value={patients.length}
               sub="Registered under this hospital"
               color="text-text-primary"
             />
             <StatCard
               label="Devices Online"
-              value={`${data.summary.devicesOnline}/${data.summary.totalDevices}`}
-              sub={`${data.summary.totalDevices - data.summary.devicesOnline} offline or disconnected`}
+              value={`${devicesOnline}/${devices.length}`}
+              sub={`${devices.length - devicesOnline} offline or disconnected`}
               color="text-normal"
             />
             <StatCard
               label="Critical Alerts"
-              value={data.summary.criticalAlerts}
+              value={criticalAlerts}
               sub="Needs immediate review"
               color="text-critical"
             />
             <StatCard
               label="Unassigned Patients"
-              value={data.summary.unassignedPatients}
+              value={unassignedPatients}
               sub="Assign these patients to doctors"
               color="text-warning"
             />
@@ -137,7 +156,7 @@ export default function HospitalAdminDashboardPage() {
                   minHeight={0}
                 >
                   <BarChart
-                    data={data.weeklyAlertActivity}
+                    data={weeklyAlertActivity}
                     barCategoryGap="30%"
                     accessibilityLayer
                   >
@@ -163,7 +182,7 @@ export default function HospitalAdminDashboardPage() {
                       }}
                     />
                     <Bar dataKey="alerts" name="Alerts" radius={[4, 4, 0, 0]}>
-                      {data.weeklyAlertActivity.map((entry) => (
+                      {weeklyAlertActivity.map((entry) => (
                         <Cell
                           key={entry.day}
                           fill={
@@ -234,7 +253,7 @@ export default function HospitalAdminDashboardPage() {
                 </p>
               </div>
               <div className="space-y-3">
-                {data.alerts.slice(0, 4).map((alert) => (
+                {alerts.slice(0, 4).map((alert) => (
                   <div
                     key={alert.id}
                     className="rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 sm:py-3"
@@ -245,19 +264,17 @@ export default function HospitalAdminDashboardPage() {
                           {alert.patientName}
                         </p>
                         <p className="text-xs text-text-muted">
-                          {alert.reason}
+                          {alert.message}
                         </p>
                       </div>
                       <StatusBadge
                         status={
-                          alert.severity === "normal"
-                            ? "normal"
-                            : alert.severity
+                          alert.severity === "info" ? "normal" : alert.severity
                         }
                       />
                     </div>
                     <p className="mt-2 text-xs text-text-muted">
-                      {new Date(alert.time).toLocaleString()}
+                      {new Date(alert.timestamp).toLocaleString()}
                     </p>
                   </div>
                 ))}
@@ -277,29 +294,32 @@ export default function HospitalAdminDashboardPage() {
                 </p>
               </div>
               <div className="space-y-3">
-                {data.assignments.slice(0, 4).map((assignment) => (
-                  <div
-                    key={assignment.id}
-                    className="rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 sm:py-3"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-text-primary">
-                          {assignment.patientName}
-                        </p>
-                        <p className="text-xs text-text-muted">
-                          Assigned to {assignment.doctorName}
-                        </p>
+                {patients
+                  .filter((p) => p.assignedDoctor)
+                  .slice(0, 4)
+                  .map((p) => (
+                    <div
+                      key={p.id}
+                      className="rounded-xl border border-card-border bg-surface px-3 py-3 sm:px-4 sm:py-3"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-semibold text-text-primary">
+                            {p.name}
+                          </p>
+                          <p className="text-xs text-text-muted">
+                            Assigned to {p.assignedDoctorName ?? p.assignedDoctor}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center rounded-full bg-normal-bg px-2.5 py-1 text-xs font-semibold text-normal">
+                          active
+                        </span>
                       </div>
-                      <span className="inline-flex items-center rounded-full bg-normal-bg px-2.5 py-1 text-xs font-semibold text-normal">
-                        {assignment.status}
-                      </span>
+                      <p className="mt-2 text-xs text-text-muted">
+                        {p.lastUpdated ? new Date(p.lastUpdated).toLocaleDateString() : "—"}
+                      </p>
                     </div>
-                    <p className="mt-2 text-xs text-text-muted">
-                      {assignment.assignedDate}
-                    </p>
-                  </div>
-                ))}
+                  ))}
               </div>
             </Card>
           </div>

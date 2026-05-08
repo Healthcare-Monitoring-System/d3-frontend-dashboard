@@ -6,7 +6,7 @@ const ROLE_HOME: Record<string, string> = {
   doctor: '/doctor/dashboard',
   patient: '/patient/dashboard',
   admin: '/admin/dashboard',
-  hospital_admin: '/hospital-admin/dashboard',
+  h_admin: '/h-admin/dashboard',
 };
 
 export function proxy(request: NextRequest) {
@@ -55,7 +55,7 @@ export function proxy(request: NextRequest) {
       (pathname.startsWith('/doctor') && role !== 'doctor') ||
       (pathname.startsWith('/patient') && role !== 'patient') ||
       (pathname.startsWith('/admin') && role !== 'admin') ||
-      (pathname.startsWith('/hospital-admin') && role !== 'hospital_admin');
+      (pathname.startsWith('/h-admin') && role !== 'h_admin');
 
     if (isWrongRole) {
       return NextResponse.redirect(new URL(ROLE_HOME[role] ?? '/login', request.url));
