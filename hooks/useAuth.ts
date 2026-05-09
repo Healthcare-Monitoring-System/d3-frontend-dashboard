@@ -9,8 +9,9 @@ import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
+import { DEFAULT_LOGIN_RETURN_PATH, buildLoginPageHref } from '@/lib/auth/login';
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'https://api.medipulse.life';
 
 function clearClientAuthCookies() {
   document.cookie = 'session_id=; path=/; max-age=0';
@@ -23,11 +24,8 @@ export function useAuth() {
   const { user, token, isAuthenticated, isLoading, setUser } = useAuthStore();
 
   const login = useCallback(
-    async () => {
-      const loginUrl = new URL(`${BACKEND_URL}/api/auth/login`);
-      const returnTo = `${window.location.origin}${window.location.pathname}${window.location.search}`;
-      loginUrl.searchParams.set('returnTo', returnTo);
-      window.location.href = loginUrl.toString();
+    async (returnPath: string = DEFAULT_LOGIN_RETURN_PATH) => {
+      window.location.href = buildLoginPageHref(returnPath);
     },
     []
   );
@@ -44,7 +42,7 @@ export function useAuth() {
       window.location.href = data.url;
       return;
     }
-    router.push('/login');
+    router.push('/login?loggedOut=1');
   }, [router]);
 
   return {

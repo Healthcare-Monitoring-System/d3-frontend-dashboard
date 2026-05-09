@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { PublicNavBar } from '@/components/layout/PublicNavBar';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
+import { buildLoginPageHref } from '@/lib/auth/login';
 
 /* ─────────────────────────────────────────────────
    Animated counter (IntersectionObserver + easing)
@@ -632,7 +633,7 @@ export default function LandingPage() {
               >
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
-                    href="/login"
+                    href={buildLoginPageHref('/admin/dashboard')}
                     className="inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:opacity-90 hover:-translate-y-px hover:shadow-lg"
                     style={{ background: 'var(--color-navy)' }}
                   >

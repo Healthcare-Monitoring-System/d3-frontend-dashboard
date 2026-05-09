@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { buildLoginPageHref } from '@/lib/auth/login';
 
 interface PublicNavBarProps {
   /** Highlight which button is "active" based on current page */
@@ -80,7 +81,7 @@ export function PublicNavBar({
           <ThemeToggle />
 
           <Link
-            href="/login"
+            href={buildLoginPageHref('/admin/dashboard')}
             className="rounded-xl border px-4 py-2 text-sm font-semibold shadow-xs backdrop-blur-sm transition-all duration-200"
             style={{
               borderColor: activePage === 'login'
@@ -106,7 +107,7 @@ export function PublicNavBar({
           </Link>
 
           <Link
-            href="/login"
+            href={buildLoginPageHref('/admin/dashboard')}
             className="rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:opacity-90 hover:-translate-y-px"
             style={{
               background: 'var(--color-navy)',

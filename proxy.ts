@@ -33,15 +33,17 @@ export function proxy(request: NextRequest) {
     p === '/' ? pathname === '/' : pathname.startsWith(p)
   );
 
-  // Unauthenticated user trying to access protected route
+  // Unauthenticated users can always visit /login, /forgot-password, /callback, and /
+  // If they hit a protected route, send them to /login with the original path preserved.
   if (!isAuthenticated && !isPublicPath) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('from', pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Authenticated user trying to access auth pages or landing → redirect to their dashboard
-  if (isAuthenticated && isPublicPath) {
+  // Authenticated users only auto-forward from the landing page.
+  // /login remains public so it can start the backend auth flow without a self-redirect loop.
+  if (isAuthenticated && pathname === '/') {
     const home = role ? ROLE_HOME[role] : undefined;
     if (home) {
       return NextResponse.redirect(new URL(home, request.url));

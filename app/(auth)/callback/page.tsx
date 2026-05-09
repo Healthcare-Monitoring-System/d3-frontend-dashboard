@@ -10,9 +10,14 @@ import { ROLE_HOME } from '@/lib/utils/constants';
 type BackendCallbackResponse = {
   success: boolean;
   sessionId?: string;
+  token?: string;
+  redirectTo?: string;
   user?: {
-    sub: string;
+    id?: string;
+    sub?: string;
     role: User['role'] | string;
+    firstName?: string;
+    lastName?: string;
     preferred_username?: string;
     name?: string;
     email?: string;
@@ -25,10 +30,19 @@ function setClientAuthCookies(token: string, role: string) {
   document.cookie = `auth-role=${encodeURIComponent(role)}; path=/; max-age=86400; SameSite=Lax`;
 }
 
+function getSafeDestination(dest: string | null): string | null {
+  if (!dest || !dest.startsWith('/') || dest.startsWith('//')) {
+    return null;
+  }
+
+  return dest;
+}
+
 function CallbackHandler() {
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
   const searchParams = useSearchParams();
   const code = searchParams.get('code');
+  const dest = searchParams.get('dest');
   const state = searchParams.get('state');
   const router = useRouter();
   const submittedRef = useRef(false);
@@ -41,13 +55,18 @@ function CallbackHandler() {
 
     (async () => {
       try {
-        setStatus('Exchanging secure sign-in code...');
-        const res = await fetch(`${backendUrl}/api/auth/callback`, {
-          method: 'POST',
-          credentials: "include",
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code, state }),
-        });
+        const isExchangeCode = !!dest || !state;
+        setStatus(isExchangeCode ? 'Completing secure session exchange...' : 'Exchanging secure sign-in code...');
+
+        const res = await fetch(
+          isExchangeCode ? `${backendUrl}/api/auth/exchange` : `${backendUrl}/api/auth/callback`,
+          {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(isExchangeCode ? { code } : { code, state }),
+          }
+        );
 
         const data = (await res.json().catch(() => null)) as BackendCallbackResponse | null;
         if (!res.ok || !data?.success || !data.user) {
@@ -55,25 +74,27 @@ function CallbackHandler() {
         }
 
         const user: User = {
-          id: data.user.sub,
+          id: data.user.id ?? data.user.sub ?? '',
           name: data.user.name || data.user.preferred_username || data.user.email || 'MediPulse User',
+          firstName: data.user.firstName,
+          lastName: data.user.lastName,
           email: data.user.email || '',
           role: data.user.role as User['role'],
           username: data.user.preferred_username,
         };
 
-        const token = data.sessionId ?? `keycloak-${data.user.sub}`;
+        const token = data.token ?? data.sessionId ?? `keycloak-${data.user.id ?? data.user.sub ?? 'session'}`;
         useAuthStore.setState({ user, token, isAuthenticated: true, isLoading: false });
         setClientAuthCookies(token, user.role);
 
         setStatus('Opening your dashboard...');
-        router.replace(ROLE_HOME[user.role] ?? '/login');
+        router.replace(getSafeDestination(dest) || data.redirectTo || (ROLE_HOME[user.role] ?? '/login'));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Error during authentication');
         setStatus('Sign-in could not be completed');
       }
     })();
-  }, [backendUrl, code, state, router]);
+  }, [backendUrl, code, dest, state, router]);
 
   return (
     <div className="ui-auth-shell">

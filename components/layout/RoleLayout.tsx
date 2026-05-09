@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore, type User } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
+import { buildLoginPageHref } from '@/lib/auth/login';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
 
@@ -130,7 +131,7 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
           clearAuthCookies();
           useAuthStore.getState().logout();
           setIsHydratingSession(false);
-          router.replace('/login?auth=session_expired');
+          router.replace(buildLoginPageHref(window.location.pathname) + '&auth=session_expired');
         }
       } finally {
         window.clearTimeout(timeout);
@@ -148,7 +149,7 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
     if (!mounted || isHydratingSession) return;
     const activeUser = user ?? fallbackUser;
     if (!activeUser) {
-      router.replace('/login');
+      router.replace(buildLoginPageHref(window.location.pathname));
       return;
     }
     if (activeUser.role !== allowedRole) {
