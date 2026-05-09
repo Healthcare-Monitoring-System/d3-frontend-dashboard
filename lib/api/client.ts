@@ -25,6 +25,10 @@ import {
 } from '@/lib/api/backend/alertsApi';
 import { getDevices, getDevice } from '@/lib/api/backend/devicesApi';
 import { getDoctors } from '@/lib/api/backend/doctorsApi';
+import {
+  getAdminDashboardMetrics,
+  type AdminDashboardMetrics,
+} from '@/lib/api/backend/adminApi';
 
 export const apiClient = {
   // Patients
@@ -48,4 +52,7 @@ export const apiClient = {
 
   // Doctors
   getDoctors: (): Promise<Doctor[]> => getDoctors(),
+
+  // Admin
+  getAdminDashboardMetrics: (): Promise<AdminDashboardMetrics> => getAdminDashboardMetrics(),
 };
