@@ -24,7 +24,10 @@ export function useAuth() {
 
   const login = useCallback(
     async () => {
-      window.location.href = `${BACKEND_URL}/api/auth/login`;
+      const loginUrl = new URL(`${BACKEND_URL}/api/auth/login`);
+      const returnTo = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+      loginUrl.searchParams.set('returnTo', returnTo);
+      window.location.href = loginUrl.toString();
     },
     []
   );
