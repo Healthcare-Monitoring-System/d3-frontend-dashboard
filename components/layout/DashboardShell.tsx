@@ -5,7 +5,7 @@
  * Shared across all role-based dashboards.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
@@ -49,8 +49,22 @@ export function DashboardShell({
   const { user } = useAuthStore();
 
   const { isConnected, isReconnecting } = useSocketStore();
+  const [browserOnline, setBrowserOnline] = useState(true);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateOnlineState = () => setBrowserOnline(navigator.onLine);
+
+    updateOnlineState();
+    window.addEventListener('online', updateOnlineState);
+    window.addEventListener('offline', updateOnlineState);
+
+    return () => {
+      window.removeEventListener('online', updateOnlineState);
+      window.removeEventListener('offline', updateOnlineState);
+    };
+  }, []);
 
   const cookieRole = decodeURIComponent(
     getCookieValue('auth-role') ?? ''
@@ -58,13 +72,10 @@ export function DashboardShell({
 
   const routeRole = fallbackRole ?? getRouteRole();
 
-  const displayUser =
-    user ??
-      (
-        cookieRole === 'doctor' ||
-        cookieRole === 'patient' ||
-        cookieRole === 'admin'
-      )
+  const cookieUser =
+    cookieRole === 'doctor' ||
+      cookieRole === 'patient' ||
+      cookieRole === 'admin'
       ? {
         name: 'MediPulse User',
         role: cookieRole as
@@ -72,12 +83,16 @@ export function DashboardShell({
           | 'patient'
           | 'admin',
       }
-      : routeRole
-        ? {
-          name: 'MediPulse User',
-          role: routeRole,
-        }
-        : null;
+      : null;
+
+  const routeUser = routeRole
+    ? {
+      name: 'MediPulse User',
+      role: routeRole,
+    }
+    : null;
+
+  const displayUser = user ?? cookieUser ?? routeUser;
 
   const handleLogout = () => {
     try {
@@ -137,8 +152,7 @@ export function DashboardShell({
         <ConnectionBanner
           isOnline={
             isConnected ||
-            (typeof window !== 'undefined' &&
-              navigator.onLine)
+            browserOnline
           }
           isReconnecting={isReconnecting}
         />
