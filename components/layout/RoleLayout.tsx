@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore, type User } from '@/lib/stores/authStore';
 import { ROLE_HOME } from '@/lib/utils/constants';
 import { buildLoginPageHref } from '@/lib/auth/login';
+import { resolveCurrentUserProfile } from '@/lib/auth/profileResolver';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? 'https://api.medipulse.life';
 
@@ -47,6 +48,32 @@ function getCookieSessionUser(): User | null {
     name: 'MediPulse User',
     email: '',
     role,
+  };
+}
+
+async function buildResolvedUser(baseUser: User): Promise<User> {
+  const existingUser = useAuthStore.getState().user;
+  const mergedUser: User = {
+    ...existingUser,
+    ...baseUser,
+    id: baseUser.id,
+    role: baseUser.role,
+    email: baseUser.email,
+    username: baseUser.username,
+  };
+
+  const profile = await resolveCurrentUserProfile(mergedUser);
+  if (!profile) {
+    return mergedUser;
+  }
+
+  return {
+    ...mergedUser,
+    ...profile,
+    id: mergedUser.id,
+    role: mergedUser.role,
+    email: mergedUser.email,
+    username: mergedUser.username,
   };
 }
 
@@ -98,10 +125,12 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
           username: backendUser.preferred_username,
         };
 
+        const resolvedUser = await buildResolvedUser(hydratedUser);
+
         if (!cancelled) {
-          setFallbackUser(hydratedUser);
+          setFallbackUser(resolvedUser);
           useAuthStore.setState({
-            user: hydratedUser,
+            user: resolvedUser,
             token: 'backend-session',
             isAuthenticated: true,
             isLoading: false,
