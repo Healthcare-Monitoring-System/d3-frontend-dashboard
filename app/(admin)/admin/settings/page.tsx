@@ -50,12 +50,10 @@ export default function AdminSettingsPage() {
     if (!user) return;
     setIsProfileSaving(true);
     try {
-      // Only send avatarUrl to backend if it's a real URL (not a local data: URL)
-      const avatarUrl = avatar && !avatar.startsWith('data:') ? avatar : null;
       await updateProfile(user.id, {
         firstName: adminFirstName.trim() || undefined,
         lastName:  adminLastName.trim()  || undefined,
-        avatarUrl,
+        avatarUrl: avatar ?? null,
       });
       const fullName = `${adminFirstName} ${adminLastName}`.trim();
       setUser({ ...user, name: fullName, firstName: adminFirstName, lastName: adminLastName, avatar: avatar ?? undefined });
