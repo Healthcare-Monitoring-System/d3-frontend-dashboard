@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: ghcr.io/healthcare-monitoring-system/d3-frontend-dashboard:sha-951af246c5de3d8896d13a8f68aea912bca1d3f3
+          image: ghcr.io/healthcare-monitoring-system/d3-frontend-dashboard:sha-f189caec9e0f5cb7203b1cedc4acfa93f062e0b7
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
