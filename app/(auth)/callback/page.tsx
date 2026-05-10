@@ -101,7 +101,7 @@ function CallbackHandler() {
       <Card className="ui-auth-card w-full" padding="lg">
         <div className="ui-auth-header">
           <div className="ui-auth-badge">
-            <svg className="h-[18px] w-[18px] animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <svg className="h-4.5 w-4.5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" />
             </svg>
@@ -149,7 +149,7 @@ export default function AuthPage() {
     <Suspense
       fallback={
         <div className="ui-auth-shell">
-          <div className="ui-auth-card h-[20rem] animate-pulse" />
+          <div className="ui-auth-card h-80 animate-pulse" />
         </div>
       }
     >

@@ -14,6 +14,7 @@ import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playTestSound } from '@/lib/utils/sound';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { updateProfile } from '@/lib/api/backend/profileApi';
+import { isDatabaseUserId } from '@/lib/auth/profileResolver';
 
 export default function PatientSettingsPage() {
   const { user, setUser } = useAuthStore();
@@ -33,7 +34,7 @@ export default function PatientSettingsPage() {
     setLastName(user.lastName ?? user.name?.split(' ').slice(1).join(' ') ?? '');
     setContactNo(user.contactNo ?? '');
     setAvatar(user.avatar);
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.name, user?.firstName, user?.lastName, user?.contactNo, user?.avatar]); // eslint-disable-line react-hooks/exhaustive-deps
   const { soundEnabled: soundAlerts, alertVolume: volume, setSoundEnabled: setSoundAlerts, setAlertVolume: setVolume } = useSettingsStore();
   const [emailNotifs, setEmailNotifs] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -48,15 +49,29 @@ export default function PatientSettingsPage() {
     if (!user) return;
     setIsSaving(true);
     try {
-      await updateProfile(user.id, {
-        firstName: firstName.trim() || undefined,
-        lastName:  lastName.trim()  || undefined,
-        avatarUrl: avatar ?? null,
-        contactNo: contactNo.trim() || undefined,
-      });
+      if (isDatabaseUserId(user.id)) {
+        await updateProfile(user.id, {
+          firstName: firstName.trim() || undefined,
+          lastName:  lastName.trim()  || undefined,
+          contactNo: contactNo.trim() || undefined,
+        });
+      }
+
       const fullName = `${firstName} ${lastName}`.trim();
-      setUser({ ...user, name: fullName, firstName, lastName, contactNo, avatar: avatar ?? undefined });
-      toast.success('Settings saved', 'Your patient profile changes were saved successfully.');
+      setUser({
+        ...user,
+        name: fullName,
+        firstName: firstName.trim() || undefined,
+        lastName: lastName.trim() || undefined,
+        contactNo: contactNo.trim() || null,
+        avatar: avatar ?? undefined,
+      });
+      toast.success(
+        'Settings saved',
+        isDatabaseUserId(user.id)
+          ? 'Your patient profile changes were saved successfully.'
+          : 'Your patient profile changes were saved locally in the frontend session.',
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
       toast.error('Save failed', msg);

@@ -12,6 +12,7 @@ import { VITAL_THRESHOLDS } from '@/lib/types/vital';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { updateProfile } from '@/lib/api/backend/profileApi';
+import { isDatabaseUserId } from '@/lib/auth/profileResolver';
 
 const DEFAULT_THRESHOLDS = {
   hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
@@ -37,7 +38,7 @@ export default function AdminSettingsPage() {
     setAdminFirstName(user.firstName ?? user.name?.split(' ')[0] ?? '');
     setAdminLastName(user.lastName ?? user.name?.split(' ').slice(1).join(' ') ?? '');
     setAvatar(user.avatar);
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.name, user?.firstName, user?.lastName, user?.avatar]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isProfileSaving, setIsProfileSaving] = useState(false);
 
   const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
@@ -50,16 +51,27 @@ export default function AdminSettingsPage() {
     if (!user) return;
     setIsProfileSaving(true);
     try {
-      // Only send avatarUrl to backend if it's a real URL (not a local data: URL)
-      const avatarUrl = avatar && !avatar.startsWith('data:') ? avatar : null;
-      await updateProfile(user.id, {
-        firstName: adminFirstName.trim() || undefined,
-        lastName:  adminLastName.trim()  || undefined,
-        avatarUrl,
-      });
+      if (isDatabaseUserId(user.id)) {
+        await updateProfile(user.id, {
+          firstName: adminFirstName.trim() || undefined,
+          lastName:  adminLastName.trim()  || undefined,
+        });
+      }
+
       const fullName = `${adminFirstName} ${adminLastName}`.trim();
-      setUser({ ...user, name: fullName, firstName: adminFirstName, lastName: adminLastName, avatar: avatar ?? undefined });
-      toast.success('Profile saved', 'Your administrator profile was updated successfully.');
+      setUser({
+        ...user,
+        name: fullName,
+        firstName: adminFirstName.trim() || undefined,
+        lastName: adminLastName.trim() || undefined,
+        avatar: avatar ?? undefined,
+      });
+      toast.success(
+        'Profile saved',
+        isDatabaseUserId(user.id)
+          ? 'Your administrator profile was updated successfully.'
+          : 'Your administrator profile was saved locally in the frontend session.',
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
       toast.error('Save failed', msg);
