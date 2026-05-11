@@ -108,6 +108,14 @@ export default function DoctorDashboardPage() {
   // Hide alerts that have no patient association (null patient_id)
   const liveAlerts  = useMemo(() => allAlerts.filter((a) => a.patientId), [allAlerts]);
 
+  // Acknowledge: persist to DB then update local store
+  const handleAcknowledge = async (alertId: string) => {
+    try {
+      await apiClient.acknowledgeAlert(alertId);
+    } catch { /* non-fatal */ }
+    acknowledge(alertId);
+  };
+
   const patientColumns = useMemo<Column<(typeof patients)[number]>[]>(
     () => [
       {
@@ -228,7 +236,7 @@ export default function DoctorDashboardPage() {
                       severity={alert.severity}
                       timestamp={alert.timestamp}
                       acknowledged={alert.acknowledged}
-                      onAcknowledge={() => acknowledge(alert.id)}
+                      onAcknowledge={() => handleAcknowledge(alert.id)}
                     />
                   ))
                 )}
