@@ -130,10 +130,13 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   const { user } = useAuthStore();
   const displayAvatar = user?.avatar;
   const unacknowledgedCount = useAlertStore((s) => s.unacknowledgedCount);
-  const [collapsed, setCollapsed] = React.useState(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('sidebar-collapsed') === 'true';
-  });
+  const [collapsed, setCollapsed] = React.useState(false);
+
+  // Read persisted state client-side only (after hydration) to avoid SSR mismatch
+  React.useEffect(() => {
+    const saved = localStorage.getItem('sidebar-collapsed');
+    if (saved === 'true') setCollapsed(true);
+  }, []);
 
   const toggleCollapsed = (val: boolean) => {
     setCollapsed(val);

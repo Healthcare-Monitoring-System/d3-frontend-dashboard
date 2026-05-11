@@ -83,9 +83,12 @@ export default function DoctorDashboardPage() {
   const { fetchPatients, patients } = usePatientStore();
   const { user } = useAuthStore();
 
-  // Fetch only patients assigned to this doctor via care_team (backend filters by doctorId)
+  // Fetch only patients assigned to this doctor via care_team (backend filters by doctorId).
+  // Skip until domainId is hydrated from /api/auth/me — prevents initial fetch with no filter
+  // that would return every patient in the DB.
   useEffect(() => {
-    fetchPatients(user?.domainId ?? undefined);
+    if (!user?.domainId) return;
+    fetchPatients(user.domainId);
   }, [fetchPatients, user?.domainId]);
 
   const critical = useMemo(() => patients.filter((p) => p.status === 'critical'), [patients]);
