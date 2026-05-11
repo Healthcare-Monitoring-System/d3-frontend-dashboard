@@ -10,11 +10,7 @@ import {
   ResponsiveContainer,
   Cell,
   CartesianGrid,
-  LineChart,
-  Line,
 } from 'recharts';
-import Link from 'next/link';
-
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card } from '@/components/ui/Card';
