@@ -53,17 +53,11 @@ export default function AdminSettingsPage() {
     try {
       const resolvedUser = await refreshUserIdFromSession(user);
       await updateProfile(resolvedUser.id, {
-        firstName: adminFirstName.trim() || undefined,
-        lastName:  adminLastName.trim()  || undefined,
         avatarUrl: avatar ?? null,
       });
 
-      const fullName = `${adminFirstName} ${adminLastName}`.trim();
       setUser({
         ...resolvedUser,
-        name: fullName,
-        firstName: adminFirstName.trim() || undefined,
-        lastName: adminLastName.trim() || undefined,
         avatar: avatar ?? undefined,
       });
       toast.success('Profile saved', 'Your administrator profile was updated successfully.');
@@ -108,17 +102,20 @@ export default function AdminSettingsPage() {
                 <Input
                   id="admin-firstName"
                   value={adminFirstName}
-                  onChange={(e) => setAdminFirstName(e.target.value)}
                   label="First Name"
-                  helperText="Shown in audit logs and system reports."
+                  helperText="Name is managed via Keycloak and cannot be changed here."
                   fullWidth
+                  disabled
+                  readOnly
                 />
                 <Input
                   id="admin-lastName"
                   value={adminLastName}
-                  onChange={(e) => setAdminLastName(e.target.value)}
                   label="Last Name"
+                  helperText="Name is managed via Keycloak and cannot be changed here."
                   fullWidth
+                  disabled
+                  readOnly
                 />
                 <Input
                   id="admin-email"
