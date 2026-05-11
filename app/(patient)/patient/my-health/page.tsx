@@ -98,11 +98,11 @@ export default function PatientMyHealthPage() {
     };
   }, [patient?.id]);
 
-  // Real alerts fetched from API
+  // Real alerts fetched from API — load ALL (acknowledged + unacknowledged) for full history
   const [allAlerts, setAllAlerts] = useState<LiveAlert[]>([]);
   useEffect(() => {
     if (!patient?.id) return;
-    apiClient.getAlerts(patient.id).then(setAllAlerts).catch(() => {});
+    apiClient.getAlerts(patient.id, undefined, undefined, 'all').then(setAllAlerts).catch(() => {});
   }, [patient?.id]);
 
   // Filter vitals to date range

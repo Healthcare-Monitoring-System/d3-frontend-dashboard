@@ -3,14 +3,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils/cn';
 import { useAlertStore, type LiveAlert } from '@/lib/stores/alertStore';
+import { useAuthStore } from '@/lib/stores/authStore';
 import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playAlertSound } from '@/lib/utils/sound';
+import { apiClient } from '@/lib/api/client';
 
 export function CriticalAlertBanner() {
   const alerts = useAlertStore((s) => s.alerts);
   const acknowledge = useAlertStore((s) => s.acknowledge);
   const soundEnabled = useSettingsStore((s) => s.soundEnabled);
   const alertVolume = useSettingsStore((s) => s.alertVolume);
+  const { user } = useAuthStore();
+  const isDoctor = user?.role === 'doctor';
 
   const [current, setCurrent] = useState<LiveAlert | null>(null);
   const [visible, setVisible] = useState(false);
@@ -43,8 +47,12 @@ export function CriticalAlertBanner() {
 
   const handleDismiss = () => setVisible(false);
 
-  const handleAcknowledge = () => {
-    if (current) acknowledge(current.id);
+  const handleAcknowledge = async () => {
+    if (!current) return;
+    try {
+      await apiClient.acknowledgeAlert(current.id);
+    } catch { /* non-fatal — local store still updated */ }
+    acknowledge(current.id);
     setVisible(false);
   };
 
@@ -82,12 +90,14 @@ export function CriticalAlertBanner() {
 
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-2 mt-0.5">
-          <button
-            onClick={handleAcknowledge}
-            className="rounded-lg border border-critical/50 bg-critical/20 px-3 py-1.5 text-xs font-semibold text-critical transition-colors hover:bg-critical/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-critical"
-          >
-            Acknowledge
-          </button>
+          {isDoctor && (
+            <button
+              onClick={handleAcknowledge}
+              className="rounded-lg border border-critical/50 bg-critical/20 px-3 py-1.5 text-xs font-semibold text-critical transition-colors hover:bg-critical/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-critical"
+            >
+              Acknowledge
+            </button>
+          )}
           <button
             onClick={handleDismiss}
             aria-label="Dismiss alert"

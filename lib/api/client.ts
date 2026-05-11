@@ -43,8 +43,13 @@ export const apiClient = {
     _getLatestVital(deviceId),
 
   // Alerts
-  getAlerts:        (patientId?: string, doctorId?: string, userId?: string): Promise<LiveAlert[]> => getAlerts(patientId, doctorId, userId),
-  acknowledgeAlert: (id: string): Promise<void>               => _acknowledgeAlert(id),
+  getAlerts: (
+    patientId?: string,
+    doctorId?: string,
+    userId?: string,
+    acknowledged?: 'all' | 'true' | 'false',
+  ): Promise<LiveAlert[]> => getAlerts(patientId, doctorId, userId, acknowledged),
+  acknowledgeAlert: (id: string): Promise<void> => _acknowledgeAlert(id),
 
   // Devices
   getDevices: (): Promise<Device[]>                     => getDevices(),

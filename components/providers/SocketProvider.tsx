@@ -61,15 +61,32 @@ export function SocketProvider({ children }: SocketProviderProps) {
 
   useEffect(() => {
     // Pre-load existing unacknowledged alerts on mount, scoped by role.
-    // At this point domainId may not yet be hydrated (RoleLayout runs async /api/auth/me),
-    // so fall back to userId (numeric users.id) so the backend can resolve the doctor row.
     const { user: currentUserForAlerts } = useAuthStore.getState();
-    const alertDoctorId = currentUserForAlerts?.role === 'doctor' ? currentUserForAlerts.domainId : undefined;
-    const alertUserId = (currentUserForAlerts?.role === 'doctor' && !alertDoctorId && currentUserForAlerts.id && /^\d+$/.test(currentUserForAlerts.id))
-      ? currentUserForAlerts.id : undefined;
-    apiClient.getAlerts(undefined, alertDoctorId, alertUserId).then((alerts) => {
-      useAlertStore.getState().setAlerts(alerts);
-    }).catch(() => { /* non-fatal */ });
+    const role = currentUserForAlerts?.role;
+
+    let alertPatientId: string | undefined;
+    let alertDoctorId: string | undefined;
+    let alertUserId: string | undefined;
+
+    if (role === 'patient') {
+      // Patient only sees their own alerts
+      alertPatientId = currentUserForAlerts?.domainId;
+      // If domainId not yet hydrated, skip — SocketProvider re-runs when store changes
+      if (!alertPatientId) {
+        // Don't fetch yet; the patient's domainId isn't available
+      }
+    } else if (role === 'doctor') {
+      alertDoctorId = currentUserForAlerts?.domainId;
+      alertUserId = (!alertDoctorId && currentUserForAlerts?.id && /^\d+$/.test(currentUserForAlerts.id))
+        ? currentUserForAlerts.id : undefined;
+    }
+    // Admins / h_admin don't get alert preload (no popup needed)
+
+    if (alertPatientId || alertDoctorId || alertUserId) {
+      apiClient.getAlerts(alertPatientId, alertDoctorId, alertUserId).then((alerts) => {
+        useAlertStore.getState().setAlerts(alerts);
+      }).catch(() => { /* non-fatal */ });
+    }
 
     if (!isBrowserReachableUrl(process.env.NEXT_PUBLIC_SOCKETIO_URL)) {
       useSocketStore.getState().setConnected(true);

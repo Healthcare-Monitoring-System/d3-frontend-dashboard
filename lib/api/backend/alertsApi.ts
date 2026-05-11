@@ -4,11 +4,17 @@ import type { LiveAlert } from '@/lib/stores/alertStore';
 // Backend alert shape maps to LiveAlert via the compatibility fields
 // (severity, message, timestamp) that the backend includes explicitly.
 
-export async function getAlerts(patientId?: string, doctorId?: string, userId?: string): Promise<LiveAlert[]> {
+export async function getAlerts(
+  patientId?: string,
+  doctorId?: string,
+  userId?: string,
+  acknowledged?: 'all' | 'true' | 'false',
+): Promise<LiveAlert[]> {
   const params = new URLSearchParams();
   if (patientId) params.set('patientId', patientId);
   else if (doctorId) params.set('doctorId', doctorId);
   else if (userId) params.set('userId', userId);
+  if (acknowledged) params.set('acknowledged', acknowledged);
   const qs = params.size ? `?${params.toString()}` : '';
   const raw = await apiFetch<BackendAlert[]>(`/alerts${qs}`);
   return raw.map(toLocalAlert);
