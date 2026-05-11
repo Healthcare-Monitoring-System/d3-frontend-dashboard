@@ -266,8 +266,6 @@ export default function UserEnablePage() {
 }
 
 
-type ReqStatus = 'all' | 'pending' | 'approved' | 'rejected';
-
 interface AssignReq {
   id: string;
   userId: string;
