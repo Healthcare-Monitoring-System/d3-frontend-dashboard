@@ -60,10 +60,14 @@ export function SocketProvider({ children }: SocketProviderProps) {
   const subscribedRooms = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    // Pre-load existing unacknowledged alerts on mount, scoped by role
+    // Pre-load existing unacknowledged alerts on mount, scoped by role.
+    // At this point domainId may not yet be hydrated (RoleLayout runs async /api/auth/me),
+    // so fall back to userId (numeric users.id) so the backend can resolve the doctor row.
     const { user: currentUserForAlerts } = useAuthStore.getState();
     const alertDoctorId = currentUserForAlerts?.role === 'doctor' ? currentUserForAlerts.domainId : undefined;
-    apiClient.getAlerts(undefined, alertDoctorId).then((alerts) => {
+    const alertUserId = (currentUserForAlerts?.role === 'doctor' && !alertDoctorId && currentUserForAlerts.id && /^\d+$/.test(currentUserForAlerts.id))
+      ? currentUserForAlerts.id : undefined;
+    apiClient.getAlerts(undefined, alertDoctorId, alertUserId).then((alerts) => {
       useAlertStore.getState().setAlerts(alerts);
     }).catch(() => { /* non-fatal */ });
 

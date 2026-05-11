@@ -14,6 +14,7 @@ import { usePatientStore } from '@/lib/stores/patientStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useAlertStore } from '@/lib/stores/alertStore';
 import { useDebounce } from '@/hooks/useDebounce';
+import { apiClient } from '@/lib/api/client';
 
 type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
 
@@ -22,12 +23,18 @@ export default function DoctorPatientsPage() {
   const { patients, fetchPatients } = usePatientStore();
   const { user } = useAuthStore();
   const alerts = useAlertStore((s) => s.alerts);
+  const setAlerts = useAlertStore((s) => s.setAlerts);
 
   // Skip fetch until domainId is hydrated — prevents fetching all patients before session resolves
+  // Fall back to userId (users.id) if domainId is not set — backend resolves doctor_id internally.
   useEffect(() => {
-    if (!user?.domainId) return;
-    fetchPatients(user.domainId);
-  }, [fetchPatients, user?.domainId]);
+    const doctorId = user?.domainId;
+    const userId = !doctorId && user?.id && /^\d+$/.test(user.id) ? user.id : undefined;
+    if (!doctorId && !userId) return;
+    fetchPatients(doctorId, userId);
+    // Load historical alerts scoped to this doctor's care team for alert badge counts
+    apiClient.getAlerts(undefined, doctorId, userId).then(setAlerts).catch(() => {});
+  }, [fetchPatients, user?.domainId, user?.id, setAlerts]);
 
   /** Unacknowledged alert count per patient id */
   const alertsByPatient = useMemo(() => {

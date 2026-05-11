@@ -4,9 +4,13 @@ import type { Patient } from '@/lib/types/patient';
 // The backend returns a shape compatible with our existing Patient type.
 // Extra fields from the new schema are carried through for pages that need them.
 
-/** Pass doctorId to get only patients on that doctor's care team. */
-export async function getPatients(doctorId?: string): Promise<Patient[]> {
-  const qs = doctorId ? `?doctorId=${encodeURIComponent(doctorId)}` : '';
+/** Pass doctorId (doctor.doctor_id) OR userId (users.id) to scope to a doctor's care team.
+ *  userId is used as fallback when domainId is not yet hydrated on the frontend. */
+export async function getPatients(doctorId?: string, userId?: string): Promise<Patient[]> {
+  const params = new URLSearchParams();
+  if (doctorId) params.set('doctorId', doctorId);
+  else if (userId) params.set('userId', userId);
+  const qs = params.size ? `?${params.toString()}` : '';
   return apiFetch<Patient[]>(`/patients${qs}`);
 }
 
