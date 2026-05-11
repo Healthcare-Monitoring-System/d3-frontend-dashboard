@@ -17,7 +17,7 @@ import { useSocketStore } from '@/lib/stores/socketStore';
 interface DashboardShellProps {
   children: React.ReactNode;
   title?: string;
-  fallbackRole?: 'doctor' | 'patient' | 'admin';
+  fallbackRole?: 'doctor' | 'patient' | 'admin' | 'h_admin';
 }
 
 function getCookieValue(name: string): string | undefined {
@@ -29,13 +29,14 @@ function getCookieValue(name: string): string | undefined {
     ?.split('=')[1];
 }
 
-function getRouteRole(): 'doctor' | 'patient' | 'admin' | null {
+function getRouteRole(): 'doctor' | 'patient' | 'admin' | 'h_admin' | null {
   if (typeof window === 'undefined') return null;
 
   const pathname = window.location.pathname;
 
   if (pathname.startsWith('/doctor')) return 'doctor';
   if (pathname.startsWith('/patient')) return 'patient';
+  if (pathname.startsWith('/h-admin')) return 'h_admin';
   if (pathname.startsWith('/admin')) return 'admin';
 
   return null;
@@ -82,13 +83,15 @@ export function DashboardShell({
   const cookieUser =
     cookieRole === 'doctor' ||
       cookieRole === 'patient' ||
-      cookieRole === 'admin'
+      cookieRole === 'admin' ||
+      cookieRole === 'h_admin'
       ? {
         name: 'MediPulse User',
         role: cookieRole as
           | 'doctor'
           | 'patient'
-          | 'admin',
+          | 'admin'
+          | 'h_admin',
       }
       : null;
 
