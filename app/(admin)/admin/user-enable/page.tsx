@@ -265,8 +265,6 @@ export default function UserEnablePage() {
   );
 }
 
-
-interface AssignReq {
   id: string;
   userId: string;
   orgId: string;
