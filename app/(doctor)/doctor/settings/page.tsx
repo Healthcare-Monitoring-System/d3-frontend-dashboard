@@ -56,18 +56,12 @@ export default function DoctorSettingsPage() {
     try {
       const resolvedUser = await refreshUserIdFromSession(user);
       await updateProfile(resolvedUser.id, {
-        firstName: firstName.trim() || undefined,
-        lastName:  lastName.trim()  || undefined,
         contactNo: contactNo.trim() || undefined,
         avatarUrl: avatar ?? null,
       });
 
-      const fullName = `${firstName} ${lastName}`.trim();
       setUser({
         ...resolvedUser,
-        name: fullName,
-        firstName: firstName.trim() || undefined,
-        lastName: lastName.trim() || undefined,
         contactNo: contactNo.trim() || null,
         avatar: avatar ?? undefined,
       });
@@ -101,16 +95,20 @@ export default function DoctorSettingsPage() {
                 <Input
                   id="doc-firstName"
                   value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
                   label="First Name"
+                  helperText="Name is managed via Keycloak and cannot be changed here."
                   fullWidth
+                  disabled
+                  readOnly
                 />
                 <Input
                   id="doc-lastName"
                   value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
                   label="Last Name"
+                  helperText="Name is managed via Keycloak and cannot be changed here."
                   fullWidth
+                  disabled
+                  readOnly
                 />
                 <Input
                   id="doc-email"
