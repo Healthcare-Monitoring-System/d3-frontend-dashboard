@@ -32,7 +32,7 @@ import {
 
 export const apiClient = {
   // Patients
-  getPatients: (doctorId?: string): Promise<Patient[]> => getPatients(doctorId),
+  getPatients: (doctorId?: string, userId?: string): Promise<Patient[]> => getPatients(doctorId, userId),
   getPatient:  (id: string): Promise<Patient | null> => getPatient(id),
 
   // Vitals — history by patientId (backend resolves active device)
@@ -43,7 +43,7 @@ export const apiClient = {
     _getLatestVital(deviceId),
 
   // Alerts
-  getAlerts:        (patientId?: string, doctorId?: string): Promise<LiveAlert[]> => getAlerts(patientId, doctorId),
+  getAlerts:        (patientId?: string, doctorId?: string, userId?: string): Promise<LiveAlert[]> => getAlerts(patientId, doctorId, userId),
   acknowledgeAlert: (id: string): Promise<void>               => _acknowledgeAlert(id),
 
   // Devices

@@ -15,6 +15,7 @@ import { usePatientStore } from '@/lib/stores/patientStore';
 import { useAlertStore } from '@/lib/stores/alertStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
+import { apiClient } from '@/lib/api/client';
 
 type RecentReport = {
   patient: string;
@@ -82,14 +83,21 @@ const StatusDonut = ({ stable, warning: warn, critical: crit }: { stable: number
 export default function DoctorDashboardPage() {
   const { fetchPatients, patients } = usePatientStore();
   const { user } = useAuthStore();
+  const setAlerts = useAlertStore((state) => state.setAlerts);
 
   // Fetch only patients assigned to this doctor via care_team (backend filters by doctorId).
-  // Skip until domainId is hydrated from /api/auth/me — prevents initial fetch with no filter
-  // that would return every patient in the DB.
+  // Also load historical alerts scoped to the same care team.
+  // Prefer domainId (doctor.doctor_id) for direct care_team lookup.
+  // Fall back to user.id (users.id) so the backend can resolve the doctor row itself —
+  // handles the case where domainId hasn't been set yet or was not returned by /api/auth/me.
   useEffect(() => {
-    if (!user?.domainId) return;
-    fetchPatients(user.domainId);
-  }, [fetchPatients, user?.domainId]);
+    const doctorId = user?.domainId;
+    // Use numeric DB user id as fallback; skip entirely if neither is available
+    const userId = !doctorId && user?.id && /^\d+$/.test(user.id) ? user.id : undefined;
+    if (!doctorId && !userId) return;
+    fetchPatients(doctorId, userId);
+    apiClient.getAlerts(undefined, doctorId, userId).then(setAlerts).catch(() => {});
+  }, [fetchPatients, user?.domainId, user?.id, setAlerts]);
 
   const critical = useMemo(() => patients.filter((p) => p.status === 'critical'), [patients]);
   const warning  = useMemo(() => patients.filter((p) => p.status === 'warning'),  [patients]);
