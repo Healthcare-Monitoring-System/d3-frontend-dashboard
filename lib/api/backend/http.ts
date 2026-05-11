@@ -24,5 +24,10 @@ export async function apiFetch<T>(
     throw new Error(body.error ?? body.message ?? `API error ${res.status}`);
   }
 
+  // 204 No Content (and 205) have no body — return undefined cast to T.
+  if (res.status === 204 || res.status === 205) {
+    return undefined as unknown as T;
+  }
+
   return res.json() as Promise<T>;
 }
