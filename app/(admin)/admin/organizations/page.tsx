@@ -139,8 +139,7 @@ export default function AdminOrganizationsPage() {
           <Table<Org>
             columns={columnsWithActions}
             data={orgs}
-            loading={loading}
-            emptyMessage="No organizations found."
+            emptyStateTitle="No organizations found."
           />
         </Card>
 
