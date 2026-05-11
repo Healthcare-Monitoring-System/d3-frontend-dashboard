@@ -15,20 +15,25 @@ import { usePatientStore } from '@/lib/stores/patientStore';
 import { registerDevice, getDeviceTypes, assignDevice, unassignDevice, removeDevice as removeDeviceApi } from '@/lib/api/backend/devicesApi';
 import type { Device } from '@/lib/types/device';
 import { useDebounce } from '@/hooks/useDebounce';
+import { apiFetch } from '@/lib/api/backend/http';
 
 type StatusFilter = 'all' | 'connected' | 'disconnected';
 
 const TYPE_LABEL = (t: string) => t.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+interface OrgOption { id: string; name: string; }
 
 export default function AdminDevicesPage() {
   const toast = useToast();
   const { devices: allDevices, fetchDevices } = useDeviceStore();
   const { patients, fetchPatients } = usePatientStore();
   const [deviceTypes, setDeviceTypes] = useState<string[]>(['multi_sensor', 'other']);
+  const [orgs, setOrgs] = useState<OrgOption[]>([]);
   useEffect(() => {
     fetchDevices();
     fetchPatients();
     getDeviceTypes().then(setDeviceTypes).catch(() => {});
+    apiFetch<OrgOption[]>('/organizations').then(setOrgs).catch(() => {});
   }, [fetchDevices, fetchPatients]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [typeFilter,   setTypeFilter]   = useState<string>('all');
@@ -42,6 +47,7 @@ export default function AdminDevicesPage() {
   const [regType,    setRegType]    = useState('');
   const [regPatient, setRegPatient] = useState('');
   const [regLabel,   setRegLabel]   = useState('');
+  const [regOrg,     setRegOrg]     = useState('');
 
   // Config form: assign-to patient
   const [configPatient, setConfigPatient] = useState('');
@@ -67,12 +73,13 @@ export default function AdminDevicesPage() {
 
   const handleRegister = async () => {
     try {
-      await registerDevice(regType || 'multi_sensor', regPatient || undefined);
+      await registerDevice(regType || 'multi_sensor', regPatient || undefined, { label: regLabel || undefined, organizationId: regOrg || undefined });
       await fetchDevices();
       setShowRegister(false);
       setRegType('');
       setRegPatient('');
       setRegLabel('');
+      setRegOrg('');
       toast.success('Device registered', 'The device was registered and its ID assigned automatically.');
     } catch (err) {
       toast.error('Registration failed', err instanceof Error ? err.message : 'The device could not be registered. Try again.');
@@ -276,6 +283,14 @@ export default function AdminDevicesPage() {
                   {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
                 <p className="text-sm text-text-muted">You can assign the device later via Configure.</p>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="rd-org" className="ui-label">Organization (Optional)</label>
+                <select id="rd-org" value={regOrg} onChange={(e) => setRegOrg(e.target.value)} className="ui-input-base w-full px-4 text-sm">
+                  <option value="">No Organization</option>
+                  {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                </select>
+                <p className="text-sm text-text-muted">Associates this device with a specific hospital organization.</p>
               </div>
               <div className="flex justify-end gap-3 border-t border-card-border pt-4">
                 <Button variant="secondary" onClick={() => setShowRegister(false)}>Cancel</Button>

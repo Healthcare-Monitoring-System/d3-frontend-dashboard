@@ -33,7 +33,7 @@ const COLUMNS: Column<Org>[] = [
 export default function AdminOrganizationsPage() {
   const toast = useToast();
   const [orgs, setOrgs]               = useState<Org[]>([]);
-  const [loading, setLoading]         = useState(true);
+  const [, setLoading]                = useState(true);
   const [showCreate, setShowCreate]   = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Org | null>(null);
   const [isSaving, setIsSaving]       = useState(false);

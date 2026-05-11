@@ -52,12 +52,12 @@ export const apiClient = {
   acknowledgeAlert: (id: string): Promise<void> => _acknowledgeAlert(id),
 
   // Devices
-  getDevices: (): Promise<Device[]>                     => getDevices(),
-  getDevice:  (deviceId: string): Promise<Device | null> => getDevice(deviceId),
+  getDevices: (organizationId?: string): Promise<Device[]>       => getDevices(organizationId),
+  getDevice:  (deviceId: string): Promise<Device | null>          => getDevice(deviceId),
 
   // Doctors
   getDoctors: (): Promise<Doctor[]> => getDoctors(),
 
   // Admin
-  getAdminDashboardMetrics: (): Promise<AdminDashboardMetrics> => getAdminDashboardMetrics(),
+  getAdminDashboardMetrics: (orgId?: string): Promise<AdminDashboardMetrics> => getAdminDashboardMetrics(orgId),
 };

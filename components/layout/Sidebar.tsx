@@ -124,8 +124,11 @@ export const roleNavigation: Record<'doctor' | 'patient' | 'admin' | 'h_admin', 
     { label: 'Audit Logs',     href: '/admin/audit-logs',     icon: icons.auditLogs     },
   ],
   h_admin: [
-    { label: 'Dashboard',  href: '/h-admin/dashboard', icon: icons.dashboard },
-    { label: 'Settings',   href: '/h-admin/settings',  icon: icons.settings  },
+    { label: 'Dashboard',   href: '/h-admin/dashboard',   icon: icons.dashboard   },
+    { label: 'Users',       href: '/h-admin/users',        icon: icons.users       },
+    { label: 'Assignments', href: '/h-admin/assignments',  icon: icons.assignments },
+    { label: 'Devices',     href: '/h-admin/devices',      icon: icons.devices     },
+    { label: 'Settings',    href: '/h-admin/settings',     icon: icons.settings    },
   ],
 };
 
