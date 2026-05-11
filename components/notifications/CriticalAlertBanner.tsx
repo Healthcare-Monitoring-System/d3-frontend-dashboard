@@ -16,6 +16,9 @@ export function CriticalAlertBanner() {
   const { user } = useAuthStore();
   const isDoctor = user?.role === 'doctor';
 
+  // Admins see alert stats on their dashboard but don't receive popup alerts
+  if (user?.role === 'admin' || user?.role === 'h_admin') return null;
+
   const [current, setCurrent] = useState<LiveAlert | null>(null);
   const [visible, setVisible] = useState(false);
   const seenIds = useRef(new Set<string>());
