@@ -8,7 +8,19 @@ import { getSocket } from '@/lib/socketio/client';
 import { useVitalStore, type VitalUpdate } from '@/lib/stores/vitalStore';
 import { useAlertStore, type AlertPayload } from '@/lib/stores/alertStore';
 import { useSocketStore } from '@/lib/stores/socketStore';
+import { usePatientStore } from '@/lib/stores/patientStore';
+import { useAuthStore } from '@/lib/stores/authStore';
 import { playTestSound } from '@/lib/utils/sound';
+
+/** Returns true if this user should see an alert for the given patientId. */
+function isAlertRelevant(patientId: string | null | undefined): boolean {
+  const { user } = useAuthStore.getState();
+  if (!user || user.role !== 'doctor') return true; // admins/patients see everything
+  if (!patientId) return false;
+  // Doctor only sees alerts for patients currently in their store (already filtered by care_team)
+  const patients = usePatientStore.getState().patients;
+  return patients.some((p) => p.id === patientId);
+}
 
 export function setupSocketHandlers(): () => void {
   const socket = getSocket();
@@ -40,6 +52,7 @@ export function setupSocketHandlers(): () => void {
   };
 
   const onAlert = (data: AlertPayload) => {
+    if (!isAlertRelevant(data.patientId)) return;
     useAlertStore.getState().addAlert(data);
     if (data.severity === 'critical') {
       playTestSound(75);
@@ -48,6 +61,7 @@ export function setupSocketHandlers(): () => void {
 
   // critical-alert is emitted by the backend polling loop when overallStatus === 'critical'
   const onCriticalAlert = (data: { id: string; patientId: string; deviceId: string; message: string; triggeredAt: string; acknowledged: boolean }) => {
+    if (!isAlertRelevant(data.patientId)) return;
     useAlertStore.getState().insertAlert({
       id: data.id,
       patientId: data.patientId,

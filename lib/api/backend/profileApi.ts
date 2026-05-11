@@ -1,5 +1,7 @@
 import { apiFetch } from './http';
 
+const NUMERIC_ID = /^\d+$/;
+
 export interface ProfileUpdatePayload {
   firstName?: string;
   lastName?:  string;
@@ -11,6 +13,9 @@ export async function updateProfile(
   userId: string,
   payload: ProfileUpdatePayload,
 ): Promise<void> {
+  if (!userId || !NUMERIC_ID.test(userId)) {
+    throw new Error('Your session is incomplete. Please log out and log in again to save your profile.');
+  }
   await apiFetch(`/users/${userId}`, {
     method: 'PATCH',
     body: JSON.stringify(payload),

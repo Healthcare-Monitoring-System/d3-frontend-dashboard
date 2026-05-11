@@ -14,7 +14,7 @@ import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playTestSound } from '@/lib/utils/sound';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { updateProfile } from '@/lib/api/backend/profileApi';
-import { isDatabaseUserId } from '@/lib/auth/profileResolver';
+import { refreshUserIdFromSession } from '@/lib/auth/sessionRefresh';
 
 export default function DoctorSettingsPage() {
   const { user, setUser } = useAuthStore();
@@ -54,29 +54,24 @@ export default function DoctorSettingsPage() {
     if (!user) return;
     setIsSaving(true);
     try {
-      if (isDatabaseUserId(user.id)) {
-        await updateProfile(user.id, {
-          firstName: firstName.trim() || undefined,
-          lastName:  lastName.trim()  || undefined,
-          contactNo: contactNo.trim() || undefined,
-        });
-      }
+      const resolvedUser = await refreshUserIdFromSession(user);
+      await updateProfile(resolvedUser.id, {
+        firstName: firstName.trim() || undefined,
+        lastName:  lastName.trim()  || undefined,
+        contactNo: contactNo.trim() || undefined,
+        avatarUrl: avatar ?? null,
+      });
 
       const fullName = `${firstName} ${lastName}`.trim();
       setUser({
-        ...user,
+        ...resolvedUser,
         name: fullName,
         firstName: firstName.trim() || undefined,
         lastName: lastName.trim() || undefined,
         contactNo: contactNo.trim() || null,
         avatar: avatar ?? undefined,
       });
-      toast.success(
-        'Settings saved',
-        isDatabaseUserId(user.id)
-          ? 'Your doctor settings were updated successfully.'
-          : 'Your doctor settings were saved locally in the frontend session.',
-      );
+      toast.success('Settings saved', 'Your doctor settings were updated successfully.');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
       toast.error('Save failed', msg);

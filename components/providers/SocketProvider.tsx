@@ -60,8 +60,10 @@ export function SocketProvider({ children }: SocketProviderProps) {
   const subscribedRooms = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    // Pre-load existing unacknowledged alerts on mount
-    apiClient.getAlerts().then((alerts) => {
+    // Pre-load existing unacknowledged alerts on mount, scoped by role
+    const { user: currentUserForAlerts } = useAuthStore.getState();
+    const alertDoctorId = currentUserForAlerts?.role === 'doctor' ? currentUserForAlerts.domainId : undefined;
+    apiClient.getAlerts(undefined, alertDoctorId).then((alerts) => {
       useAlertStore.getState().setAlerts(alerts);
     }).catch(() => { /* non-fatal */ });
 

@@ -12,7 +12,7 @@ import { VITAL_THRESHOLDS } from '@/lib/types/vital';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { updateProfile } from '@/lib/api/backend/profileApi';
-import { isDatabaseUserId } from '@/lib/auth/profileResolver';
+import { refreshUserIdFromSession } from '@/lib/auth/sessionRefresh';
 
 const DEFAULT_THRESHOLDS = {
   hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
@@ -51,27 +51,22 @@ export default function AdminSettingsPage() {
     if (!user) return;
     setIsProfileSaving(true);
     try {
-      if (isDatabaseUserId(user.id)) {
-        await updateProfile(user.id, {
-          firstName: adminFirstName.trim() || undefined,
-          lastName:  adminLastName.trim()  || undefined,
-        });
-      }
+      const resolvedUser = await refreshUserIdFromSession(user);
+      await updateProfile(resolvedUser.id, {
+        firstName: adminFirstName.trim() || undefined,
+        lastName:  adminLastName.trim()  || undefined,
+        avatarUrl: avatar ?? null,
+      });
 
       const fullName = `${adminFirstName} ${adminLastName}`.trim();
       setUser({
-        ...user,
+        ...resolvedUser,
         name: fullName,
         firstName: adminFirstName.trim() || undefined,
         lastName: adminLastName.trim() || undefined,
         avatar: avatar ?? undefined,
       });
-      toast.success(
-        'Profile saved',
-        isDatabaseUserId(user.id)
-          ? 'Your administrator profile was updated successfully.'
-          : 'Your administrator profile was saved locally in the frontend session.',
-      );
+      toast.success('Profile saved', 'Your administrator profile was updated successfully.');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
       toast.error('Save failed', msg);

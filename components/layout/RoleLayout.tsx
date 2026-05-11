@@ -123,6 +123,14 @@ export function RoleLayout({ allowedRole, children }: RoleLayoutProps) {
           email: backendUser.email || '',
           role: backendUser.role,
           username: backendUser.preferred_username,
+          domainId: backendUser.domainId,
+          organizationId: backendUser.organizationId?.toString(),
+          firstName: backendUser.firstName,
+          lastName: backendUser.lastName,
+          avatar: backendUser.avatarUrl ?? undefined,
+          contactNo: backendUser.contactNo ?? null,
+          birthDay: backendUser.birthDay ?? null,
+          gender: backendUser.gender ?? null,
         };
 
         const resolvedUser = await buildResolvedUser(hydratedUser);
