@@ -3,16 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node init && next dev",
     "clean": "rm -rf .next",
-    "dev:clean": "npm run clean && npm run dev",
-    "build": "next build",
-    "start": "next start",
+    "dev:clean": "node init && npm run clean && npm run dev",
+    "build": "node init && next build",
+    "start": "node init && next start",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "dev:check": "node scripts/validate-local-dev.mjs"
+    "dev:check": "node init && node scripts/validate-local-dev.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",
