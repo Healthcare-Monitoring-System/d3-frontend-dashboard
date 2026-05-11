@@ -50,8 +50,15 @@ export function DashboardShell({
 
   const { isConnected, isReconnecting } = useSocketStore();
   const [browserOnline, setBrowserOnline] = useState(true);
+  // Tracks whether we're past the first hydration paint.
+  // getCookieValue/getRouteRole access browser-only APIs and must not run during SSR.
+  const [mounted, setMounted] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const updateOnlineState = () => setBrowserOnline(navigator.onLine);
@@ -66,11 +73,10 @@ export function DashboardShell({
     };
   }, []);
 
-  const cookieRole = decodeURIComponent(
-    getCookieValue('auth-role') ?? ''
-  );
+  // Only resolve cookie/route role after hydration to prevent server/client mismatch
+  const cookieRole = mounted ? decodeURIComponent(getCookieValue('auth-role') ?? '') : '';
 
-  const routeRole = fallbackRole ?? getRouteRole();
+  const routeRole = mounted ? (fallbackRole ?? getRouteRole()) : null;
 
   const cookieUser =
     cookieRole === 'doctor' ||
