@@ -124,7 +124,7 @@ export default function AdminOrganizationsPage() {
   ];
 
   return (
-    <RoleLayout allowedRoles={['admin']}>
+    <RoleLayout allowedRole="admin">
       <DashboardShell title="Organizations">
         <div className="flex items-center justify-between mb-6">
           <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.875rem' }}>
