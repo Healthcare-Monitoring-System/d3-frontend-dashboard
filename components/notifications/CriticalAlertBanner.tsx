@@ -15,9 +15,7 @@ export function CriticalAlertBanner() {
   const alertVolume = useSettingsStore((s) => s.alertVolume);
   const { user } = useAuthStore();
   const isDoctor = user?.role === 'doctor';
-
-  // Admins see alert stats on their dashboard but don't receive popup alerts
-  if (user?.role === 'admin' || user?.role === 'h_admin') return null;
+  const isAdmin = user?.role === 'admin' || user?.role === 'h_admin';
 
   const [current, setCurrent] = useState<LiveAlert | null>(null);
   const [visible, setVisible] = useState(false);
@@ -25,6 +23,9 @@ export function CriticalAlertBanner() {
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    // Admins don't receive popup alerts
+    if (isAdmin) return;
+
     const newCritical = alerts.find(
       (a) => a.severity === 'critical' && !a.acknowledged && !seenIds.current.has(a.id)
     );
@@ -40,7 +41,7 @@ export function CriticalAlertBanner() {
 
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
     dismissTimer.current = setTimeout(() => setVisible(false), 8000);
-  }, [alerts, soundEnabled, alertVolume]);
+  }, [alerts, soundEnabled, alertVolume, isAdmin]);
 
   useEffect(() => {
     return () => {
@@ -59,7 +60,7 @@ export function CriticalAlertBanner() {
     setVisible(false);
   };
 
-  if (!current) return null;
+  if (!current || isAdmin) return null;
 
   return (
     <div
