@@ -8,6 +8,7 @@ export interface Device {
   lastSync?: string;
   assignedPatient?: string;
   firmware?: string;
+  organizationId?: string;
 }
 
 export interface DeviceStatus {

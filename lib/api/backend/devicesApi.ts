@@ -1,8 +1,9 @@
 import { apiFetch } from './http';
 import type { Device } from '@/lib/types/device';
 
-export async function getDevices(): Promise<Device[]> {
-  return apiFetch<Device[]>('/devices');
+export async function getDevices(organizationId?: string): Promise<Device[]> {
+  const url = organizationId ? `/devices?organizationId=${organizationId}` : '/devices';
+  return apiFetch<Device[]>(url);
 }
 
 export async function getDevice(deviceId: string): Promise<Device | null> {
@@ -31,10 +32,16 @@ export async function getDeviceTypes(): Promise<string[]> {
 export async function registerDevice(
   deviceType?: string,
   patientId?: string,
+  options?: { label?: string; organizationId?: string },
 ): Promise<Device> {
   return apiFetch<Device>('/devices', {
     method: 'POST',
-    body: JSON.stringify({ deviceType, patientId }),
+    body: JSON.stringify({
+      deviceType,
+      patientId,
+      label: options?.label,
+      organizationId: options?.organizationId,
+    }),
   });
 }
 

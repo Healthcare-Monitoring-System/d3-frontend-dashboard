@@ -21,8 +21,9 @@ export interface AdminDashboardMetrics {
 
 /**
  * Fetch aggregated admin dashboard metrics.
+ * Pass orgId to scope counts to a specific organization (used by h_admin).
  */
-export async function getAdminDashboardMetrics(): Promise<AdminDashboardMetrics> {
-  const data = await apiFetch<AdminDashboardMetrics>('/admin/dashboard/metrics');
-  return data;
+export async function getAdminDashboardMetrics(orgId?: string): Promise<AdminDashboardMetrics> {
+  const url = orgId ? `/admin/dashboard/metrics?organizationId=${orgId}` : '/admin/dashboard/metrics';
+  return apiFetch<AdminDashboardMetrics>(url);
 }
