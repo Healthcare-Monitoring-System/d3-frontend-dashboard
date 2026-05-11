@@ -141,7 +141,7 @@ export default function HAdminDashboardPage() {
                   Welcome, {user?.name || 'Hospital Admin'}
                 </h1>
                 <p className="text-sm leading-6 text-text-secondary lg:text-base">
-                  Manage your hospital's patients, staff, and devices. All data is scoped to your organization.
+                  Manage your hospital&apos;s patients, staff, and devices. All data is scoped to your organization.
                 </p>
               </div>
               <div className="flex h-30 w-30 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-navy to-sky-dark text-xl font-bold font-heading text-on-brand shadow-md overflow-hidden">
@@ -174,7 +174,7 @@ export default function HAdminDashboardPage() {
             <Card aria-labelledby="device-status-title">
               <div className="mb-4 sm:mb-5 space-y-1">
                 <h2 id="device-status-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">Device Status</h2>
-                <p className="text-sm leading-6 text-text-secondary">Real-time connectivity of your organization's devices.</p>
+                <p className="text-sm leading-6 text-text-secondary">Real-time connectivity of your organization&apos;s devices.</p>
               </div>
               <div className="space-y-3 sm:space-y-4">
                 {[
