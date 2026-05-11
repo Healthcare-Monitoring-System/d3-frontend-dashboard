@@ -5,7 +5,7 @@
  * Shared across all role-based dashboards.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
@@ -50,15 +50,16 @@ export function DashboardShell({
 
   const { isConnected, isReconnecting } = useSocketStore();
   const [browserOnline, setBrowserOnline] = useState(true);
-  // Tracks whether we're past the first hydration paint.
-  // getCookieValue/getRouteRole access browser-only APIs and must not run during SSR.
-  const [mounted, setMounted] = useState(false);
+  // useSyncExternalStore: server snapshot = false, client snapshot = true.
+  // This is the React 18 recommended way to detect client-side rendering
+  // without calling setState inside a useEffect.
+  const mounted = useSyncExternalStore(
+    () => () => {},   // subscribe: no-op (value never changes after hydration)
+    () => true,       // client snapshot
+    () => false,      // server snapshot
+  );
 
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     const updateOnlineState = () => setBrowserOnline(navigator.onLine);
