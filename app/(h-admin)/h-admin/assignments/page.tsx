@@ -36,7 +36,6 @@ export default function HAdminAssignmentsPage() {
   );
 
   const unassigned = useMemo(
-  const unassigned = useMemo(
     () => orgPatients.filter((p) => !p.isAssigned),
     [orgPatients],
   );
