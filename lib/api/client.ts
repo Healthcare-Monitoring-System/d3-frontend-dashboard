@@ -39,6 +39,11 @@ import {
 import type { Message } from '@/lib/stores/messageStore';
 import { getPredictions } from '@/lib/api/backend/predictionsApi';
 import type { PatientRisk } from '@/lib/types/risk';
+import {
+  getAlertThresholds,
+  saveAlertThresholds,
+  type AlertThresholds,
+} from '@/lib/api/backend/settingsApi';
 
 export const apiClient = {
   // Patients
@@ -80,4 +85,8 @@ export const apiClient = {
 
   // Predictions (ML risk levels)
   getPredictions: (patientIds: string[]): Promise<PatientRisk[]> => getPredictions(patientIds),
+
+  // Settings
+  getAlertThresholds: (): Promise<AlertThresholds> => getAlertThresholds(),
+  saveAlertThresholds: (t: AlertThresholds): Promise<AlertThresholds> => saveAlertThresholds(t),
 };

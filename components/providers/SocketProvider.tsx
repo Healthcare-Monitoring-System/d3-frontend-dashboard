@@ -114,7 +114,12 @@ export function SocketProvider({ children }: SocketProviderProps) {
           subscribedRooms.current.add(room);
         }
       } else if (currentUser.role === 'doctor') {
-        // Doctor subscribes to all their patients' rooms
+        // Doctor subscribes to their own doctor room (for alert delivery regardless of page)
+        if (currentUser.domainId && !subscribedRooms.current.has(`doctor:${currentUser.domainId}`)) {
+          socket.emit('subscribe:doctor', currentUser.domainId);
+          subscribedRooms.current.add(`doctor:${currentUser.domainId}`);
+        }
+        // Doctor also subscribes to all their patients' rooms (for live vitals)
         const patients = usePatientStore.getState().patients;
         patients.forEach((p) => {
           if (!subscribedRooms.current.has(p.id)) {
