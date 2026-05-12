@@ -80,7 +80,10 @@ export function setupSocketHandlers(): () => void {
     // Only patients should react to incoming messages
     if (user?.role !== 'patient') return;
     useMessageStore.getState().addMessage(data);
-    useMessageStore.getState().incrementUnread();
+    // New messages from server are always unread — increment badge
+    if (!data.isRead) {
+      useMessageStore.getState().incrementUnread();
+    }
   };
 
   socket.on('connect', onConnect);

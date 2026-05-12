@@ -33,6 +33,8 @@ import {
   getMessagesForPatient,
   getMyMessages,
   sendMessage,
+  markMessageRead,
+  markAllMessagesRead,
 } from '@/lib/api/backend/messagesApi';
 import type { Message } from '@/lib/stores/messageStore';
 
@@ -71,4 +73,6 @@ export const apiClient = {
   getMessagesForPatient: (patientId: string): Promise<Message[]> => getMessagesForPatient(patientId),
   getMyMessages: (patientId: string): Promise<Message[]> => getMyMessages(patientId),
   sendMessage: (patientId: string, note: string, doctorId: string): Promise<Message> => sendMessage(patientId, note, doctorId),
+  markMessageRead: (id: string): Promise<void> => markMessageRead(id),
+  markAllMessagesRead: (patientId: string): Promise<void> => markAllMessagesRead(patientId),
 };

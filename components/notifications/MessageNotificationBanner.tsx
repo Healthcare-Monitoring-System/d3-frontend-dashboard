@@ -2,8 +2,9 @@
 
 /**
  * MessageNotificationBanner
- * Shown to patients only when a new message arrives via Socket.IO.
- * Slides in from the top, auto-dismisses after 8 s, has "View" and "Close" actions.
+ * Shown to patients only when an UNREAD message arrives via Socket.IO.
+ * Slides in from the top, auto-dismisses after 8 s.
+ * Marks the message as read in the DB when "View" is clicked or auto-dismissed.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -11,11 +12,13 @@ import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
 import { useMessageStore, type Message } from '@/lib/stores/messageStore';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { apiClient } from '@/lib/api/client';
 
 export function MessageNotificationBanner() {
   const { user }        = useAuthStore();
   const isPatient       = user?.role === 'patient';
   const messages        = useMessageStore((s) => s.messages);
+  const markMessageRead = useMessageStore((s) => s.markMessageRead);
 
   const [current, setCurrent]   = useState<Message | null>(null);
   const [visible, setVisible]   = useState(false);
@@ -26,10 +29,10 @@ export function MessageNotificationBanner() {
   useEffect(() => {
     if (!isPatient) return;
 
-    // Find the most recent unseen message
+    // Only show popup for messages that are NOT yet read and not yet seen this session
     const newest = [...messages]
       .reverse()
-      .find((m) => !seenIds.current.has(m.id));
+      .find((m) => !m.isRead && !seenIds.current.has(m.id));
     if (!newest) return;
 
     seenIds.current.add(newest.id);
@@ -37,8 +40,13 @@ export function MessageNotificationBanner() {
     setVisible(true);
 
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
-    dismissTimer.current = setTimeout(() => setVisible(false), 8_000);
-  }, [messages, isPatient]);
+    // Auto-dismiss after 8 s � also mark as read so it never pops up again
+    dismissTimer.current = setTimeout(() => {
+      setVisible(false);
+      markMessageRead(newest.id);
+      apiClient.markMessageRead(newest.id).catch(() => {});
+    }, 8_000);
+  }, [messages, isPatient, markMessageRead]);
 
   useEffect(() => {
     return () => {
@@ -47,8 +55,22 @@ export function MessageNotificationBanner() {
   }, []);
 
   const handleView = () => {
+    if (dismissTimer.current) clearTimeout(dismissTimer.current);
+    if (current) {
+      markMessageRead(current.id);
+      apiClient.markMessageRead(current.id).catch(() => {});
+    }
     setVisible(false);
     router.push('/patient/messages');
+  };
+
+  const handleDismiss = () => {
+    if (dismissTimer.current) clearTimeout(dismissTimer.current);
+    if (current) {
+      markMessageRead(current.id);
+      apiClient.markMessageRead(current.id).catch(() => {});
+    }
+    setVisible(false);
   };
 
   if (!current || !isPatient) return null;
@@ -59,7 +81,7 @@ export function MessageNotificationBanner() {
       aria-live="polite"
       aria-atomic="true"
       className={cn(
-        'fixed top-0 inset-x-0 z-[200] flex justify-center px-4 pt-3 pointer-events-none',
+        'fixed top-0 inset-x-0 z-200 flex justify-center px-4 pt-3 pointer-events-none',
         'transition-[transform,opacity] duration-300 ease-out',
         visible
           ? 'translate-y-0 opacity-100'
@@ -95,7 +117,7 @@ export function MessageNotificationBanner() {
           </button>
           <button
             type="button"
-            onClick={() => setVisible(false)}
+            onClick={handleDismiss}
             aria-label="Dismiss message notification"
             className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary"
           >
