@@ -1,12 +1,16 @@
 import { apiFetch } from './http';
 
 export interface AlertThresholds {
-  hrCritical:   number;
-  hrWarning:    number;
-  spo2Critical: number;
-  spo2Warning:  number;
-  tempCritical: number;
-  tempWarning:  number;
+  hrCritical:     number;
+  hrWarning:      number;
+  hrLow:          number;
+  hrLowWarning:   number;
+  spo2Critical:   number;
+  spo2Warning:    number;
+  tempCritical:   number;
+  tempWarning:    number;
+  tempLow:        number;
+  tempLowWarning: number;
 }
 
 export async function getAlertThresholds(): Promise<AlertThresholds> {

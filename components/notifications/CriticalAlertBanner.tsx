@@ -6,7 +6,7 @@ import { useAlertStore, type LiveAlert } from '@/lib/stores/alertStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useSettingsStore } from '@/lib/stores/settingsStore';
 import { playAlertSound } from '@/lib/utils/sound';
-import { apiClient } from '@/lib/api/client';
+import { getSocket } from '@/lib/socketio/client';
 
 export function CriticalAlertBanner() {
   const alerts = useAlertStore((s) => s.alerts);
@@ -24,7 +24,6 @@ export function CriticalAlertBanner() {
   const [current, setCurrent] = useState<LiveAlert | null>(null);
   const [visible, setVisible] = useState(false);
   const seenIds = useRef(new Set<string>());
-  const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     // Admins don't receive popup alerts
@@ -40,12 +39,13 @@ export function CriticalAlertBanner() {
       } catch { /* ignore */ }
     }
 
-    const newCritical = alerts.find(
-      (a) => a.severity === 'critical' && !a.acknowledged && !seenIds.current.has(a.id)
-    );
-    if (!newCritical) return;
+    // Prioritise critical over warning; find the newest unseen unacknowledged alert
+    const newAlert =
+      alerts.find((a) => a.severity === 'critical' && !a.acknowledged && !seenIds.current.has(a.id)) ??
+      alerts.find((a) => a.severity === 'warning'  && !a.acknowledged && !seenIds.current.has(a.id));
+    if (!newAlert) return;
 
-    seenIds.current.add(newCritical.id);
+    seenIds.current.add(newAlert.id);
 
     // Persist seen IDs for patients so they never see the same alert popup again
     if (isPatient) {
@@ -54,44 +54,33 @@ export function CriticalAlertBanner() {
       } catch { /* ignore */ }
     }
 
-    setCurrent(newCritical);
+    setCurrent(newAlert);
     setVisible(true);
 
     if (soundEnabled) {
       playAlertSound(alertVolume);
     }
-
-    if (dismissTimer.current) clearTimeout(dismissTimer.current);
-    dismissTimer.current = setTimeout(() => setVisible(false), 8000);
+    // No auto-dismiss: the popup stays until the doctor acknowledges it,
+    // which broadcasts alert-acknowledged via Socket.IO to all parties.
   }, [alerts, soundEnabled, alertVolume, isAdmin, isPatient, PATIENT_SEEN_KEY]);
 
-  useEffect(() => {
-    return () => {
-      if (dismissTimer.current) clearTimeout(dismissTimer.current);
-    };
-  }, []);
-
+  // Close locally without acknowledging (alert stays in store as unacknowledged)
   const handleDismiss = () => {
-    if (dismissTimer.current) clearTimeout(dismissTimer.current);
-    // Both patients and doctors: acknowledge in DB on dismiss so the popup
-    // never re-appears (acknowledged=true means it won't be in the next API load)
-    if (current) {
-      apiClient.acknowledgeAlert(current.id).catch(() => {});
-      acknowledge(current.id);
-    }
     setVisible(false);
   };
 
-  const handleAcknowledge = async () => {
+  // Doctor acknowledges: broadcast via socket so both patient and doctor banners hide
+  const handleAcknowledge = () => {
     if (!current) return;
-    try {
-      await apiClient.acknowledgeAlert(current.id);
-    } catch { /* non-fatal — local store still updated */ }
+    getSocket().emit('acknowledge:alert', { alertId: current.id, patientId: current.patientId });
     acknowledge(current.id);
     setVisible(false);
   };
 
   if (!current || isAdmin) return null;
+
+  const isCritical = current.severity === 'critical';
+  const colorVar = isCritical ? 'critical' : 'warning';
 
   return (
     <div
@@ -104,32 +93,51 @@ export function CriticalAlertBanner() {
         visible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
       )}
     >
-      <div className="pointer-events-auto flex w-full max-w-2xl items-start gap-3 rounded-2xl border border-critical/40 bg-[color-mix(in_srgb,var(--color-critical)_12%,var(--color-card-bg))] px-4 py-3.5 shadow-xl backdrop-blur-md ring-1 ring-critical/20">
+      <div
+        className={cn(
+          'pointer-events-auto flex w-full max-w-2xl items-start gap-3 rounded-2xl px-4 py-3.5 shadow-xl backdrop-blur-md',
+          isCritical
+            ? 'border border-critical/40 bg-[color-mix(in_srgb,var(--color-critical)_12%,var(--color-card-bg))] ring-1 ring-critical/20'
+            : 'border border-warning/40 bg-[color-mix(in_srgb,var(--color-warning)_12%,var(--color-card-bg))] ring-1 ring-warning/20'
+        )}
+      >
 
-        {/* Pulsing critical dot */}
+        {/* Pulsing status dot */}
         <div className="relative mt-1 flex shrink-0 items-center justify-center">
-          <div className="h-3 w-3 rounded-full bg-critical" />
-          <div className="absolute h-3 w-3 animate-ping rounded-full bg-critical opacity-75" />
+          <div className={cn('h-3 w-3 rounded-full', isCritical ? 'bg-critical' : 'bg-warning')} />
+          <div className={cn('absolute h-3 w-3 animate-ping rounded-full opacity-75', isCritical ? 'bg-critical' : 'bg-warning')} />
         </div>
 
         {/* Alert content */}
         <div className="min-w-0 flex-1">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-critical">
-            Critical Alert
+          <span
+            className={cn(
+              'text-[10px] font-bold uppercase tracking-[0.18em]',
+              isCritical ? 'text-critical' : 'text-warning'
+            )}
+          >
+            {isCritical ? 'Critical Alert' : 'Warning Alert'}
           </span>
-          <p className="mt-0.5 text-sm font-semibold text-text-primary leading-snug">
-            {current.patientName}
-          </p>
+          {current.patientName && (
+            <p className="mt-0.5 text-sm font-semibold text-text-primary leading-snug">
+              {current.patientName}
+            </p>
+          )}
           <p className="text-sm text-text-secondary">{current.message}</p>
         </div>
 
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-2 mt-0.5">
-          {/* Only doctors can acknowledge; patients just dismiss */}
+          {/* Only doctors can acknowledge; broadcasts to patient via socket */}
           {isDoctor && (
             <button
               onClick={handleAcknowledge}
-              className="rounded-lg border border-critical/50 bg-critical/20 px-3 py-1.5 text-xs font-semibold text-critical transition-colors hover:bg-critical/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-critical"
+              className={cn(
+                'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2',
+                isCritical
+                  ? 'border-critical/50 bg-critical/20 text-critical hover:bg-critical/30 focus-visible:ring-critical'
+                  : 'border-warning/50 bg-warning/20 text-warning hover:bg-warning/30 focus-visible:ring-warning'
+              )}
             >
               Acknowledge
             </button>
@@ -137,7 +145,10 @@ export function CriticalAlertBanner() {
           <button
             onClick={handleDismiss}
             aria-label="Dismiss alert"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-critical"
+            className={cn(
+              'flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors focus:outline-none focus-visible:ring-2 hover:bg-surface-muted hover:text-text-primary',
+              isCritical ? 'focus-visible:ring-critical' : 'focus-visible:ring-warning'
+            )}
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

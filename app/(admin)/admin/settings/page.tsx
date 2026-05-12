@@ -16,12 +16,16 @@ import { refreshUserIdFromSession } from '@/lib/auth/sessionRefresh';
 import { apiClient } from '@/lib/api/client';
 
 const DEFAULT_THRESHOLDS = {
-  hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
-  hrWarning:    VITAL_THRESHOLDS.pulse_rate.warning.max,     // 100
-  spo2Critical: VITAL_THRESHOLDS.spo2.critical.min,          // 90
-  spo2Warning:  VITAL_THRESHOLDS.spo2.warning.min,           // 94
-  tempCritical: VITAL_THRESHOLDS.temperature.critical.max,   // 39.0
-  tempWarning:  VITAL_THRESHOLDS.temperature.warning.max,    // 38.0
+  hrCritical:     VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
+  hrWarning:      VITAL_THRESHOLDS.pulse_rate.warning.max,     // 100
+  hrLow:          40,   // lower critical (bradycardia)
+  hrLowWarning:   50,   // lower warning
+  spo2Critical:   VITAL_THRESHOLDS.spo2.critical.min,          // 90
+  spo2Warning:    VITAL_THRESHOLDS.spo2.warning.min,           // 94
+  tempCritical:   VITAL_THRESHOLDS.temperature.critical.max,   // 39.0
+  tempWarning:    VITAL_THRESHOLDS.temperature.warning.max,    // 38.0
+  tempLow:        35.0, // lower critical (hypothermia)
+  tempLowWarning: 36.0, // lower warning
 };
 
 export default function AdminSettingsPage() {
@@ -51,12 +55,16 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     apiClient.getAlertThresholds().then((data) => {
       setThresholds({
-        hrCritical:   data.hrCritical,
-        hrWarning:    data.hrWarning,
-        spo2Critical: data.spo2Critical,
-        spo2Warning:  data.spo2Warning,
-        tempCritical: data.tempCritical,
-        tempWarning:  data.tempWarning,
+        hrCritical:     data.hrCritical,
+        hrWarning:      data.hrWarning,
+        hrLow:          data.hrLow          ?? DEFAULT_THRESHOLDS.hrLow,
+        hrLowWarning:   data.hrLowWarning   ?? DEFAULT_THRESHOLDS.hrLowWarning,
+        spo2Critical:   data.spo2Critical,
+        spo2Warning:    data.spo2Warning,
+        tempCritical:   data.tempCritical,
+        tempWarning:    data.tempWarning,
+        tempLow:        data.tempLow        ?? DEFAULT_THRESHOLDS.tempLow,
+        tempLowWarning: data.tempLowWarning ?? DEFAULT_THRESHOLDS.tempLowWarning,
       });
     }).catch(() => { /* keep defaults */ });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -168,8 +176,10 @@ export default function AdminSettingsPage() {
                   <p className="text-sm text-text-muted">Used for patient cards, live monitoring, and alert escalation.</p>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Input type="number" value={thresholds.hrCritical} onChange={setField('hrCritical')} label="Critical Threshold" helperText="Trigger when above this bpm value." fullWidth />
-                  <Input type="number" value={thresholds.hrWarning} onChange={setField('hrWarning')} label="Warning Threshold" helperText="Trigger when above this bpm value." fullWidth />
+                  <Input type="number" value={thresholds.hrCritical} onChange={setField('hrCritical')} label="Upper Critical (bpm)" helperText="Alert when above this bpm (tachycardia)." fullWidth />
+                  <Input type="number" value={thresholds.hrWarning} onChange={setField('hrWarning')} label="Upper Warning (bpm)" helperText="Warn when above this bpm." fullWidth />
+                  <Input type="number" value={thresholds.hrLow} onChange={setField('hrLow')} label="Lower Critical (bpm)" helperText="Alert when below this bpm (bradycardia)." fullWidth />
+                  <Input type="number" value={thresholds.hrLowWarning} onChange={setField('hrLowWarning')} label="Lower Warning (bpm)" helperText="Warn when below this bpm." fullWidth />
                 </div>
               </div>
 
@@ -190,8 +200,10 @@ export default function AdminSettingsPage() {
                   <p className="text-sm text-text-muted">Used for fever detection and device-driven exception states.</p>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Input type="number" step="0.1" value={thresholds.tempCritical} onChange={setField('tempCritical')} label="Critical Threshold" helperText="Trigger when above this temperature." fullWidth />
-                  <Input type="number" step="0.1" value={thresholds.tempWarning} onChange={setField('tempWarning')} label="Warning Threshold" helperText="Trigger when above this temperature." fullWidth />
+                  <Input type="number" step="0.1" value={thresholds.tempCritical} onChange={setField('tempCritical')} label="Upper Critical (°C)" helperText="Alert when above this temperature (hyperthermia)." fullWidth />
+                  <Input type="number" step="0.1" value={thresholds.tempWarning} onChange={setField('tempWarning')} label="Upper Warning (°C)" helperText="Warn when above this temperature." fullWidth />
+                  <Input type="number" step="0.1" value={thresholds.tempLow} onChange={setField('tempLow')} label="Lower Critical (°C)" helperText="Alert when below this temperature (hypothermia)." fullWidth />
+                  <Input type="number" step="0.1" value={thresholds.tempLowWarning} onChange={setField('tempLowWarning')} label="Lower Warning (°C)" helperText="Warn when below this temperature." fullWidth />
                 </div>
               </div>
 

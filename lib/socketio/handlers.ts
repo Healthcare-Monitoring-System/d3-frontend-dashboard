@@ -97,14 +97,15 @@ export function setupSocketHandlers(): () => void {
   };
 
   // critical-alert is emitted by the backend polling loop when overallStatus === 'critical'
-  const onCriticalAlert = (data: { id: string; patientId: string; deviceId: string; message: string; triggeredAt: string; acknowledged: boolean }) => {
+  const onCriticalAlert = (data: { id: string; patientId: string; deviceId: string; severity?: string; alertType?: string; message: string; triggeredAt: string; acknowledged: boolean }) => {
     if (!isAlertRelevant(data.patientId)) return;
+    const severity = (data.severity === 'warning' ? 'warning' : 'critical') as 'critical' | 'warning';
     useAlertStore.getState().insertAlert({
       id: data.id,
       patientId: data.patientId,
       patientName: '',
       message: data.message,
-      severity: 'critical',
+      severity,
       timestamp: new Date(data.triggeredAt),
       acknowledged: data.acknowledged,
     });
