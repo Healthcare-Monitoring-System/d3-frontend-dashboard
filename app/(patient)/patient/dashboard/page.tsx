@@ -90,14 +90,12 @@ export default function PatientDashboardPage() {
     () => rawSource.filter((d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0),
     [rawSource],
   );
-  // Show only the last 1 minute of readings; fall back to last 5 if window is empty.
-  // Computed in useEffect (after render) so Date.now() is never called during render.
-  const [displaySource, setDisplaySource] = useState<VitalUpdate[]>([]);
-  useEffect(() => {
-    const cutoff = Date.now() - 60_000;
-    const recent = sparkSource.filter((d) => d.timestamp >= cutoff);
-    setDisplaySource(recent.length > 0 ? recent : sparkSource.slice(-5));
-  }, [sparkSource]);
+  // Show only the last ~1 minute of readings (30 points × 2 s poll interval).
+  // Pure slice — no Date.now() needed, satisfies react-hooks/purity.
+  const displaySource = useMemo(
+    () => sparkSource.slice(-30),
+    [sparkSource],
+  );
   const hrSparkData   = displaySource.map((d) => d.pulse_rate);
   const spo2SparkData = displaySource.map((d) => d.spo2);
   const tempSparkData = displaySource.map((d) => d.temperature);
