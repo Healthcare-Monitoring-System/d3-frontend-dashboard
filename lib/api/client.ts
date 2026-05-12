@@ -29,6 +29,12 @@ import {
   getAdminDashboardMetrics,
   type AdminDashboardMetrics,
 } from '@/lib/api/backend/adminApi';
+import {
+  getMessagesForPatient,
+  getMyMessages,
+  sendMessage,
+} from '@/lib/api/backend/messagesApi';
+import type { Message } from '@/lib/stores/messageStore';
 
 export const apiClient = {
   // Patients
@@ -60,4 +66,9 @@ export const apiClient = {
 
   // Admin
   getAdminDashboardMetrics: (orgId?: string): Promise<AdminDashboardMetrics> => getAdminDashboardMetrics(orgId),
+
+  // Messages
+  getMessagesForPatient: (patientId: string): Promise<Message[]> => getMessagesForPatient(patientId),
+  getMyMessages: (patientId: string): Promise<Message[]> => getMyMessages(patientId),
+  sendMessage: (patientId: string, note: string, doctorId: string): Promise<Message> => sendMessage(patientId, note, doctorId),
 };

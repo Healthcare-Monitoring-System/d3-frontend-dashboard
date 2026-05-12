@@ -10,6 +10,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
 import { ConnectionBanner } from '@/components/notifications/ConnectionBanner';
 import { CriticalAlertBanner } from '@/components/notifications/CriticalAlertBanner';
+import { MessageNotificationBanner } from '@/components/notifications/MessageNotificationBanner';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useSocketStore } from '@/lib/stores/socketStore';
@@ -148,6 +149,7 @@ export function DashboardShell({
       }}
     >
       <CriticalAlertBanner />
+      <MessageNotificationBanner />
 
       <Sidebar
         role={displayUser.role}
