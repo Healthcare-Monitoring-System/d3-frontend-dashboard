@@ -55,14 +55,6 @@ function RiskCard({ label, subtitle, risk }: { label: string; subtitle: string; 
               <span className={`h-2 w-2 rounded-full ${dotMap[severity]}`} />
               {labelMap[severity]}
             </span>
-            {risk.riskScore != null && (
-              <div>
-                <p className="text-2xl font-bold text-text-primary leading-none">
-                  {(risk.riskScore * 100).toFixed(1)}%
-                </p>
-                <p className="text-xs text-text-muted mt-0.5">Risk score</p>
-              </div>
-            )}
           </div>
         ) : (
           <p className="text-sm text-text-muted py-1">No prediction data yet</p>
