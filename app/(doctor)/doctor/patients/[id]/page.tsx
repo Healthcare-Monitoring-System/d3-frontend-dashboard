@@ -3,7 +3,7 @@
 // Stable empty array — keeps Zustand selector reference-stable when key is absent
 const EMPTY_VITALS: never[] = [];
 
-import { use, useState, useEffect, useCallback } from 'react';
+import { use, useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardShell } from '@/components/layout/DashboardShell';
@@ -58,15 +58,17 @@ export default function PatientOverviewPage({
 
   const rawSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
   // Filter out invalid sensor rows (all-zero readings from a disconnected device)
-  const sparkSource = rawSource.filter(
-    (d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0,
+  const sparkSource = useMemo(
+    () => rawSource.filter((d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0),
+    [rawSource],
   );
-  // Show only the last 1 minute of readings; fall back to last 5 readings if window is empty
-  const SPARK_WINDOW_MS = 60_000;
-  // eslint-disable-next-line react-hooks/purity
-  const cutoff = Date.now() - SPARK_WINDOW_MS;
-  const recentSource = sparkSource.filter((d) => d.timestamp >= cutoff);
-  const displaySource = recentSource.length > 0 ? recentSource : sparkSource.slice(-5);
+  // Show only the last 1 minute of readings; fall back to last 5 readings if window is empty.
+  // Date.now() lives inside useMemo to satisfy react-hooks/purity.
+  const displaySource = useMemo(() => {
+    const cutoff = Date.now() - 60_000;
+    const recent = sparkSource.filter((d) => d.timestamp >= cutoff);
+    return recent.length > 0 ? recent : sparkSource.slice(-5);
+  }, [sparkSource]);
   const hrSparkData   = displaySource.map((d) => d.pulse_rate);
   const spo2SparkData = displaySource.map((d) => d.spo2);
   const tempSparkData = displaySource.map((d) => d.temperature);

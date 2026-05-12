@@ -85,15 +85,18 @@ export default function PatientDashboardPage() {
 
   // Prefer live history from store; fall back to seeded API data
   const rawSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
-  // Filter out all-zero (disconnected) rows
-  const sparkSource = rawSource.filter(
-    (d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0,
+  // Filter out all-zero (disconnected) rows — memoised to keep reference stable
+  const sparkSource = useMemo(
+    () => rawSource.filter((d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0),
+    [rawSource],
   );
-  // Show only the last 1 minute of readings; fall back to last 5 if window is empty
-  const SPARK_WINDOW_MS = 60_000;
-  const cutoff = Date.now() - SPARK_WINDOW_MS;
-  const recentSource = sparkSource.filter((d) => d.timestamp >= cutoff);
-  const displaySource = recentSource.length > 0 ? recentSource : sparkSource.slice(-5);
+  // Show only the last 1 minute of readings; fall back to last 5 if window is empty.
+  // Date.now() is inside useMemo so it isn't called on every render directly.
+  const displaySource = useMemo(() => {
+    const cutoff = Date.now() - 60_000;
+    const recent = sparkSource.filter((d) => d.timestamp >= cutoff);
+    return recent.length > 0 ? recent : sparkSource.slice(-5);
+  }, [sparkSource]);
   const hrSparkData   = displaySource.map((d) => d.pulse_rate);
   const spo2SparkData = displaySource.map((d) => d.spo2);
   const tempSparkData = displaySource.map((d) => d.temperature);
