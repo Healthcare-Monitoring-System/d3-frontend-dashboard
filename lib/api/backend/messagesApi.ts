@@ -22,3 +22,16 @@ export function sendMessage(
     body: JSON.stringify({ patientId, note, doctorId }),
   });
 }
+
+/** Patient: mark a single message as read. */
+export function markMessageRead(id: string): Promise<void> {
+  return apiFetch<void>(`/messages/${encodeURIComponent(id)}/read`, { method: 'PATCH' });
+}
+
+/** Patient: mark all messages as read. */
+export function markAllMessagesRead(patientId: string): Promise<void> {
+  return apiFetch<void>('/messages/read-all', {
+    method: 'POST',
+    body: JSON.stringify({ patientId }),
+  });
+}

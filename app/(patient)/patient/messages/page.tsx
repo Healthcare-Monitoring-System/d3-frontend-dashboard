@@ -33,6 +33,8 @@ export default function PatientMessagesPage() {
     apiClient.getMyMessages(user.domainId)
       .then((msgs) => {
         setMessages(msgs);
+        // Mark all as read in DB (fire-and-forget) then clear local unread badge
+        apiClient.markAllMessagesRead(user.domainId!).catch(() => {});
         markAllRead();
       })
       .catch(() => {});
