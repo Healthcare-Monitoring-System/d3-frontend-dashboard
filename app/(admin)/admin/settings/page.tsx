@@ -14,8 +14,9 @@ import { useAuthStore } from '@/lib/stores/authStore';
 import { updateProfile } from '@/lib/api/backend/profileApi';
 import { refreshUserIdFromSession } from '@/lib/auth/sessionRefresh';
 import { apiClient } from '@/lib/api/client';
+import type { AlertThresholds } from '@/lib/api/backend/settingsApi';
 
-const DEFAULT_THRESHOLDS = {
+const DEFAULT_THRESHOLDS: AlertThresholds = {
   hrCritical:     VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
   hrWarning:      VITAL_THRESHOLDS.pulse_rate.warning.max,     // 100
   hrLow:          40,   // lower critical (bradycardia)
