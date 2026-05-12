@@ -91,11 +91,12 @@ export default function PatientDashboardPage() {
     [rawSource],
   );
   // Show only the last 1 minute of readings; fall back to last 5 if window is empty.
-  // Date.now() is inside useMemo so it isn't called on every render directly.
-  const displaySource = useMemo(() => {
+  // Computed in useEffect (after render) so Date.now() is never called during render.
+  const [displaySource, setDisplaySource] = useState<VitalUpdate[]>([]);
+  useEffect(() => {
     const cutoff = Date.now() - 60_000;
     const recent = sparkSource.filter((d) => d.timestamp >= cutoff);
-    return recent.length > 0 ? recent : sparkSource.slice(-5);
+    setDisplaySource(recent.length > 0 ? recent : sparkSource.slice(-5));
   }, [sparkSource]);
   const hrSparkData   = displaySource.map((d) => d.pulse_rate);
   const spo2SparkData = displaySource.map((d) => d.spo2);
