@@ -16,6 +16,7 @@ import {
 } from '@/components/notifications/Skeleton';
 import { EmptyState } from '@/components/notifications/EmptyState';
 import { usePatientStore } from '@/lib/stores/patientStore';
+import { useAuthStore } from '@/lib/stores/authStore';
 import {
   computeReportData,
   formatReportPeriod,
@@ -216,7 +217,13 @@ function ReportPreview({
 
 export default function DoctorReportsPage() {
   const { patients, fetchPatients } = usePatientStore();
-  useEffect(() => { fetchPatients(); }, [fetchPatients]);
+  const { user } = useAuthStore();
+  useEffect(() => {
+    const doctorId = user?.domainId;
+    const userId   = !doctorId && user?.id && /^\d+$/.test(user.id) ? user.id : undefined;
+    if (!doctorId && !userId) return;
+    fetchPatients(doctorId, userId);
+  }, [fetchPatients, user?.domainId, user?.id]);
   const toast = useToast();
   const [selectedPatient, setSelectedPatient] = useState('');
   const [dateFrom, setDateFrom] = useState('');
