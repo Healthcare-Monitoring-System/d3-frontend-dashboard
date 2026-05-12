@@ -20,11 +20,62 @@ import { EmptyState } from '@/components/notifications/EmptyState';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useDeviceStore } from '@/lib/stores/deviceStore';
 import { useVitalStore } from '@/lib/stores/vitalStore';
+import { useRiskStore } from '@/lib/stores/riskStore';
+import { riskLevelToSeverity, type RiskInfo } from '@/lib/types/risk';
 import { getInitials } from '@/lib/utils/getInitials';
 import { toVitalData } from '@/lib/utils/vitals';
 import { apiClient } from '@/lib/api/client';
 import type { VitalUpdate } from '@/lib/stores/vitalStore';
 import type { LiveAlert } from '@/lib/stores/alertStore';
+
+/** Inline card showing a single risk prediction (current or future) */
+function RiskCard({ label, subtitle, risk }: { label: string; subtitle: string; risk: RiskInfo | null | undefined }) {
+  const severity = riskLevelToSeverity(risk?.riskLevel);
+  const colorMap: Record<string, string> = {
+    normal:   'text-emerald-400 bg-emerald-500/10 ring-1 ring-emerald-500/20',
+    warning:  'text-amber-400  bg-amber-500/10  ring-1 ring-amber-500/20',
+    critical: 'text-red-400    bg-red-500/10    ring-1 ring-red-500/20',
+  };
+  const dotMap: Record<string, string> = {
+    normal: 'bg-emerald-400', warning: 'bg-amber-400', critical: 'bg-red-400',
+  };
+  const labelMap: Record<string, string> = {
+    normal: 'Normal', warning: 'Warning', critical: 'Critical',
+  };
+  return (
+    <Card padding="md">
+      <div className="flex flex-col gap-3">
+        <div>
+          <p className="text-sm font-semibold text-text-primary">{label}</p>
+          <p className="text-xs text-text-muted">{subtitle}</p>
+        </div>
+        {risk ? (
+          <div className="flex items-center gap-4">
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-bold ${colorMap[severity]}`}>
+              <span className={`h-2 w-2 rounded-full ${dotMap[severity]}`} />
+              {labelMap[severity]}
+            </span>
+            {risk.riskScore != null && (
+              <div>
+                <p className="text-2xl font-bold text-text-primary leading-none">
+                  {(risk.riskScore * 100).toFixed(1)}%
+                </p>
+                <p className="text-xs text-text-muted mt-0.5">Risk score</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-text-muted py-1">No prediction data yet</p>
+        )}
+        {risk?.ts && (
+          <p className="text-[11px] text-text-muted/70">
+            Updated {new Date(risk.ts).toLocaleTimeString()}
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+}
 
 export default function PatientOverviewPage({
   params,
@@ -84,6 +135,14 @@ export default function PatientOverviewPage({
   const [patientAlerts, setPatientAlerts] = useState<LiveAlert[]>([]);
   useEffect(() => {
     apiClient.getAlerts(id).then(setPatientAlerts).catch(() => {});
+  }, [id]);
+
+  // Risk predictions — fetched once on mount; kept live via `risk-update` socket events
+  const patientRisk = useRiskStore((s) => s.risks[id]);
+  useEffect(() => {
+    apiClient.getPredictions([id])
+      .then((data) => useRiskStore.getState().setRisks(data))
+      .catch(() => {});
   }, [id]);
 
   // Poll patient alerts every 30 s
@@ -294,6 +353,26 @@ export default function PatientOverviewPage({
               ))}
             </div>
           </Card>
+
+          {/* ── ML Risk Predictions ───────────────────────────────────────────── */}
+          <div>
+            <div className="mb-3">
+              <h2 className="text-lg font-heading font-semibold text-text-primary">Risk Predictions</h2>
+              <p className="text-sm text-text-muted">ML model output — current state (MLP) and short-term forecast (LSTM). Updates in real time.</p>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <RiskCard
+                label="Current Risk"
+                subtitle="Based on present vitals (mlp_risk model)"
+                risk={patientRisk?.currentRisk}
+              />
+              <RiskCard
+                label="Future Risk"
+                subtitle="Short-term trajectory forecast (lstm_risk model)"
+                risk={patientRisk?.futureRisk}
+              />
+            </div>
+          </div>
 
           <div className="grid lg:grid-cols-2 gap-5 items-start">
             <div>
