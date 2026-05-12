@@ -72,10 +72,6 @@ export default function PatientOverviewPage({
   const tempSparkData = displaySource.map((d) => d.temperature);
 
   const vitals: VitalData | null = (() => {
-    // Only show vitals if at least one assigned device is currently connected
-    const hasConnectedDevice = devices.some((d) => d.status === 'connected');
-    if (!hasConnectedDevice) return null;
-
     const isValidReading = (d: VitalUpdate) => d.pulse_rate > 0 || d.spo2 > 0;
     const validLive = liveVital && isValidReading(liveVital) ? liveVital : null;
     const validSeed = sparkSource.filter(isValidReading).slice(-1)[0] ?? null;

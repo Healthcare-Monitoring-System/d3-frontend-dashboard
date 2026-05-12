@@ -84,11 +84,19 @@ export default function PatientDashboardPage() {
   const vitalHistory  = useVitalStore((s) => s.history[patient?.id ?? '']) ?? EMPTY_VITALS;
 
   // Prefer live history from store; fall back to seeded API data
-  const SPARK_MAX = 50;
-  const sparkSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
-  const hrSparkData   = sparkSource.slice(-SPARK_MAX).map((d) => d.pulse_rate);
-  const spo2SparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.spo2);
-  const tempSparkData = sparkSource.slice(-SPARK_MAX).map((d) => d.temperature);
+  const rawSource = vitalHistory.length > 0 ? vitalHistory : seedVitals;
+  // Filter out all-zero (disconnected) rows
+  const sparkSource = rawSource.filter(
+    (d) => d.pulse_rate > 0 || d.spo2 > 0 || d.temperature > 0,
+  );
+  // Show only the last 1 minute of readings; fall back to last 5 if window is empty
+  const SPARK_WINDOW_MS = 60_000;
+  const cutoff = Date.now() - SPARK_WINDOW_MS;
+  const recentSource = sparkSource.filter((d) => d.timestamp >= cutoff);
+  const displaySource = recentSource.length > 0 ? recentSource : sparkSource.slice(-5);
+  const hrSparkData   = displaySource.map((d) => d.pulse_rate);
+  const spo2SparkData = displaySource.map((d) => d.spo2);
+  const tempSparkData = displaySource.map((d) => d.temperature);
 
   // Current vitals for VitalsGrid
   const vitals: VitalData | null = useMemo((): VitalData | null => {
@@ -180,8 +188,8 @@ export default function PatientDashboardPage() {
 
           <Card aria-labelledby="patient-trends-title">
               <div className="mb-4 sm:mb-5 space-y-1">
-                <h2 id="patient-trends-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">24-Hour Trends</h2>
-                <p className="text-sm leading-6 text-text-secondary">See the range of each vital sign across the last day of readings.</p>
+                <h2 id="patient-trends-title" className="text-lg sm:text-xl font-heading font-semibold text-text-primary">Live Trends</h2>
+                <p className="text-sm leading-6 text-text-secondary">Live vital sign readings from the last 1 minute.</p>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                 {[
