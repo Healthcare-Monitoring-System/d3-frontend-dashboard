@@ -15,7 +15,11 @@ export function CriticalAlertBanner() {
   const alertVolume = useSettingsStore((s) => s.alertVolume);
   const { user } = useAuthStore();
   const isDoctor = user?.role === 'doctor';
+  const isPatient = user?.role === 'patient';
   const isAdmin = user?.role === 'admin' || user?.role === 'h_admin';
+
+  const PATIENT_SEEN_KEY = 'patient_seen_alert_ids';
+  const localStorageLoaded = useRef(false);
 
   const [current, setCurrent] = useState<LiveAlert | null>(null);
   const [visible, setVisible] = useState(false);
@@ -26,12 +30,30 @@ export function CriticalAlertBanner() {
     // Admins don't receive popup alerts
     if (isAdmin) return;
 
+    // For patients: load persisted seen IDs from localStorage once per mount so the
+    // popup is truly one-time (survives page refreshes).
+    if (isPatient && !localStorageLoaded.current) {
+      localStorageLoaded.current = true;
+      try {
+        const stored = JSON.parse(localStorage.getItem(PATIENT_SEEN_KEY) ?? '[]') as string[];
+        stored.forEach((id) => seenIds.current.add(id));
+      } catch { /* ignore */ }
+    }
+
     const newCritical = alerts.find(
       (a) => a.severity === 'critical' && !a.acknowledged && !seenIds.current.has(a.id)
     );
     if (!newCritical) return;
 
     seenIds.current.add(newCritical.id);
+
+    // Persist seen IDs for patients so they never see the same alert popup again
+    if (isPatient) {
+      try {
+        localStorage.setItem(PATIENT_SEEN_KEY, JSON.stringify([...seenIds.current]));
+      } catch { /* ignore */ }
+    }
+
     setCurrent(newCritical);
     setVisible(true);
 
@@ -41,7 +63,7 @@ export function CriticalAlertBanner() {
 
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
     dismissTimer.current = setTimeout(() => setVisible(false), 8000);
-  }, [alerts, soundEnabled, alertVolume, isAdmin]);
+  }, [alerts, soundEnabled, alertVolume, isAdmin, isPatient, PATIENT_SEEN_KEY]);
 
   useEffect(() => {
     return () => {
@@ -68,7 +90,7 @@ export function CriticalAlertBanner() {
       aria-live="assertive"
       aria-atomic="true"
       className={cn(
-        'fixed top-0 inset-x-0 z-[200] flex justify-center px-4 pt-3 pointer-events-none',
+        'fixed top-0 inset-x-0 z-200 flex justify-center px-4 pt-3 pointer-events-none',
         'transition-[transform,opacity] duration-300 ease-out',
         visible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
       )}
@@ -94,6 +116,7 @@ export function CriticalAlertBanner() {
 
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-2 mt-0.5">
+          {/* Only doctors can acknowledge; patients just dismiss */}
           {isDoctor && (
             <button
               onClick={handleAcknowledge}

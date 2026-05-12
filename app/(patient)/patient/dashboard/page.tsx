@@ -20,6 +20,7 @@ import { toVitalData } from '@/lib/utils/vitals';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useDeviceStore } from '@/lib/stores/deviceStore';
 import { useVitalStore } from '@/lib/stores/vitalStore';
+import { useAlertStore } from '@/lib/stores/alertStore';
 import { apiClient } from '@/lib/api/client';
 import type { VitalUpdate } from '@/lib/stores/vitalStore';
 import type { LiveAlert } from '@/lib/stores/alertStore';
@@ -71,7 +72,11 @@ export default function PatientDashboardPage() {
   useEffect(() => {
     if (!patient?.id) return;
     apiClient.getVitals(patient.id, 50).then(setSeedVitals).catch(() => {});
-    apiClient.getAlerts(patient.id, undefined, undefined, 'all').then(setPatientAlerts).catch(() => {});
+    apiClient.getAlerts(patient.id, undefined, undefined, 'all').then((data) => {
+      setPatientAlerts(data);
+      // Feed unacknowledged alerts into the shared store so CriticalAlertBanner can show popups
+      useAlertStore.getState().setAlerts(data.filter((a) => !a.acknowledged));
+    }).catch(() => {});
   }, [patient?.id]);
 
   // Live vitals from Supabase Realtime / Socket.IO (populated by SocketProvider)
