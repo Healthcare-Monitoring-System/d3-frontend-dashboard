@@ -16,9 +16,15 @@ import { playTestSound } from '@/lib/utils/sound';
 /** Returns true if this user should see an alert for the given patientId. */
 function isAlertRelevant(patientId: string | null | undefined): boolean {
   const { user } = useAuthStore.getState();
-  if (!user || user.role !== 'doctor') return true; // admins/patients see everything
+  if (!user) return false;
+  // Admins see all alerts (no popup though — CriticalAlertBanner guards that)
+  if (user.role === 'admin' || user.role === 'h_admin') return true;
+  // Patient only sees alerts that belong to themselves
+  if (user.role === 'patient') {
+    return !!patientId && patientId === user.domainId;
+  }
+  // Doctor only sees alerts for patients on their care team (in their store)
   if (!patientId) return false;
-  // Doctor only sees alerts for patients currently in their store (already filtered by care_team)
   const patients = usePatientStore.getState().patients;
   return patients.some((p) => p.id === patientId);
 }
@@ -75,6 +81,12 @@ export function setupSocketHandlers(): () => void {
     playTestSound(75);
   };
 
+  // Emitted by backend when PATCH /alerts/:id/acknowledge is called
+  // so all subscribers (patient + assigned doctor) update in real-time
+  const onAlertAcknowledged = (data: { id: string }) => {
+    useAlertStore.getState().acknowledge(data.id);
+  };
+
   const onNewMessage = (data: Message) => {
     const { user } = useAuthStore.getState();
     // Only patients should react to incoming messages
@@ -92,6 +104,7 @@ export function setupSocketHandlers(): () => void {
   socket.on('vital-update', onVitalUpdate);
   socket.on('alert', onAlert);
   socket.on('critical-alert', onCriticalAlert);
+  socket.on('alert-acknowledged', onAlertAcknowledged);
   socket.on('new-message', onNewMessage);
 
   return () => {
@@ -101,6 +114,7 @@ export function setupSocketHandlers(): () => void {
     socket.off('vital-update', onVitalUpdate);
     socket.off('alert', onAlert);
     socket.off('critical-alert', onCriticalAlert);
+    socket.off('alert-acknowledged', onAlertAcknowledged);
     socket.off('new-message', onNewMessage);
   };
 }

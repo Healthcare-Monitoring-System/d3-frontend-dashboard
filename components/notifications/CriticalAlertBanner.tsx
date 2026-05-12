@@ -71,7 +71,16 @@ export function CriticalAlertBanner() {
     };
   }, []);
 
-  const handleDismiss = () => setVisible(false);
+  const handleDismiss = () => {
+    if (dismissTimer.current) clearTimeout(dismissTimer.current);
+    // Both patients and doctors: acknowledge in DB on dismiss so the popup
+    // never re-appears (acknowledged=true means it won't be in the next API load)
+    if (current) {
+      apiClient.acknowledgeAlert(current.id).catch(() => {});
+      acknowledge(current.id);
+    }
+    setVisible(false);
+  };
 
   const handleAcknowledge = async () => {
     if (!current) return;
