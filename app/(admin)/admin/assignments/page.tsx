@@ -38,9 +38,9 @@ export default function AdminAssignmentsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null); // "patientId:doctorId"
 
-  // Derived: patients that have no care team at all
+  // Derived: patients that have no doctor assigned yet
   const unassigned = useMemo(
-    () => patients.filter((p) => !p.assignedDoctors || p.assignedDoctors.length === 0),
+    () => patients.filter((p) => !p.isAssigned),
     [patients],
   );
 
@@ -54,12 +54,14 @@ export default function AdminAssignmentsPage() {
     [doctors, nameSearch, orgFilter],
   );
 
-  // Patients assignable to a given doctor: same org, not already in that doctor's care team
-  const assignablePatientsFor = (doctorId: string, doctorOrgId: string | null) =>
+  // Patients assignable to a given doctor:
+  //   - must be in the SAME org as the doctor
+  //   - must not already be assigned to ANY doctor (1-doctor rule)
+  const assignablePatientsFor = (_doctorId: string, doctorOrgId: string | null) =>
     patients.filter((p) => {
-      const alreadyAssigned = p.assignedDoctors?.some((d) => d.id === doctorId);
-      const sameOrg = !doctorOrgId || p.organizationId === doctorOrgId;
-      return !alreadyAssigned && sameOrg;
+      const hasAnyDoctor = p.isAssigned ?? (p.assignedDoctors != null && p.assignedDoctors.length > 0);
+      const sameOrg      = !doctorOrgId || p.organizationId === doctorOrgId;
+      return !hasAnyDoctor && sameOrg;
     });
 
   const handleAssign = async () => {

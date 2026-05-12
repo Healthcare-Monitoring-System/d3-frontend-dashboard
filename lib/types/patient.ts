@@ -25,6 +25,8 @@ export interface Patient {
   assignedDoctor?: string;
   assignedDoctorName?: string;
   assignedDoctors?: Array<{ id: string; name: string; relationship: string }>;
+  /** True when the patient is currently assigned to exactly one doctor */
+  isAssigned?: boolean;
   devices: string[];
   activeDeviceId?: string | null;
   lastUpdated?: string;
