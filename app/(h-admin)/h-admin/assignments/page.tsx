@@ -36,7 +36,7 @@ export default function HAdminAssignmentsPage() {
   );
 
   const unassigned = useMemo(
-    () => orgPatients.filter((p) => !p.assignedDoctors || p.assignedDoctors.length === 0),
+    () => orgPatients.filter((p) => !p.isAssigned),
     [orgPatients],
   );
 
@@ -48,8 +48,9 @@ export default function HAdminAssignmentsPage() {
     [doctors, orgId, nameSearch],
   );
 
-  const assignablePatientsFor = (doctorId: string) =>
-    orgPatients.filter((p) => !p.assignedDoctors?.some((d) => d.id === doctorId));
+  // Only show unassigned (no doctor yet) patients in the same org — 1-doctor rule
+  const assignablePatientsFor = (_doctorId: string) =>
+    orgPatients.filter((p) => !(p.isAssigned ?? (p.assignedDoctors != null && p.assignedDoctors.length > 0)));
 
   const handleAssign = async () => {
     if (!assignModal || !selectedPatient) return;
