@@ -9,6 +9,7 @@ import { useVitalStore, type VitalUpdate } from '@/lib/stores/vitalStore';
 import { useAlertStore, type AlertPayload } from '@/lib/stores/alertStore';
 import { useSocketStore } from '@/lib/stores/socketStore';
 import { usePatientStore } from '@/lib/stores/patientStore';
+import { useDeviceStore } from '@/lib/stores/deviceStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useMessageStore, type Message } from '@/lib/stores/messageStore';
 import { useRiskStore } from '@/lib/stores/riskStore';
@@ -58,6 +59,33 @@ export function setupSocketHandlers(): () => void {
 
   const onVitalUpdate = (data: VitalUpdate) => {
     useVitalStore.getState().updateVital(data);
+
+    // Keep device store in sync: mark device online if it appears offline,
+    // or refresh the store if the device isn't known yet (newly assigned).
+    if (data.deviceId) {
+      const { devices, markDeviceConnected, refreshIfUnknown } = useDeviceStore.getState();
+      const device = devices.find((d) => d.id === data.deviceId);
+      if (!device) {
+        refreshIfUnknown(data.deviceId);
+      } else if (device.status !== 'connected') {
+        markDeviceConnected(data.deviceId);
+      }
+    }
+
+    // Keep patient status in sync: if overallStatus changed, update patientStore
+    if (data.patientId && data.overallStatus) {
+      const { patients } = usePatientStore.getState();
+      const patient = patients.find((p) => p.id === data.patientId);
+      if (patient && patient.status !== data.overallStatus) {
+        usePatientStore.setState((state) => ({
+          patients: state.patients.map((p) =>
+            p.id === data.patientId
+              ? { ...p, status: data.overallStatus as 'normal' | 'warning' | 'critical' }
+              : p,
+          ),
+        }));
+      }
+    }
   };
 
   const onAlert = (data: AlertPayload) => {

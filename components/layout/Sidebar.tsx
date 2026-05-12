@@ -130,7 +130,6 @@ export const roleNavigation: Record<'doctor' | 'patient' | 'admin' | 'h_admin', 
     { label: 'User Enable',    href: '/admin/user-enable',    icon: icons.users         },
     { label: 'Organizations',  href: '/admin/organizations',  icon: icons.organizations },
     { label: 'Settings',       href: '/admin/settings',       icon: icons.settings      },
-    { label: 'Audit Logs',     href: '/admin/audit-logs',     icon: icons.auditLogs     },
   ],
   h_admin: [
     { label: 'Dashboard',   href: '/h-admin/dashboard',   icon: icons.dashboard   },

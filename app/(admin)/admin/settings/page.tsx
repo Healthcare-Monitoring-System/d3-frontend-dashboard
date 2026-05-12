@@ -13,6 +13,7 @@ import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { updateProfile } from '@/lib/api/backend/profileApi';
 import { refreshUserIdFromSession } from '@/lib/auth/sessionRefresh';
+import { apiClient } from '@/lib/api/client';
 
 const DEFAULT_THRESHOLDS = {
   hrCritical:   VITAL_THRESHOLDS.pulse_rate.critical.max,    // 120
@@ -46,6 +47,20 @@ export default function AdminSettingsPage() {
   const [retention, setRetention] = useState(90);
   const [isSaving, setIsSaving] = useState(false);
 
+  // Load persisted thresholds from the backend on mount
+  useEffect(() => {
+    apiClient.getAlertThresholds().then((data) => {
+      setThresholds({
+        hrCritical:   data.hrCritical,
+        hrWarning:    data.hrWarning,
+        spo2Critical: data.spo2Critical,
+        spo2Warning:  data.spo2Warning,
+        tempCritical: data.tempCritical,
+        tempWarning:  data.tempWarning,
+      });
+    }).catch(() => { /* keep defaults */ });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -69,13 +84,18 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    setTimeout(() => {
+    try {
+      await apiClient.saveAlertThresholds(thresholds);
+      toast.success('Thresholds saved', 'Alert thresholds have been updated and will take effect immediately.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      toast.error('Save failed', msg);
+    } finally {
       setIsSaving(false);
-      toast.success('Thresholds saved', 'System settings were updated successfully.');
-    }, 400);
+    }
   };
 
   const setField = (key: keyof typeof DEFAULT_THRESHOLDS) => (e: React.ChangeEvent<HTMLInputElement>) =>
