@@ -49,7 +49,7 @@ export default function HAdminAssignmentsPage() {
   );
 
   // Only show unassigned (no doctor yet) patients in the same org — 1-doctor rule
-  const assignablePatientsFor = (_doctorId: string) =>
+  const assignablePatientsFor = (_: string) =>
     orgPatients.filter((p) => !(p.isAssigned ?? (p.assignedDoctors != null && p.assignedDoctors.length > 0)));
 
   const handleAssign = async () => {

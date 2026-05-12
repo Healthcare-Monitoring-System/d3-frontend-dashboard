@@ -67,7 +67,7 @@ export default function AdminSettingsPage() {
         tempLowWarning: data.tempLowWarning ?? DEFAULT_THRESHOLDS.tempLowWarning,
       });
     }).catch(() => { /* keep defaults */ });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
