@@ -40,7 +40,7 @@ export function MessageNotificationBanner() {
     setVisible(true);
 
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
-    // Auto-dismiss after 8 s — also mark as read so it never pops up again
+    // Auto-dismiss after 8 s ï¿½ also mark as read so it never pops up again
     dismissTimer.current = setTimeout(() => {
       setVisible(false);
       markMessageRead(newest.id);
