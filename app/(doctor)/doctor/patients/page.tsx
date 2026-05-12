@@ -13,10 +13,30 @@ import { EmptyState } from '@/components/notifications/EmptyState';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useAlertStore } from '@/lib/stores/alertStore';
+import { useRiskStore } from '@/lib/stores/riskStore';
 import { useDebounce } from '@/hooks/useDebounce';
 import { apiClient } from '@/lib/api/client';
+import { riskLevelToSeverity, type RiskInfo } from '@/lib/types/risk';
 
 type StatusFilter = 'all' | 'critical' | 'warning' | 'normal';
+
+/** Inline badge to show a risk level in the table */
+function RiskBadge({ risk }: { risk: RiskInfo | null | undefined }) {
+  if (!risk) return <span className="text-xs text-text-muted">—</span>;
+  const severity = riskLevelToSeverity(risk.riskLevel);
+  const colors = {
+    normal:   'bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30',
+    warning:  'bg-amber-500/15  text-amber-400  ring-1 ring-amber-500/30',
+    critical: 'bg-red-500/15    text-red-400    ring-1 ring-red-500/30',
+  } as const;
+  const labels = { normal: 'Normal', warning: 'Warning', critical: 'Critical' } as const;
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-full ${colors[severity]}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${{ normal: 'bg-emerald-400', warning: 'bg-amber-400', critical: 'bg-red-400' }[severity]}`} />
+      {labels[severity]}
+    </span>
+  );
+}
 
 export default function DoctorPatientsPage() {
   const router = useRouter();
@@ -24,6 +44,7 @@ export default function DoctorPatientsPage() {
   const { user } = useAuthStore();
   const alerts = useAlertStore((s) => s.alerts);
   const setAlerts = useAlertStore((s) => s.setAlerts);
+  const risks = useRiskStore((s) => s.risks);
 
   // Skip fetch until domainId is hydrated — prevents fetching all patients before session resolves
   // Fall back to userId (users.id) if domainId is not set — backend resolves doctor_id internally.
@@ -35,6 +56,15 @@ export default function DoctorPatientsPage() {
     // Load historical alerts scoped to this doctor's care team for alert badge counts
     apiClient.getAlerts(undefined, doctorId, userId).then(setAlerts).catch(() => {});
   }, [fetchPatients, user?.domainId, user?.id, setAlerts]);
+
+  // Fetch risk predictions once patients are loaded and whenever the list changes
+  useEffect(() => {
+    if (patients.length === 0) return;
+    const ids = patients.map((p) => p.id);
+    apiClient.getPredictions(ids)
+      .then((data) => useRiskStore.getState().setRisks(data))
+      .catch(() => {});
+  }, [patients]);
 
   /** Unacknowledged alert count per patient id */
   const alertsByPatient = useMemo(() => {
@@ -110,7 +140,20 @@ export default function DoctorPatientsPage() {
         ),
       },
       {
+        key: 'currentRisk',
+        header: 'Current Risk',
+        className: 'hidden lg:table-cell',
+        render: (patient) => <RiskBadge risk={risks[patient.id]?.currentRisk} />,
+      },
+      {
+        key: 'futureRisk',
+        header: 'Future Risk',
+        className: 'hidden lg:table-cell',
+        render: (patient) => <RiskBadge risk={risks[patient.id]?.futureRisk} />,
+      },
+      {
         key: 'lastUpdated',
+
         header: 'Last Updated',
         sortable: true,
         render: (patient) => (
@@ -124,7 +167,7 @@ export default function DoctorPatientsPage() {
         render: () => <span className="text-xs font-medium text-sky-dark">View →</span>,
       },
     ],
-    [alertsByPatient]
+    [alertsByPatient, risks]
   );
 
   return (

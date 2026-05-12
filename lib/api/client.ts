@@ -37,6 +37,8 @@ import {
   markAllMessagesRead,
 } from '@/lib/api/backend/messagesApi';
 import type { Message } from '@/lib/stores/messageStore';
+import { getPredictions } from '@/lib/api/backend/predictionsApi';
+import type { PatientRisk } from '@/lib/types/risk';
 
 export const apiClient = {
   // Patients
@@ -75,4 +77,7 @@ export const apiClient = {
   sendMessage: (patientId: string, note: string, doctorId: string): Promise<Message> => sendMessage(patientId, note, doctorId),
   markMessageRead: (id: string): Promise<void> => markMessageRead(id),
   markAllMessagesRead: (patientId: string): Promise<void> => markAllMessagesRead(patientId),
+
+  // Predictions (ML risk levels)
+  getPredictions: (patientIds: string[]): Promise<PatientRisk[]> => getPredictions(patientIds),
 };

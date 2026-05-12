@@ -11,6 +11,8 @@ import { useSocketStore } from '@/lib/stores/socketStore';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useMessageStore, type Message } from '@/lib/stores/messageStore';
+import { useRiskStore } from '@/lib/stores/riskStore';
+import type { PatientRisk } from '@/lib/types/risk';
 import { playTestSound } from '@/lib/utils/sound';
 
 /** Returns true if this user should see an alert for the given patientId. */
@@ -98,6 +100,11 @@ export function setupSocketHandlers(): () => void {
     }
   };
 
+  // Emitted every poll cycle with the latest ML risk predictions per patient
+  const onRiskUpdate = (data: PatientRisk) => {
+    useRiskStore.getState().setRisk(data);
+  };
+
   socket.on('connect', onConnect);
   socket.on('disconnect', onDisconnect);
   socket.on('connect_error', onConnectError);
@@ -106,6 +113,7 @@ export function setupSocketHandlers(): () => void {
   socket.on('critical-alert', onCriticalAlert);
   socket.on('alert-acknowledged', onAlertAcknowledged);
   socket.on('new-message', onNewMessage);
+  socket.on('risk-update', onRiskUpdate);
 
   return () => {
     socket.off('connect', onConnect);
@@ -116,5 +124,6 @@ export function setupSocketHandlers(): () => void {
     socket.off('critical-alert', onCriticalAlert);
     socket.off('alert-acknowledged', onAlertAcknowledged);
     socket.off('new-message', onNewMessage);
+    socket.off('risk-update', onRiskUpdate);
   };
 }
