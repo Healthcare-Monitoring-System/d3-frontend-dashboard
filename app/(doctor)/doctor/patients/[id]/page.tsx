@@ -5,6 +5,7 @@ const EMPTY_VITALS: never[] = [];
 
 import { use, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { RoleLayout } from '@/components/layout/RoleLayout';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -31,6 +32,7 @@ export default function PatientOverviewPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const router = useRouter();
 
   const { getById: getPatient, fetchPatients } = usePatientStore();
   const { devices: allDevices, fetchDevices } = useDeviceStore();
@@ -223,6 +225,17 @@ export default function PatientOverviewPage({
                     Live Monitoring
                   </Button>
                 </Link>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push(`/doctor/messages?patientId=${id}`)}
+                >
+                  <svg className="w-4 h-4 mr-1.5 -ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+                      d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                  </svg>
+                  Message
+                </Button>
                 <Link href="/doctor/reports">
                   <Button variant="outline" size="sm">
                     Generate Report

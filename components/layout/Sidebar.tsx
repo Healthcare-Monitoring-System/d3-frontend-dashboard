@@ -17,6 +17,7 @@ import { SidebarHexCanvas } from '@/components/layout/SidebarHexCanvas';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { getInitials } from '@/lib/utils/getInitials';
 import { useAlertStore } from '@/lib/stores/alertStore';
+import { useMessageStore } from '@/lib/stores/messageStore';
 
 
 export interface NavItem {
@@ -99,18 +100,26 @@ const icons = {
         d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
     </svg>
   ),
+  messages: (
+    <svg className={IC} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
+        d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+    </svg>
+  ),
 };
 
 export const roleNavigation: Record<'doctor' | 'patient' | 'admin' | 'h_admin', NavItem[]> = {
   doctor: [
     { label: 'Dashboard', href: '/doctor/dashboard', icon: icons.dashboard },
     { label: 'Patients',  href: '/doctor/patients',  icon: icons.patients  },
+    { label: 'Messages',  href: '/doctor/messages',  icon: icons.messages  },
     { label: 'Reports',   href: '/doctor/reports',   icon: icons.reports   },
     { label: 'Settings',  href: '/doctor/settings',  icon: icons.settings  },
   ],
   patient: [
     { label: 'Dashboard', href: '/patient/dashboard', icon: icons.dashboard },
     { label: 'My Health', href: '/patient/my-health',  icon: icons.health   },
+    { label: 'Messages',  href: '/patient/messages',  icon: icons.messages  },
     { label: 'Settings',  href: '/patient/settings',  icon: icons.settings  },
   ],
   admin: [
@@ -140,6 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   const { user } = useAuthStore();
   const displayAvatar = user?.avatar;
   const unacknowledgedCount = useAlertStore((s) => s.unacknowledgedCount);
+  const unreadMessageCount  = useMessageStore((s) => s.unreadCount);
   const [collapsed, setCollapsed] = React.useState(false);
 
   // Read persisted state client-side only (after hydration) to avoid SSR mismatch
@@ -314,6 +324,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             const liveBadge =
               role === 'doctor' && item.href === '/doctor/dashboard' && unacknowledgedCount > 0
                 ? unacknowledgedCount
+                : role === 'patient' && item.href === '/patient/messages' && unreadMessageCount > 0
+                ? unreadMessageCount
                 : (item.badge ?? null);
 
             return (

@@ -10,6 +10,7 @@ import { useAlertStore, type AlertPayload } from '@/lib/stores/alertStore';
 import { useSocketStore } from '@/lib/stores/socketStore';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { useMessageStore, type Message } from '@/lib/stores/messageStore';
 import { playTestSound } from '@/lib/utils/sound';
 
 /** Returns true if this user should see an alert for the given patientId. */
@@ -74,12 +75,21 @@ export function setupSocketHandlers(): () => void {
     playTestSound(75);
   };
 
+  const onNewMessage = (data: Message) => {
+    const { user } = useAuthStore.getState();
+    // Only patients should react to incoming messages
+    if (user?.role !== 'patient') return;
+    useMessageStore.getState().addMessage(data);
+    useMessageStore.getState().incrementUnread();
+  };
+
   socket.on('connect', onConnect);
   socket.on('disconnect', onDisconnect);
   socket.on('connect_error', onConnectError);
   socket.on('vital-update', onVitalUpdate);
   socket.on('alert', onAlert);
   socket.on('critical-alert', onCriticalAlert);
+  socket.on('new-message', onNewMessage);
 
   return () => {
     socket.off('connect', onConnect);
@@ -88,5 +98,6 @@ export function setupSocketHandlers(): () => void {
     socket.off('vital-update', onVitalUpdate);
     socket.off('alert', onAlert);
     socket.off('critical-alert', onCriticalAlert);
+    socket.off('new-message', onNewMessage);
   };
 }
