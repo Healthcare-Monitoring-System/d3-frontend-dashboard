@@ -105,7 +105,14 @@ export default function DoctorPatientsPage() {
         sortable: true,
         render: (patient) => (
           <div className="space-y-1">
-            <div className="font-semibold text-text-primary">{patient.name}</div>
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-text-primary">{patient.name}</span>
+              {alertsByPatient[patient.id] ? (
+                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-critical text-on-critical leading-none">
+                  {alertsByPatient[patient.id] > 9 ? '9+' : alertsByPatient[patient.id]}
+                </span>
+              ) : null}
+            </div>
             <div className="text-xs text-text-muted sm:hidden">{patient.id}</div>
           </div>
         ),
@@ -125,30 +132,15 @@ export default function DoctorPatientsPage() {
         render: (patient) => <span className="text-text-secondary">{patient.condition}</span>,
       },
       {
-        key: 'status',
-        header: 'Status',
-        sortable: true,
-        render: (patient) => (
-          <div className="flex items-center gap-2">
-            <StatusBadge status={patient.status} />
-            {alertsByPatient[patient.id] ? (
-              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-critical text-on-critical leading-none">
-                {alertsByPatient[patient.id] > 9 ? '9+' : alertsByPatient[patient.id]}
-              </span>
-            ) : null}
-          </div>
-        ),
-      },
-      {
         key: 'currentRisk',
         header: 'Current Risk',
-        className: 'hidden lg:table-cell',
+        className: 'hidden md:table-cell',
         render: (patient) => <RiskBadge risk={risks[patient.id]?.currentRisk} />,
       },
       {
         key: 'futureRisk',
         header: 'Future Risk',
-        className: 'hidden lg:table-cell',
+        className: 'hidden md:table-cell',
         render: (patient) => <RiskBadge risk={risks[patient.id]?.futureRisk} />,
       },
       {
