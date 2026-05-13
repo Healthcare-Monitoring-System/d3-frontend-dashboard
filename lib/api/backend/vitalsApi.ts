@@ -26,8 +26,15 @@ export async function getVitalHistory(
 export async function getVitalsForPatient(
   patientId: string,
   limit?: number,
+  start?: string,
+  stop?: string,
 ): Promise<VitalUpdate[]> {
+  const params = new URLSearchParams();
+  if (limit !== undefined) params.set('limit', limit.toString());
+  if (start) params.set('start', start);
+  if (stop) params.set('stop', stop);
+  const qs = params.toString();
   return apiFetch<VitalUpdate[]>(
-    `/vitals/patient/${patientId}/history${limit ? `?limit=${limit}` : ''}`,
+    `/vitals/patient/${patientId}/history${qs ? `?${qs}` : ''}`,
   );
 }
