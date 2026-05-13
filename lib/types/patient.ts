@@ -1,5 +1,6 @@
 export interface Patient {
   id: string;
+  userId?: string | null;
   name: string;
   // New schema fields (from users join)
   firstName?: string;

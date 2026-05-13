@@ -13,17 +13,10 @@ import { useToast } from '@/components/notifications/ToastProvider';
 import { usePatientStore } from '@/lib/stores/patientStore';
 import { useDoctorStore } from '@/lib/stores/doctorStore';
 import { useDebounce } from '@/hooks/useDebounce';
-import { createUser, deleteUser, updateProfile } from '@/lib/api/backend/profileApi';
+import { deleteUser } from '@/lib/api/backend/profileApi';
 import { useAuthStore } from '@/lib/stores/authStore';
 
 type Tab = 'doctors' | 'patients';
-
-interface EditTarget {
-  id: string;
-  name: string;
-  email: string;
-  extra: string;
-}
 
 export default function HAdminUsersPage() {
   const toast = useToast();
@@ -36,16 +29,8 @@ export default function HAdminUsersPage() {
   const [tab, setTab]           = useState<Tab>('doctors');
   const [search, setSearch]     = useState('');
   const debouncedSearch         = useDebounce(search);
-  const [showCreate, setShowCreate] = useState(false);
-  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-
-  const [newName,     setNewName]     = useState('');
-  const [newEmail,    setNewEmail]    = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [newRole,     setNewRole]     = useState<'doctor' | 'patient'>('doctor');
-  const [newExtra,    setNewExtra]    = useState('');
 
   const orgId = authUser?.organizationId;
 
@@ -54,10 +39,10 @@ export default function HAdminUsersPage() {
       tab === 'doctors'
         ? doctors
             .filter((d) => !orgId || d.organizationId === orgId)
-            .map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization ?? '', organizationName: d.organizationName ?? '—', created: d.created ?? '—' }))
+            .map((d) => ({ id: d.id, userId: d.userId ?? d.id, name: d.name, email: d.email, extra: d.specialization ?? '', organizationName: d.organizationName ?? '—', created: d.created ?? '—' }))
         : patients
             .filter((p) => !orgId || p.organizationId === orgId)
-            .map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition, organizationName: p.organizationName ?? '—', created: (p.lastUpdated ?? '').split('T')[0] })),
+            .map((p) => ({ id: p.id, userId: p.userId ?? p.id, name: p.name, email: p.email, extra: p.condition, organizationName: p.organizationName ?? '—', created: (p.lastUpdated ?? '').split('T')[0] })),
     [tab, patients, doctors, orgId],
   );
 
@@ -112,13 +97,7 @@ export default function HAdminUsersPage() {
         render: (u) => (
           <div className="flex items-center justify-end gap-2">
             <button
-              onClick={() => setEditTarget({ id: u.id, name: u.name, email: u.email, extra: u.extra })}
-              className="text-xs font-medium text-sky-dark transition-colors hover:text-navy"
-            >
-              Edit
-            </button>
-            <button
-              onClick={() => setDeleteConfirm(u.id)}
+              onClick={() => setDeleteConfirm(u.userId)}
               className="text-xs font-medium text-critical transition-colors hover:text-critical/80"
             >
               Delete
@@ -129,51 +108,6 @@ export default function HAdminUsersPage() {
     ],
     [tab],
   );
-
-  const handleCreate = async () => {
-    if (!newName || !newEmail || !newPassword) return;
-    setIsSaving(true);
-    try {
-      const parts = newName.trim().split(' ');
-      await createUser({
-        firstName: parts[0] ?? newName,
-        lastName: parts.slice(1).join(' ') || '-',
-        email: newEmail,
-        password: newPassword,
-        role: newRole,
-        condition: newRole === 'patient' ? newExtra : undefined,
-        specialization: newRole === 'doctor' ? newExtra : undefined,
-        organizationId: orgId,
-      });
-      setShowCreate(false);
-      setNewName(''); setNewEmail(''); setNewPassword(''); setNewExtra('');
-      if (newRole === 'doctor') fetchDoctors(); else fetchPatients();
-      toast.success('User created', `${newName} was created successfully.`);
-    } catch (err) {
-      toast.error('User creation failed', (err as Error).message || 'Try again.');
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleEdit = async () => {
-    if (!editTarget) return;
-    setIsSaving(true);
-    try {
-      const parts = editTarget.name.trim().split(' ');
-      await updateProfile(editTarget.id, {
-        firstName: parts[0] ?? editTarget.name,
-        lastName: parts.slice(1).join(' ') || '-',
-      });
-      setEditTarget(null);
-      if (tab === 'doctors') fetchDoctors(); else fetchPatients();
-      toast.success('User updated', `${editTarget.name} was updated successfully.`);
-    } catch (err) {
-      toast.error('Update failed', (err as Error).message || 'Try again.');
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const handleDelete = async () => {
     if (!deleteConfirm) return;
@@ -218,7 +152,7 @@ export default function HAdminUsersPage() {
                 className="h-10 sm:w-56"
                 fullWidth
               />
-              <Button variant="primary" size="sm" onClick={() => setShowCreate(true)}>+ Create New</Button>
+
             </div>
           </div>
 
@@ -234,58 +168,6 @@ export default function HAdminUsersPage() {
               </p>
             )}
           </Card>
-
-          {/* Create user modal */}
-          <Modal isOpen={showCreate} onClose={() => setShowCreate(false)} title="Create New User" size="md">
-            <div className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                <Input id="cu-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Dr. John Smith" label="Full Name" helperText="Displayed in dashboards, assignments, and reports." fullWidth />
-                <Input id="cu-email" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="john@example.com" label="Email" helperText="Used for account access and notifications." fullWidth />
-              </div>
-              <Input id="cu-password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Enter initial password" label="Password" helperText="User can change this after first login." fullWidth />
-              <div className="space-y-1.5">
-                <label htmlFor="cu-role" className="ui-label">Role</label>
-                <select id="cu-role" value={newRole} onChange={(e) => setNewRole(e.target.value as 'doctor' | 'patient')} className="ui-input-base w-full px-4 text-sm">
-                  <option value="doctor">Doctor</option>
-                  <option value="patient">Patient</option>
-                </select>
-                <p className="text-sm text-text-muted">Role controls the extra profile field and dashboard access only.</p>
-              </div>
-              <Input
-                id="cu-extra"
-                type="text"
-                value={newExtra}
-                onChange={(e) => setNewExtra(e.target.value)}
-                placeholder={newRole === 'doctor' ? 'e.g. Cardiology' : 'e.g. Cardiac Monitoring'}
-                label={newRole === 'doctor' ? 'Specialization' : 'Condition'}
-                fullWidth
-              />
-              <div className="rounded-xl bg-sky-pale px-4 py-3 text-sm text-text-secondary">
-                This user will be automatically assigned to your organization.
-              </div>
-              <div className="flex justify-end gap-3 border-t border-card-border pt-4">
-                <Button variant="secondary" onClick={() => setShowCreate(false)}>Cancel</Button>
-                <Button variant="primary" disabled={!newName || !newEmail || !newPassword} isLoading={isSaving} onClick={handleCreate}>Create User</Button>
-              </div>
-            </div>
-          </Modal>
-
-          {/* Edit user modal */}
-          <Modal isOpen={!!editTarget} onClose={() => setEditTarget(null)} title="Edit User" size="md">
-            {editTarget && (
-              <div className="space-y-4">
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Input id="eu-name" type="text" defaultValue={editTarget.name} onChange={(e) => setEditTarget({ ...editTarget, name: e.target.value })} label="Full Name" fullWidth />
-                  <Input id="eu-email" type="email" defaultValue={editTarget.email} onChange={(e) => setEditTarget({ ...editTarget, email: e.target.value })} label="Email" fullWidth />
-                </div>
-                <Input id="eu-extra" type="text" defaultValue={editTarget.extra} onChange={(e) => setEditTarget({ ...editTarget, extra: e.target.value })} label={tab === 'doctors' ? 'Specialization' : 'Condition'} fullWidth />
-                <div className="flex justify-end gap-3 border-t border-card-border pt-4">
-                  <Button variant="secondary" onClick={() => setEditTarget(null)}>Cancel</Button>
-                  <Button variant="primary" isLoading={isSaving} onClick={handleEdit}>Save Changes</Button>
-                </div>
-              </div>
-            )}
-          </Modal>
 
           {/* Delete confirmation modal */}
           <Modal isOpen={!!deleteConfirm} onClose={() => setDeleteConfirm(null)} title="Confirm Delete" size="sm">
