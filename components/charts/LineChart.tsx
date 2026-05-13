@@ -110,12 +110,21 @@ export const LineChart: React.FC<LineChartProps> = ({
   className,
   timeRange,
 }) => {
-  // Format timestamp for display (fallback / tooltip)
-  const formatTimestamp = (timestamp: string | number | Date) => {
+  // Detect whether data spans more than one calendar day
+  const isMultiDay = useMemo(() => {
+    if (data.length < 2) return false;
+    const first = new Date(data[0].timestamp);
+    const last  = new Date(data[data.length - 1].timestamp);
+    return first.toDateString() !== last.toDateString();
+  }, [data]);
+
+  const formatAxisTick = (ts: string | number | Date) => {
     const date =
-      typeof timestamp === 'string' || typeof timestamp === 'number'
-        ? new Date(timestamp)
-        : timestamp;
+      typeof ts === 'string' || typeof ts === 'number' ? new Date(ts) : ts;
+    if (isMultiDay) {
+      // "May 12 14:30" style
+      return date.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    }
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   };
 
@@ -177,7 +186,7 @@ export const LineChart: React.FC<LineChartProps> = ({
     return {
       ...point,
       ts: new Date(point.timestamp).getTime(),
-      formattedTime: formatTimestamp(pointRecord[timestampKey] ?? point.timestamp),
+      formattedTime: formatAxisTick(pointRecord[timestampKey] ?? point.timestamp),
     };
   });
 
@@ -207,8 +216,13 @@ export const LineChart: React.FC<LineChartProps> = ({
             <XAxis
               dataKey="formattedTime"
               stroke="var(--color-chart-axis)"
-              style={{ fontSize: '12px' }}
+              style={{ fontSize: isMultiDay ? '10px' : '12px' }}
               tickLine={false}
+              interval="preserveStartEnd"
+              minTickGap={isMultiDay ? 80 : 50}
+              angle={isMultiDay ? -25 : 0}
+              textAnchor={isMultiDay ? 'end' : 'middle'}
+              height={isMultiDay ? 40 : 30}
             />
           )}
           <YAxis
