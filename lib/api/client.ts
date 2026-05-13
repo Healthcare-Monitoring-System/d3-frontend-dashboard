@@ -51,8 +51,8 @@ export const apiClient = {
   getPatient:  (id: string): Promise<Patient | null> => getPatient(id),
 
   // Vitals — history by patientId (backend resolves active device)
-  getVitals: (patientId: string, limit?: number): Promise<VitalUpdate[]> =>
-    getVitalsForPatient(patientId, limit),
+  getVitals: (patientId: string, limit?: number, start?: string, stop?: string): Promise<VitalUpdate[]> =>
+    getVitalsForPatient(patientId, limit, start, stop),
 
   getLatestVital: (deviceId: string): Promise<VitalUpdate | null> =>
     _getLatestVital(deviceId),

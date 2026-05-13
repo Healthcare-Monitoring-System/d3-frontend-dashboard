@@ -72,18 +72,20 @@ export default function PatientMyHealthPage() {
   const [reportTo,   setReportTo]   = useState(DEFAULT_HEALTH_TODAY);
   const resetReportRange = useCallback(() => { setReportFrom(DEFAULT_HEALTH_MONTH_AGO); setReportTo(DEFAULT_HEALTH_TODAY); }, []);
 
-  // Real vitals history fetched from API
+  // Real vitals history fetched from API — re-fetches when date range changes
   const [allVitals, setAllVitals] = useState<VitalUpdate[]>([]);
   const [vitalsLoading, setVitalsLoading] = useState(false);
   useEffect(() => {
     if (!patient?.id) return;
 
     let cancelled = false;
+    const start = `${vitalsFrom}T00:00:00Z`;
+    const stop  = `${vitalsTo}T23:59:59Z`;
     queueMicrotask(() => {
       if (cancelled) return;
       setVitalsLoading(true);
       apiClient
-        .getVitals(patient.id, 500)
+        .getVitals(patient.id, 2000, start, stop)
         .then((vitals) => {
           if (!cancelled) setAllVitals(vitals);
         })
@@ -96,7 +98,7 @@ export default function PatientMyHealthPage() {
     return () => {
       cancelled = true;
     };
-  }, [patient?.id]);
+  }, [patient?.id, vitalsFrom, vitalsTo]);
 
   // Real alerts fetched from API — load ALL (acknowledged + unacknowledged) for full history
   const [allAlerts, setAllAlerts] = useState<LiveAlert[]>([]);
@@ -105,16 +107,10 @@ export default function PatientMyHealthPage() {
     apiClient.getAlerts(patient.id, undefined, undefined, 'all').then(setAllAlerts).catch(() => {});
   }, [patient?.id]);
 
-  // Filter vitals to date range
-  const historicalData = useMemo(() => {
-    const from = new Date(vitalsFrom).getTime();
-    const to   = new Date(vitalsTo + 'T23:59:59').getTime();
-    return allVitals.filter((d) => d.timestamp >= from && d.timestamp <= to);
-  }, [allVitals, vitalsFrom, vitalsTo]);
-
-  const hrData   = useMemo(() => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })), [historicalData]);
-  const spo2Data = useMemo(() => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })), [historicalData]);
-  const tempData = useMemo(() => historicalData.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature })), [historicalData]);
+  // Vitals are already filtered by InfluxDB date range — use allVitals directly
+  const hrData   = useMemo(() => allVitals.map((d) => ({ timestamp: new Date(d.timestamp), value: d.pulse_rate })), [allVitals]);
+  const spo2Data = useMemo(() => allVitals.map((d) => ({ timestamp: new Date(d.timestamp), value: d.spo2 })), [allVitals]);
+  const tempData = useMemo(() => allVitals.map((d) => ({ timestamp: new Date(d.timestamp), value: d.temperature })), [allVitals]);
 
   // Filter alerts to date range
   const filteredAlerts = useMemo(() => {
@@ -257,7 +253,7 @@ export default function PatientMyHealthPage() {
                 <Skeleton className="h-48 w-full rounded-2xl" />
                 <Skeleton className="h-48 w-full rounded-2xl" />
               </div>
-            ) : historicalData.length === 0 ? (
+            ) : allVitals.length === 0 ? (
               <Card padding="md">
                 <EmptyState
                   title="No vitals data in this date range"
