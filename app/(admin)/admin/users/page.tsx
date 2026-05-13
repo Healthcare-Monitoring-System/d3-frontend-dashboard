@@ -39,8 +39,8 @@ export default function AdminUsersPage() {
   const baseRows = useMemo(
     () =>
       tab === 'doctors'
-        ? doctors.map((d) => ({ id: d.id, name: d.name, email: d.email, extra: d.specialization ?? '', organizationName: d.organizationName ?? '—', created: d.created ?? '—' }))
-        : patients.map((p) => ({ id: p.id, name: p.name, email: p.email, extra: p.condition, organizationName: p.organizationName ?? '—', created: (p.lastUpdated ?? '').split('T')[0] })),
+        ? doctors.map((d) => ({ id: d.id, userId: d.userId ?? d.id, name: d.name, email: d.email, extra: d.specialization ?? '', organizationName: d.organizationName ?? '—', created: d.created ?? '—' }))
+        : patients.map((p) => ({ id: p.id, userId: p.userId ?? p.id, name: p.name, email: p.email, extra: p.condition, organizationName: p.organizationName ?? '—', created: (p.lastUpdated ?? '').split('T')[0] })),
     [tab, patients, doctors]
   );
 
@@ -103,7 +103,7 @@ export default function AdminUsersPage() {
         render: (user) => (
           <div className="flex items-center justify-end gap-2">
             <button
-              onClick={() => setDeleteConfirm(user.id)}
+              onClick={() => setDeleteConfirm(user.userId)}
               className="text-xs font-medium text-critical transition-colors hover:text-critical/80"
             >
               Delete

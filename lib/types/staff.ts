@@ -4,6 +4,7 @@
 
 export interface Doctor {
   id: string;
+  userId?: string;
   name: string;
   // New schema fields
   firstName?: string;
