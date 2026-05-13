@@ -8,7 +8,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils/cn';
 
-export type TimeRange = '5m' | '1h' | '24h';
+export type TimeRange = '5m' | '1h';
 
 export interface TimeRangeSelectorProps {
   value: TimeRange;
@@ -19,7 +19,6 @@ export interface TimeRangeSelectorProps {
 const timeRanges: { value: TimeRange; label: string }[] = [
   { value: '5m', label: '5 Minutes' },
   { value: '1h', label: '1 Hour' },
-  { value: '24h', label: '24 Hours' },
 ];
 
 export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({

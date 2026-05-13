@@ -20,21 +20,20 @@ import { getInitials } from '@/lib/utils/getInitials';
 import { apiClient } from '@/lib/api/client';
 import type { VitalUpdate } from '@/lib/stores/vitalStore';
 
-const TIME_RANGES: TimeRange[] = ['5m', '1h', '24h'];
+const TIME_RANGES: TimeRange[] = ['5m', '1h'];
 
 // TimeRange → ChartTimeRange mapping
-const TO_CHART_RANGE: Record<TimeRange, ChartTimeRange> = { '5m': '5m', '1h': '1h', '24h': '24h' };
+const TO_CHART_RANGE: Record<TimeRange, ChartTimeRange> = { '5m': '5m', '1h': '1h' };
 
 // Stable empty array — must be module-level to avoid new reference on every render
 const EMPTY_VITALS: never[] = [];
 
 // How many rows to fetch — enough to cover the time range at up to 1 reading/s
-const LIMIT_MAP: Record<TimeRange, number> = { '5m': 300, '1h': 300, '24h': 1440 };
+const LIMIT_MAP: Record<TimeRange, number> = { '5m': 300, '1h': 300 };
 // Time window in ms for each range
 const RANGE_MS: Record<TimeRange, number> = {
   '5m':  5  * 60 * 1000,
   '1h':  60 * 60 * 1000,
-  '24h': 24 * 60 * 60 * 1000,
 };
 
 interface ChartState {
@@ -101,7 +100,6 @@ export default function PatientMonitoringPage({
   const [historicalMap, setHistoricalMap] = useState<Record<TimeRange, ChartState>>({
     '5m':  { hr: [], spo2: [], temp: [] },
     '1h':  { hr: [], spo2: [], temp: [] },
-    '24h': { hr: [], spo2: [], temp: [] },
   });
   const [isLoadingChart, setIsLoadingChart] = useState(false);
 
@@ -150,7 +148,7 @@ export default function PatientMonitoringPage({
 
   // Chart data:
   //   5m  → live store filtered to last 5 min, fallback to 5m DB cache
-  //   1h/24h → DB cache for that range, with newer live readings merged on top
+  //   1h  → DB cache for that range, with newer live readings merged on top
   const chartData = useMemo((): ChartState => {
     const historical = historicalMap[timeRange];
     if (timeRange === '5m') {
@@ -160,7 +158,7 @@ export default function PatientMonitoringPage({
       if (historical.hr.length > 0) return historical;
       return { hr: [], spo2: [], temp: [] };
     }
-    // For 1h/24h: merge any newer live readings on top of historical
+    // For 1h: merge any newer live readings on top of historical
     if (vitalHistory.length > 0 && historical.hr.length > 0) {
       const lastHistTs = (historical.hr[historical.hr.length - 1].timestamp as Date).getTime();
       const cutoff = Date.now() - RANGE_MS[timeRange];
